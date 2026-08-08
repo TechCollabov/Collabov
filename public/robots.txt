@@ -1,0 +1,90 @@
+# Collabov — robots.txt
+# Public marketing, job/tender listings and vendor profiles are open to indexing.
+# Authenticated app shells (dashboards, messaging, admin) carry no crawlable
+# content for a logged-out crawler, so they're excluded to save crawl budget.
+
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /vendor/dashboard
+Disallow: /buyer/dashboard
+Disallow: /buyer/post-job
+Disallow: /buyer/my-vendors
+Disallow: /buyer/shortlist
+Disallow: /buyer/payments
+Disallow: /buyer/governance
+Disallow: /buyer/settings
+Disallow: /buyer/team
+Disallow: /buyer/calendar
+Disallow: /buyer/billing
+Disallow: /buyer/tax
+Disallow: /buyer/kyc
+Disallow: /buyer/risk
+Disallow: /buyer/talk-to-expert
+Disallow: /buyer/byov
+Disallow: /messages
+Disallow: /proposals
+Disallow: /sow-wizard
+Disallow: /discovery-brief
+Disallow: /engagement
+Disallow: /oauth
+Disallow: /mfa-challenge
+Disallow: /reset-password
+Disallow: /forgot-password
+
+# ── Search engines ──────────────────────────────────────────────
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+# ── AI assistants & answer engines ──────────────────────────────
+# Explicitly allowed so Collabov's public pages can be cited/summarized
+# by AI search and chat products.
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
+Sitemap: https://collabov.com/sitemap.xml

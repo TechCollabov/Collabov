@@ -10,6 +10,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { addHours, INTERVIEW_RESPONSE_HOURS, notify, logEvent, hasCompanyProfile, isBuyerBlacklisted } from '../lib/workflows';
 import CompanyProfileGateModal from '../components/ui/CompanyProfileGateModal';
+import Seo, { SITE_URL } from '../components/seo/Seo';
 
 // ─── Mock data ────────────────────────────────────────────────────────────────
 
@@ -1787,9 +1788,26 @@ const VendorProfilePage: React.FC = () => {
   }
 
   const initials = vendor.company_name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  const vendorLocation = [vendor.city, vendor.country].filter(Boolean).join(', ');
+  const vendorDescription = (vendor.tagline || vendor.description || `${vendor.company_name} is a verified IT vendor on Collabov.`).slice(0, 155);
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <Seo
+        title={`${vendor.company_name} — Verified IT Vendor`}
+        description={vendorDescription}
+        path={`/vendor/profile/${vendorId}`}
+        type="profile"
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'ProfessionalService',
+          name: vendor.company_name,
+          description: vendor.description ?? vendor.tagline ?? undefined,
+          url: `${SITE_URL}/vendor/profile/${vendorId}`,
+          address: vendorLocation ? { '@type': 'PostalAddress', addressLocality: vendorLocation } : undefined,
+          areaServed: vendor.service_categories ?? undefined,
+        }}
+      />
       {/* Compact sticky bar */}
       {sticky && (
         <div className="fixed top-0 inset-x-0 z-40 bg-white border-b border-gray-200 shadow-sm px-6 py-3 flex items-center justify-between">

@@ -4,6 +4,7 @@ import { Mail, MapPin, Phone, Send, Facebook, Twitter, Linkedin, Instagram } fro
 
 import Hero from '../components/ui/Hero';
 import SectionTitle from '../components/ui/SectionTitle';
+import Seo from '../components/seo/Seo';
 
 const ContactPage: React.FC = () => {
   const handleSubmit = (e: React.FormEvent) => {
@@ -14,7 +15,12 @@ const ContactPage: React.FC = () => {
 
   return (
     <>
-      <Hero 
+      <Seo
+        title="Contact Collabov"
+        description="Get in touch with Collabov for questions about the platform or guidance on your IT outsourcing strategy."
+        path="/contact"
+      />
+      <Hero
         title="Contact Us"
         subtitle="Have questions about our platform or need guidance with your outsourcing strategy? We're here to help."
         primaryCTA={{ text: "", link: "" }}

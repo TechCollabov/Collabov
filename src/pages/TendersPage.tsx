@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, ArrowRight, Clock, Building2, DollarSign, ChevronDown, Loader2, Bookmark, ChevronUp } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import Seo from '../components/seo/Seo';
 
 const SAVED_TENDERS_KEY = 'collabov_saved_tenders';
 
@@ -106,6 +107,11 @@ const TendersPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <Seo
+        title="Open IT Tenders — Live Project Briefs from UK Businesses"
+        description="Browse open tenders from UK businesses seeking verified IT vendors: cloud migrations, ISO 27001, mobile apps, managed IT retainers and more. Submit a proposal and win your next engagement."
+        path="/tenders"
+      />
       {/* Hero */}
       <div className="bg-[#0B2D59] text-white py-14">
         <div className="container mx-auto px-6 text-center">
