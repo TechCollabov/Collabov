@@ -8,11 +8,17 @@ import SectionTitle from '../components/ui/SectionTitle';
 import FeatureCard from '../components/ui/FeatureCard';
 import CTA from '../components/ui/CTA';
 import TwoColumnSection from '../components/ui/TwoColumnSection';
+import Seo from '../components/seo/Seo';
 
 const AboutPage: React.FC = () => {
   return (
     <>
-      <Hero 
+      <Seo
+        title="About Collabov — Our Mission"
+        description="Collabov builds a secure, efficient outsourcing ecosystem connecting UK businesses with verified IT vendors and freelance talent worldwide."
+        path="/about"
+      />
+      <Hero
         title="Who We Are"
         subtitle="Our mission is to create a secure, efficient, and scalable outsourcing ecosystem for every business—small or large."
         primaryCTA={{ text: "Our Services", link: "/services" }}

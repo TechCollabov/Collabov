@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, ArrowRight, Clock, MapPin, Briefcase, ChevronDown, Loader2, Bookmark } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import Seo, { SITE_URL } from '../components/seo/Seo';
 
 const SAVED_JOBS_KEY = 'collabov_saved_jobs';
 
@@ -96,8 +97,38 @@ const JobsPage: React.FC = () => {
     (search === '' || j.title.toLowerCase().includes(search.toLowerCase()) || (j.company ?? '').toLowerCase().includes(search.toLowerCase()))
   );
 
+  const jobPostingsJsonLd = jobs.slice(0, 20).map(j => ({
+    '@context': 'https://schema.org',
+    '@type': 'JobPosting',
+    title: j.title,
+    description: j.description,
+    datePosted: j.created_at,
+    validThrough: j.submission_deadline ?? undefined,
+    employmentType: 'CONTRACTOR',
+    hiringOrganization: {
+      '@type': 'Organization',
+      name: j.company ?? 'Buyer',
+    },
+    jobLocation: j.location ? {
+      '@type': 'Place',
+      address: { '@type': 'PostalAddress', addressLocality: j.location },
+    } : undefined,
+    baseSalary: j.budget_amount ? {
+      '@type': 'MonetaryAmount',
+      currency: j.currency ?? 'GBP',
+      value: { '@type': 'QuantitativeValue', value: j.budget_amount, unitText: j.budget_type === 'hourly' ? 'HOUR' : 'DAY' },
+    } : undefined,
+    url: `${SITE_URL}/jobs`,
+  }));
+
   return (
     <div className="min-h-screen bg-gray-50">
+      <Seo
+        title="IT Contract Jobs — Live Vendor & Freelance Roles"
+        description="Browse live IT contract jobs and tenders posted by UK businesses: software development, cybersecurity, DevOps, managed IT and more. Apply as a verified vendor or freelancer."
+        path="/jobs"
+        jsonLd={jobPostingsJsonLd}
+      />
       {/* Hero */}
       <div className="bg-[#0B2D59] text-white py-14">
         <div className="container mx-auto px-6 text-center">

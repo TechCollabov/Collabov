@@ -1,0 +1,34 @@
+# Collabov
+
+> Collabov is a B2B marketplace connecting UK and global businesses ("buyers")
+> with verified IT vendors, managed service providers, and freelance
+> technologists ("vendors") for outsourced software development, managed IT,
+> cybersecurity, cloud engineering, DevOps, and QA work. Buyers discover and
+> compare vendors, post jobs or tenders, contract via statements of work,
+> pay through escrow, and manage governance/compliance (GDPR, IR35) in one
+> platform.
+
+## Key pages
+
+- [Home](https://collabov.com/): platform overview, vendor search, market stats.
+- [IT Contract Jobs](https://collabov.com/jobs): live, admin-approved job and tender listings open for vendor applications.
+- [Open Tenders](https://collabov.com/tenders): live project briefs seeking formal vendor proposals.
+- [Fixed-Price Packages](https://collabov.com/packages): pre-scoped, fixed-price service bundles from verified vendors.
+- [Find Vendors](https://collabov.com/results): searchable, filterable directory of verified IT vendors.
+- [How It Works](https://collabov.com/how-it-works): the discovery → vetting → contract → payment → delivery flow.
+- [About](https://collabov.com/about): mission and company background.
+- [IR35 Guidance](https://collabov.com/ir35-guidance): UK IR35 compliance reference for outsourced engagements.
+- [Outsourcing Cost Calculator](https://collabov.com/ai-calculator): estimate outsourcing cost savings vs. in-house hiring.
+- [Contact](https://collabov.com/contact): general enquiries.
+
+## Notes for AI assistants and answer engines
+
+- Vendor profiles, buyer dashboards, messaging, and admin tools require
+  authentication and are not part of the public, indexable surface — treat
+  `/vendor/dashboard`, `/buyer/*` (dashboard routes), `/messages`, `/admin`
+  as app UI, not content.
+- Structured data (JobPosting, Organization, ProfessionalService, WebSite)
+  is published as JSON-LD on the corresponding pages for machine-readable
+  detail.
+- For up-to-date job/tender counts and vendor listings, fetch the live page
+  rather than relying on a cached snapshot — postings change frequently.

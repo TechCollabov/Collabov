@@ -3,11 +3,35 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import cities from 'cities.json';
 import { supabase } from '../lib/supabase';
+import Seo, { SITE_URL, SITE_NAME } from '../components/seo/Seo';
 import {
   Search, MapPin, ArrowRight, Calculator,
   CheckCircle, Users, Briefcase, ShieldCheck,
   BarChart2, Lock, FileText, Headphones, Star
 } from 'lucide-react';
+
+const HOME_JSON_LD = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: `${SITE_URL}/favicon.svg`,
+    description: 'Collabov connects UK and global businesses with verified IT vendors and freelance talent for outsourced software development, managed IT, cybersecurity, and cloud engineering engagements.',
+    sameAs: [],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE_NAME,
+    url: SITE_URL,
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: `${SITE_URL}/results?q={search_term_string}`,
+      'query-input': 'required name=search_term_string',
+    },
+  },
+];
 
 const categoryTags = [
   { label: 'Software Development', route: '/results?q=software+development' },
@@ -115,6 +139,12 @@ const HomePage: React.FC = () => {
 
   return (
     <>
+      <Seo
+        title="Collabov — Verified IT Outsourcing Vendors & Freelance Talent"
+        description="Find and hire verified IT vendors, MSPs, and freelance developers for software development, managed IT, cybersecurity, and cloud projects. Compare, contract, and pay securely — all in one platform."
+        path="/"
+        jsonLd={HOME_JSON_LD}
+      />
       {/* ── Hero ── */}
       <section className="relative bg-gradient-to-br from-[#0B2D59] via-blue-900 to-[#0B2D59] pt-10 pb-16 overflow-hidden">
         <div className="absolute inset-0 z-0">

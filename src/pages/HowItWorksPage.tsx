@@ -8,11 +8,17 @@ import SectionTitle from '../components/ui/SectionTitle';
 import FeatureCard from '../components/ui/FeatureCard';
 import CTA from '../components/ui/CTA';
 import TwoColumnSection from '../components/ui/TwoColumnSection';
+import Seo from '../components/seo/Seo';
 
 const HowItWorksPage: React.FC = () => {
   return (
     <>
-      <Hero 
+      <Seo
+        title="How Collabov Works — Find, Vet, and Hire IT Vendors"
+        description="See how Collabov's streamlined process helps businesses find, vet, contract, and pay verified IT vendors and freelance talent securely, from discovery to delivery."
+        path="/how-it-works"
+      />
+      <Hero
         title="How It Works"
         subtitle="Our streamlined process makes finding and working with the perfect outsourcing partner simple and secure"
         primaryCTA={{ text: "Get Started", link: "/contact" }}

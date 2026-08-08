@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase';
 import { logEvent, notify, hasCompanyProfile, isBuyerBlacklisted } from '../lib/workflows';
 import { normalizeFeatureRows, FeatureRow } from '../lib/packageFeatures';
 import CompanyProfileGateModal from '../components/ui/CompanyProfileGateModal';
+import Seo from '../components/seo/Seo';
 
 interface PackageRow {
   id: string;
@@ -156,6 +157,11 @@ const PackagesPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <Seo
+        title="Fixed-Price IT Packages — Pre-Scoped Vendor Bundles"
+        description="Browse pre-scoped, fixed-price IT service packages from verified vendors: clear deliverables, defined timelines, transparent pricing. Compare and book directly."
+        path="/packages"
+      />
       {/* Hero */}
       <div className="bg-[#0B2D59] text-white py-14">
         <div className="container mx-auto px-6 text-center">
