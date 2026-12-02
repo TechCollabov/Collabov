@@ -15,6 +15,7 @@ import { ChangeRequest, DisputeRecord, SupplierChangeResponse } from './screens/
 import { Compliance, Licences, SupplierIncident } from './screens/phase2/Risk';
 import { Renewal, Sourcing } from './screens/phase2/Lifecycle';
 import { ReviewSupplier, SupplierImprove, SupplierInvoices } from './screens/phase2/Reputation';
+import PrivacySettings from './screens/PrivacySettings';
 
 /**
  * Governance workspace (Phase 1 and Phase 2 screens) — UI only.
@@ -61,6 +62,9 @@ export default function GovernanceApp() {
         <Route path="supplier/invoices" element={<SupplierInvoices />} />
         <Route path="supplier/changes/CR-011" element={<SupplierChangeResponse />} />
         <Route path="supplier/improve" element={<SupplierImprove />} />
+        {/* Settings */}
+        <Route path="settings/privacy/:tab?" element={<PrivacySettings />} />
+
         <Route path="*" element={<Navigate to="/app" replace />} />
       </Route>
     </Routes>

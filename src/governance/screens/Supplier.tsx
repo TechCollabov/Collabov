@@ -141,6 +141,7 @@ export function InviteCustomer() {
                     </div>
                   ))}
                   <div className="flex gap-2"><Btn size="sm" variant="ghost-danger" tabIndex={-1}>Decline</Btn><Btn size="sm" variant="ghost-danger" tabIndex={-1}>Block Pixel Forge</Btn></div>
+                  <p className="m-0 text-[12px] text-gv-fg3">By accepting, you agree to the <a href="/terms" target="_blank" rel="noopener noreferrer" className="font-medium text-gv-accent hover:underline">Terms of Service</a> and confirm you have read the <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-medium text-gv-accent hover:underline">Privacy Policy</a>.</p>
                 </div>
               </Panel>
               <div className="flex flex-col gap-3">

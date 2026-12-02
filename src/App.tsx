@@ -51,6 +51,9 @@ import TermsPage from './pages/TermsPage';
 import PrivacyPage from './pages/PrivacyPage';
 import IR35GuidancePage from './pages/IR35GuidancePage';
 import PlaceholderPage from './pages/PlaceholderPage';
+import NotFoundPage from './pages/NotFoundPage';
+import DataRightsPage from './pages/DataRightsPage';
+import CookieConsent from './components/legal/CookieConsent';
 import MessagingPage from './pages/MessagingPage';
 import ProposalTriagePage from './pages/ProposalTriagePage';
 import DiscoveryBriefPage from './pages/DiscoveryBriefPage';
@@ -144,6 +147,7 @@ function AppContent() {
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/ir35-guidance" element={<IR35GuidancePage />} />
           <Route path="/ir35" element={<IR35GuidancePage />} />
+          <Route path="/data-rights" element={<DataRightsPage />} />
 
           {/* Placeholder pages */}
           <Route path="/careers" element={<PlaceholderPage title="Careers at Collabov" description="We're building the team. Check back soon for open roles." />} />
@@ -202,9 +206,14 @@ function AppContent() {
             <Route path="content" element={<AdminContent />} />
             <Route path="settings" element={<AdminSettings />} />
           </Route>
+
+          {/* Anything else */}
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
       {!hideChrome && <Footer />}
+      {/* Public site only: the workspace and admin set no non-essential cookies. */}
+      {!isAdminRoute && !location.pathname.startsWith('/app') && <CookieConsent />}
     </div>
   );
 }

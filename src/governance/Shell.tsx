@@ -5,7 +5,7 @@ import {
   Home, LayoutGrid, Users, FileText, KanbanSquare, LineChart, AlertTriangle, CheckSquare, Calendar,
   Plus, Sparkles, Compass, Landmark, ArrowRight, Search, Bell, Menu, X, ChevronDown, Send, Check,
   Sun, Moon, Monitor, Target, Receipt, BadgePercent, PieChart, GitPullRequestArrow, Scale, ShieldAlert,
-  ShieldCheck, KeyRound, RefreshCw, Gavel, Star, TrendingUp,
+  ShieldCheck, KeyRound, RefreshCw, Gavel, Star, TrendingUp, Lock,
 } from 'lucide-react';
 import { ShellContext, type InspectorContent, type ShellApi } from './context';
 import { P, isSupplierPath } from './paths';
@@ -55,6 +55,7 @@ const NAV_CUSTOMER: NavGroup[] = [
     { to: P.compliance, label: 'Compliance', icon: ShieldCheck },
     { to: P.licences, label: 'Licences', icon: KeyRound },
   ], 'Phase 2'],
+  ['Settings', [{ to: P.privacySettings('requests'), label: 'Privacy and data', icon: Lock, match: '/app/settings/privacy' }]],
   ['Get started', [{ to: P.start, label: 'Onboarding routes', icon: ArrowRight }]],
 ];
 const NAV_SUPPLIER: NavGroup[] = [
@@ -108,6 +109,7 @@ const SCREENS: { path: string; title: string; crumb?: string; hint?: string }[] 
   { path: P.supplierInvoices, title: 'Invoices', crumb: 'Pixel Forge', hint: 'Supplier · Phase 2' },
   { path: P.supplierChange, title: 'CR-011 · Change request', crumb: 'Pixel Forge', hint: 'Supplier · Phase 2' },
   { path: P.supplierImprove, title: 'Improve', crumb: 'Pixel Forge', hint: 'Supplier · Phase 2' },
+  { path: '/app/settings/privacy', title: 'Privacy and data', crumb: 'Settings' },
 ];
 const screenFor = (pathname: string) =>
   SCREENS.find(s => s.path === pathname) ?? SCREENS.find(s => s.path !== P.home && pathname.startsWith(s.path)) ?? SCREENS[0];
@@ -205,7 +207,7 @@ export default function Shell() {
   const screen = screenFor(location.pathname);
   const title = supplier && location.pathname === P.supplierHome ? `Home · ${supplierCustomer}` : screen.title;
   // Engagement tabs change the URL but should not re-animate the whole screen.
-  const transitionKey = ['/app/engagements/northbridge', '/app/renewals/northbridge', '/app/sourcing/azure-migration'].find(p => location.pathname.startsWith(p)) ?? location.pathname;
+  const transitionKey = ['/app/engagements/northbridge', '/app/renewals/northbridge', '/app/sourcing/azure-migration', '/app/settings/privacy'].find(p => location.pathname.startsWith(p)) ?? location.pathname;
 
   return (
     <ShellContext.Provider value={api}>
@@ -568,6 +570,7 @@ function Palette({ onClose, onGo }: { onClose: () => void; onGo: (path: string) 
     s.path === '/app/engagements/northbridge' ? { ...s, path: P.engagement('summary') }
       : s.path === '/app/renewals/northbridge' ? { ...s, path: P.renewal('decision') }
       : s.path === '/app/sourcing/azure-migration' ? { ...s, path: P.sourcing('evaluation') }
+      : s.path === '/app/settings/privacy' ? { ...s, path: P.privacySettings('requests') }
       : s,
   );
   const idx = Math.min(act, Math.max(0, list.length - 1));

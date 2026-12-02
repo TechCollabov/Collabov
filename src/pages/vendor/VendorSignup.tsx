@@ -5,6 +5,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { getRedirectPath } from '../../utils/authRedirect';
 import { supabase } from '../../lib/supabase';
 import { isBusinessEmail } from '../../lib/workflows';
+import SignupConsent from '../../components/legal/SignupConsent';
 
 type BusinessType = 'msp' | 'agency' | 'staffaug';
 
@@ -260,6 +261,7 @@ const VendorSignup: React.FC = () => {
                   placeholder="+44 7700 900000"
                   className="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0070F3]" />
               </div>
+              <SignupConsent />
               <div className="flex gap-3">
                 <button type="button" onClick={() => setStep(1)} className="flex-1 py-3 border border-gray-200 text-gray-600 rounded-lg font-medium hover:bg-gray-50 transition-colors">Back</button>
                 <button type="submit" disabled={isLoading} className="flex-[2] py-3 bg-[#0070F3] text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors disabled:opacity-60 flex items-center justify-center gap-2">

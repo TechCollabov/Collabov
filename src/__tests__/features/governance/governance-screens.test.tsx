@@ -222,3 +222,30 @@ describe('Phase 2 acceptance tests from the spec', () => {
     expect(screen.getByText('Not yet graded')).toBeInTheDocument();
   });
 });
+
+describe('Privacy and data settings (P1.26)', () => {
+  it.each([
+    ['/app/settings/privacy/requests', /Partly refused/],
+    ['/app/settings/privacy/account', /Download my data/],
+    ['/app/settings/privacy/workspace', /Retention schedule/],
+    ['/app/settings/privacy/support', /Active support sessions/],
+  ])('renders %s', (path, text) => {
+    renderAt(path);
+    expect(screen.getAllByText(text).length).toBeGreaterThan(0);
+  });
+
+  it('only deletes the account after the confirmation phrase is typed', async () => {
+    renderAt('/app/settings/privacy/account');
+    fireEvent.click(screen.getByRole('button', { name: 'Delete my account' }));
+    const confirm = await screen.findByRole('button', { name: 'Delete permanently' }, { timeout: 3000 });
+    expect(confirm).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Confirm account deletion'), { target: { value: 'delete my account' } });
+    expect(confirm).toBeEnabled();
+  });
+
+  it('keeps the customer view on /app/suppliers (not the supplier view)', () => {
+    renderAt('/app/suppliers');
+    const nav = screen.getByRole('complementary', { name: 'Navigation' });
+    expect(within(nav).getByText('Approvals')).toBeInTheDocument();
+  });
+});

@@ -42,6 +42,7 @@ export default function Start() {
         ))}
       </div>
       <Note icon="shield" className="mt-[22px]">Sign up with your work email and a one-time code. Your workspace is private to your organisation; suppliers only ever see what you share with them.</Note>
+      <p className="mt-3 text-[12px] text-gv-fg3">By signing up, you agree to the <a href="/terms" target="_blank" rel="noopener noreferrer" className="font-medium text-gv-accent hover:underline">Terms of Service</a> and confirm you have read the <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-medium text-gv-accent hover:underline">Privacy Policy</a>.</p>
     </>
   );
 }

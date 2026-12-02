@@ -35,6 +35,9 @@ export const P = {
   supplierImprove: '/app/supplier/improve',
   supplierInvoices: '/app/supplier/invoices',
   supplierChange: '/app/supplier/changes/CR-011',
+
+  // Settings
+  privacySettings: (tab = 'requests') => `/app/settings/privacy/${tab}`,
 } as const;
 
-export const isSupplierPath = (pathname: string) => pathname.startsWith('/app/supplier');
+export const isSupplierPath = (pathname: string) => /^\/app\/supplier(\/|$)/.test(pathname);
