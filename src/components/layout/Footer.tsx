@@ -98,6 +98,7 @@ const Footer: React.FC = () => {
                 <li><Link to="/terms" className="hover:text-white transition-colors">Terms of Service</Link></li>
                 <li><Link to="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
                 <li><Link to="/data-rights" className="hover:text-white transition-colors">Your Data Rights</Link></li>
+                <li><Link to="/ai-use" className="hover:text-white transition-colors">How We Use AI</Link></li>
                 <li><button type="button" onClick={openCookieSettings} className="hover:text-white transition-colors">Cookie Settings</button></li>
                 <li><Link to="/ir35" className="hover:text-white transition-colors">IR35 Guidance</Link></li>
                 <li><Link to="/security" className="hover:text-white transition-colors">Security</Link></li>

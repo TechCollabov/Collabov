@@ -10,6 +10,7 @@ import CookieConsent from '@/components/legal/CookieConsent';
 import SignupConsent from '@/components/legal/SignupConsent';
 import DataRightsPage from '@/pages/DataRightsPage';
 import NotFoundPage from '@/pages/NotFoundPage';
+import AiUsePage from '@/pages/AiUsePage';
 import { hasConsent, openCookieSettings, readConsent } from '@/lib/cookieConsent';
 
 const wrap = (ui: React.ReactElement, path = '/') =>
@@ -88,5 +89,22 @@ describe('404 page', () => {
     expect(screen.getByRole('heading', { name: "We can't find that page" })).toBeInTheDocument();
     expect(screen.getByText('/no-such-page')).toBeInTheDocument();
     await waitFor(() => expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex, nofollow'), { timeout: 3000 });
+  });
+});
+
+describe('AI use statement', () => {
+  it('states that AI drafts and people decide, and lists what AI never does', () => {
+    wrap(<AiUsePage />);
+    expect(screen.getByRole('heading', { name: 'How Collabov uses AI' })).toBeInTheDocument();
+    expect(screen.getByText('AI drafts. People decide.')).toBeInTheDocument();
+    const never = screen.getByRole('list', { name: 'Things AI never does' });
+    expect(never.querySelectorAll('li')).toHaveLength(7);
+    expect(screen.getByText(/never used to train any AI model/)).toBeInTheDocument();
+  });
+
+  it('gives a way to report a wrong output', () => {
+    wrap(<AiUsePage />);
+    const mail = screen.getByRole('link', { name: 'Email us about an AI output' });
+    expect(mail.getAttribute('href')).toMatch(/^mailto:support@collabov\.com\?subject=AI%20output%20problem/);
   });
 });

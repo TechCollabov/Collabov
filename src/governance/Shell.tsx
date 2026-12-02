@@ -557,7 +557,10 @@ function AskPanel({ open, onClose, questions }: { open: boolean; onClose: () => 
           <input value={q} onChange={e => setQ(e.target.value)} placeholder="Ask about your contracts…" aria-label="Ask a question" className="h-[34px] min-w-0 flex-1 rounded-[9px] border-[0.5px] border-gv-line2 bg-gv-card px-3 outline-none focus:border-gv-accent" />
           <button type="submit" aria-label="Ask" className="gv-press grid h-[34px] w-[34px] place-items-center rounded-[9px] bg-gv-accent text-gv-accent-ink"><Send className="h-4 w-4" /></button>
         </form>
-        <p className="mt-2.5 text-[11.5px] text-gv-fg3">AI proposes, people decide. Nothing is sent to a supplier without your approval.</p>
+        <p className="mt-2.5 text-[11.5px] text-gv-fg3">
+          AI proposes, people decide. Nothing is sent to a supplier without your approval.{' '}
+          <a href="/ai-use" target="_blank" rel="noopener noreferrer" className="font-medium text-gv-accent hover:underline">How Collabov uses AI</a>
+        </p>
       </div>
     </motion.aside>
   );

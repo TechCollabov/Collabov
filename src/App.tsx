@@ -53,6 +53,7 @@ import IR35GuidancePage from './pages/IR35GuidancePage';
 import PlaceholderPage from './pages/PlaceholderPage';
 import NotFoundPage from './pages/NotFoundPage';
 import DataRightsPage from './pages/DataRightsPage';
+import AiUsePage from './pages/AiUsePage';
 import CookieConsent from './components/legal/CookieConsent';
 import MessagingPage from './pages/MessagingPage';
 import ProposalTriagePage from './pages/ProposalTriagePage';
@@ -148,6 +149,7 @@ function AppContent() {
           <Route path="/ir35-guidance" element={<IR35GuidancePage />} />
           <Route path="/ir35" element={<IR35GuidancePage />} />
           <Route path="/data-rights" element={<DataRightsPage />} />
+          <Route path="/ai-use" element={<AiUsePage />} />
 
           {/* Placeholder pages */}
           <Route path="/careers" element={<PlaceholderPage title="Careers at Collabov" description="We're building the team. Check back soon for open roles." />} />
