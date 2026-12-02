@@ -111,8 +111,10 @@ function AppContent() {
     return <MaintenanceModePage />;
   }
 
+  // overflow-x-clip is a safety net against sideways scroll on phones. Unlike overflow-hidden it
+  // doesn't create a scroll container, so the sticky navbar keeps working.
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen overflow-x-clip">
       {!hideChrome && <Navbar />}
       <main className="flex-grow">
         <Routes>

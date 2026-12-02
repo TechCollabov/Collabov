@@ -99,7 +99,8 @@ const ContactPage: React.FC = () => {
       />
 
       {/* Contact Form Section */}
-      <section className="section">
+      {/* overflow-x-clip: the columns slide in from the side; keep them from widening the page on phones. */}
+      <section className="section overflow-x-clip">
         <div className="container">
           <div className="grid md:grid-cols-2 gap-12">
             <motion.div
