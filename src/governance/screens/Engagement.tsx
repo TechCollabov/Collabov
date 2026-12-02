@@ -62,7 +62,7 @@ export default function Engagement() {
             <Chip tone="good">Active</Chip>
             <Chip dot={false}>Not on Collabov</Chip>
           </div>
-          <div className="mt-1 tabular-nums text-gv-fg2">£486,000 contract value · 1 Apr 2023 to 31 Mar 2027 · Engagement owner Priya Shah</div>
+          <div className="mt-1 tabular-nums text-gv-fg2">£960,000 contract value (£20,000 a month) · 1 Apr 2023 to 31 Mar 2027 · Engagement owner Priya Shah</div>
         </div>
         <Btn icon={<Mail />} onClick={invite}>Invite supplier</Btn>
       </div>

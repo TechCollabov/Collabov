@@ -4,7 +4,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   Home, LayoutGrid, Users, FileText, KanbanSquare, LineChart, AlertTriangle, CheckSquare, Calendar,
   Plus, Sparkles, Compass, Landmark, ArrowRight, Search, Bell, Menu, X, ChevronDown, Send, Check,
-  Sun, Moon, Monitor,
+  Sun, Moon, Monitor, Target, Receipt, BadgePercent, PieChart, GitPullRequestArrow, Scale, ShieldAlert,
+  ShieldCheck, KeyRound, RefreshCw, Gavel, Star, TrendingUp,
 } from 'lucide-react';
 import { ShellContext, type InspectorContent, type ShellApi } from './context';
 import { P, isSupplierPath } from './paths';
@@ -16,7 +17,9 @@ import './theme.css';
 /* ---------- navigation model ---------- */
 
 interface NavItem { to: string; label: string; icon: typeof Home; badge?: number; hot?: boolean; match?: string }
-const NAV_CUSTOMER: [string, NavItem[]][] = [
+/** [group label, items, phase tag]. Phase 2 groups are tagged so reviewers can see the release split. */
+type NavGroup = [string, NavItem[], string?];
+const NAV_CUSTOMER: NavGroup[] = [
   ['Workspace', [
     { to: P.home, label: 'Home', icon: Home },
     { to: P.engagement('summary'), label: 'Engagements', icon: LayoutGrid, match: '/app/engagements/northbridge/(summary|sow|governance|documents|history|exceptions)' },
@@ -34,14 +37,37 @@ const NAV_CUSTOMER: [string, NavItem[]][] = [
     { to: P.compass, label: 'Decision Compass', icon: Compass },
     { to: P.serviceReview, label: 'Service review', icon: Landmark },
   ]],
+  ['Money', [
+    { to: P.commitments, label: 'Commitments', icon: Target },
+    { to: P.invoices, label: 'Invoices', icon: Receipt, badge: 4, match: '/app/invoices' },
+    { to: P.creditClaim, label: 'Service credits', icon: BadgePercent },
+    { to: P.spend, label: 'Spend and value', icon: PieChart },
+  ], 'Phase 2'],
+  ['Lifecycle', [
+    { to: P.change, label: 'Change requests', icon: GitPullRequestArrow },
+    { to: P.dispute, label: 'Disputes', icon: Scale },
+    { to: P.renewal('decision'), label: 'Renewals and exit', icon: RefreshCw, match: '/app/renewals' },
+    { to: P.sourcing('evaluation'), label: 'Sourcing', icon: Gavel, match: '/app/sourcing' },
+    { to: P.review, label: 'Reviews', icon: Star },
+  ], 'Phase 2'],
+  ['Risk', [
+    { to: P.incident, label: 'Supplier incident', icon: ShieldAlert, badge: 1, hot: true },
+    { to: P.compliance, label: 'Compliance', icon: ShieldCheck },
+    { to: P.licences, label: 'Licences', icon: KeyRound },
+  ], 'Phase 2'],
   ['Get started', [{ to: P.start, label: 'Onboarding routes', icon: ArrowRight }]],
 ];
-const NAV_SUPPLIER: [string, NavItem[]][] = [
+const NAV_SUPPLIER: NavGroup[] = [
   ['Pixel Forge', [
     { to: P.supplierHome, label: 'Home', icon: Home },
     { to: P.inviteCustomer, label: 'Bring a customer', icon: Plus },
     { to: P.supplierEvidence, label: 'Evidence due', icon: KanbanSquare, badge: 2 },
   ]],
+  ['Money and change', [
+    { to: P.supplierInvoices, label: 'Invoices', icon: Receipt },
+    { to: P.supplierChange, label: 'Change requests', icon: GitPullRequestArrow, badge: 1 },
+    { to: P.supplierImprove, label: 'Improve', icon: TrendingUp },
+  ], 'Phase 2'],
   ['Get started', [{ to: P.start, label: 'Onboarding routes', icon: ArrowRight }]],
 ];
 
@@ -65,6 +91,23 @@ const SCREENS: { path: string; title: string; crumb?: string; hint?: string }[] 
   { path: P.supplierEvidence, title: 'Milestone 2 evidence', crumb: 'Pixel Forge' },
   { path: P.supplierHome, title: 'Home', crumb: 'Pixel Forge', hint: 'Supplier view' },
   { path: P.start, title: 'Get started' },
+  // Phase 2
+  { path: P.commitments, title: 'Commitments', hint: 'Phase 2' },
+  { path: P.invoices, title: 'Invoices', hint: 'Phase 2' },
+  { path: P.invoice, title: 'Invoice NB-2026-12', crumb: 'Invoices', hint: 'Phase 2' },
+  { path: P.creditClaim, title: 'Credit claim CC-014', crumb: 'Service credits', hint: 'Phase 2' },
+  { path: P.spend, title: 'Spend and value', hint: 'Phase 2' },
+  { path: P.change, title: 'CR-007 · Change request', crumb: 'Change requests', hint: 'Phase 2' },
+  { path: P.dispute, title: 'DS-003 · Dispute', crumb: 'Disputes', hint: 'Phase 2' },
+  { path: '/app/renewals/northbridge', title: 'Northbridge renewal', crumb: 'Renewals and exit', hint: 'Phase 2' },
+  { path: '/app/sourcing/azure-migration', title: 'Azure finance migration', crumb: 'Sourcing', hint: 'Phase 2' },
+  { path: P.review, title: 'Review Pixel Forge', crumb: 'Reviews', hint: 'Phase 2' },
+  { path: P.incident, title: 'Arden Security incident', crumb: 'Risk', hint: 'Phase 2' },
+  { path: P.compliance, title: 'Compliance', hint: 'Phase 2' },
+  { path: P.licences, title: 'Licences', hint: 'Phase 2' },
+  { path: P.supplierInvoices, title: 'Invoices', crumb: 'Pixel Forge', hint: 'Supplier · Phase 2' },
+  { path: P.supplierChange, title: 'CR-011 · Change request', crumb: 'Pixel Forge', hint: 'Supplier · Phase 2' },
+  { path: P.supplierImprove, title: 'Improve', crumb: 'Pixel Forge', hint: 'Supplier · Phase 2' },
 ];
 const screenFor = (pathname: string) =>
   SCREENS.find(s => s.path === pathname) ?? SCREENS.find(s => s.path !== P.home && pathname.startsWith(s.path)) ?? SCREENS[0];
@@ -74,6 +117,8 @@ const ASK: [RegExp, [string, string][]][] = [
   [/contracts\/review/, [['Which items are risky to confirm?', 'The notice period (conflict) and the liability cap (medium confidence). Payment and liability items must be confirmed one by one.']]],
   [/engagements/, [['Summarise Northbridge performance this year', '11 of 12 months met availability; misses in Jun (99.4%) and Nov (99.2%).']]],
   [/exceptions/, [['What does the contract allow here?', 'Schedule 2 clause 2.4 allows a remediation plan within 10 business days. Service credits apply from Phase 2.']]],
+  [/invoices/, [['Why did line 2 fail?', 'It bills £680 a day; rate line RL-07 in Schedule 4 says £650. Variance £360.00 over 12 days.']]],
+  [/sourcing/, [['How were the prices normalised?', 'All quotes are converted to 3 years including support. Each added cost is listed as an assumption.']]],
   [/^\/app$/, [['What changed since Monday?', '2 SLA results, 1 new exception, 4 contract items proposed.'], ['Which renewals need a decision this quarter?', 'Northbridge IT · action-by 31 Dec.']]],
 ];
 const askFor = (pathname: string): [string, string][] =>
@@ -160,7 +205,7 @@ export default function Shell() {
   const screen = screenFor(location.pathname);
   const title = supplier && location.pathname === P.supplierHome ? `Home · ${supplierCustomer}` : screen.title;
   // Engagement tabs change the URL but should not re-animate the whole screen.
-  const transitionKey = location.pathname.startsWith('/app/engagements/northbridge') ? 'engagement' : location.pathname;
+  const transitionKey = ['/app/engagements/northbridge', '/app/renewals/northbridge', '/app/sourcing/azure-migration'].find(p => location.pathname.startsWith(p)) ?? location.pathname;
 
   return (
     <ShellContext.Provider value={api}>
@@ -246,9 +291,12 @@ export default function Shell() {
               <kbd className="ml-auto font-sans text-[11px]">⌘K</kbd>
             </button>
 
-            {(supplier ? NAV_SUPPLIER : NAV_CUSTOMER).map(([group, items]) => (
+            {(supplier ? NAV_SUPPLIER : NAV_CUSTOMER).map(([group, items, phase]) => (
               <div key={group}>
-                <div className="px-2.5 pb-1 pt-2.5 text-[11px] font-semibold tracking-[0.02em] text-gv-fg3">{group}</div>
+                <div className="flex items-center gap-1.5 px-2.5 pb-1 pt-2.5 text-[11px] font-semibold tracking-[0.02em] text-gv-fg3">
+                  {group}
+                  {phase && <span className="rounded px-1 py-px text-[9.5px] font-semibold uppercase tracking-[0.04em] ring-1 ring-gv-line2">{phase}</span>}
+                </div>
                 <nav className="flex flex-col">
                   {items.map(item => (
                     <SideLink key={item.label} item={item} pathname={location.pathname} badge={item.label === 'Approvals' ? approvalsWaiting : item.badge} />
@@ -517,7 +565,10 @@ function Palette({ onClose, onGo }: { onClose: () => void; onGo: (path: string) 
   const [q, setQ] = useState('');
   const [act, setAct] = useState(0);
   const list = SCREENS.filter(s => `${s.title} ${s.crumb ?? ''} ${s.hint ?? ''}`.toLowerCase().includes(q.toLowerCase())).map(s =>
-    s.path === '/app/engagements/northbridge' ? { ...s, path: P.engagement('summary') } : s,
+    s.path === '/app/engagements/northbridge' ? { ...s, path: P.engagement('summary') }
+      : s.path === '/app/renewals/northbridge' ? { ...s, path: P.renewal('decision') }
+      : s.path === '/app/sourcing/azure-migration' ? { ...s, path: P.sourcing('evaluation') }
+      : s,
   );
   const idx = Math.min(act, Math.max(0, list.length - 1));
   return (

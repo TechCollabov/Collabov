@@ -36,7 +36,7 @@ export default function CommandCentre() {
         size="xl"
         eyebrow="Wednesday 2 December"
         title="Good morning, Priya"
-        sub="4 engagements · £789,300 under governance · 3 things need your decision today"
+        sub="4 engagements · £1,263,300 under governance · 3 things need your decision today"
         aside={<Btn variant="primary" icon={<ArrowRight />} onClick={() => navigate(P.exception)}>Open the top action</Btn>}
       />
 
@@ -78,6 +78,17 @@ export default function CommandCentre() {
           </motion.button>
         ))}
       </div>
+
+      <button
+        type="button"
+        onClick={() => navigate(P.invoices)}
+        className="gv-lift mt-3 flex w-full flex-wrap items-center gap-x-5 gap-y-1 rounded-[14px] border-[0.5px] border-gv-line bg-gv-card px-4 py-3 text-left shadow-gv-sm"
+      >
+        <span className="flex items-center gap-2"><Chip dot={false}>Phase 2</Chip><b>Money at risk</b></span>
+        <span className="gv-display text-[20px] font-bold tabular-nums text-gv-bad">£23,640</span>
+        <span className="text-[12px] text-gv-fg3">Held invoice lines £17,200 · unclaimed credits £1,000 · open exception impact £5,440</span>
+        <ArrowRight className="ml-auto h-4 w-4 text-gv-fg3" aria-hidden />
+      </button>
 
       <div ref={gridRef} className={cx('mt-4 grid gap-3.5', narrow ? 'grid-cols-1' : 'grid-cols-[minmax(0,1fr)_320px]')}>
         <Panel pad={false}>

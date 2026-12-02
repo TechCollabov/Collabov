@@ -108,3 +108,117 @@ describe('Spec rules encoded in the UI', () => {
     expect(screen.getByRole('button', { name: '2 approvals waiting' })).toBeInTheDocument();
   });
 });
+
+const PHASE2_SCREENS: [string, RegExp][] = [
+  ['/app/commitments', /Payments and SSO/],
+  ['/app/invoices', /Money at risk/],
+  ['/app/invoices/NB-2026-12', /credit_not_applied/],
+  ['/app/credits/CC-014', /Credit claim CC-014/],
+  ['/app/spend', /Unmanaged suppliers/],
+  ['/app/changes/CR-007', /Intune migration support/],
+  ['/app/disputes/DS-003', /Timesheet days not worked/],
+  ['/app/risk/arden-incident', /Everything exposed to Arden Security/],
+  ['/app/compliance', /UK core pack/],
+  ['/app/licences', /Microsoft 365 E3/],
+  ['/app/renewals/northbridge/decision', /Renewal brief/],
+  ['/app/renewals/northbridge/exit', /Access revocation/],
+  ['/app/renewals/northbridge/resourcing', /Re-sourcing demand/],
+  ['/app/sourcing/azure-migration/evaluation', /Evaluators/],
+  ['/app/sourcing/azure-migration/rfx', /Clarifications/],
+  ['/app/sourcing/azure-migration/proposals', /Commercial comparison/],
+  ['/app/sourcing/azure-migration/award', /Award recommendation/],
+  ['/app/suppliers/pixel-forge/review', /Review Pixel Forge/],
+  ['/app/supplier/invoices', /PF-0412/],
+  ['/app/supplier/changes/CR-011', /Add Apple Pay to checkout/],
+  ['/app/supplier/improve', /Not enough comparable suppliers yet/],
+];
+
+describe('Phase 2 screens', () => {
+  it.each(PHASE2_SCREENS)('renders %s', (path, text) => {
+    renderAt(path);
+    expect(screen.getAllByText(text).length).toBeGreaterThan(0);
+  });
+
+  it('tags Phase 2 navigation groups', () => {
+    renderAt('/app');
+    const nav = screen.getByRole('complementary', { name: 'Navigation' });
+    expect(within(nav).getAllByText('Phase 2')).toHaveLength(3);
+  });
+});
+
+describe('Phase 2 acceptance tests from the spec', () => {
+  it('P2.4: rate check cites a £360.00 variance; 4 approved, 1 rejected, 1 held gives a partially approved header and exports 4 lines', () => {
+    renderAt('/app/invoices/NB-2026-12');
+    // Line 2 is selected on load.
+    expect(screen.getAllByText(/Variance £360.00/).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: /Apply suggested decisions/ }));
+    expect(screen.getByText('Partially approved')).toBeInTheDocument();
+    expect(screen.getByText('£28,870.00')).toBeInTheDocument(); // 20,000 + 7,550 + 1,080 + 240
+  });
+
+  it('P2.4: a milestone line with no accepted milestone shows insufficient evidence, not a pass', async () => {
+    renderAt('/app/invoices/NB-2026-12');
+    fireEvent.click(screen.getByRole('button', { name: /Windows 11 rollout/ }));
+    expect(await screen.findByText(/No accepted milestone yet/, {}, { timeout: 3000 })).toBeInTheDocument();
+  });
+
+  it('P2.2: 99.2% against 99.5% on a £20,000 monthly charge gives a £1,000.00 credit, drafted not sent', () => {
+    renderAt('/app/credits/CC-014');
+    expect(screen.getAllByText('£1,000.00').length).toBeGreaterThan(0);
+    expect(screen.getByText('Drafted, not sent')).toBeInTheDocument();
+  });
+
+  it('P2.3: 15 extra days at £650 is £9,750.00 and a retrospective change routes one level higher', () => {
+    renderAt('/app/changes/CR-007');
+    expect(screen.getAllByText('£9,750.00').length).toBeGreaterThan(0);
+    expect(screen.getByText(/routed to B because the change is retrospective/)).toBeInTheDocument();
+  });
+
+  it('P2.5: £1.2m governed and £0.3m unmanaged gives 80% coverage; a double-counted entry is blocked', () => {
+    renderAt('/app/spend');
+    expect(screen.getByText('80%')).toBeInTheDocument();
+    expect(screen.getByText('Blocked')).toBeInTheDocument();
+  });
+
+  it('P2.7: a risk acceptance review date more than 12 months away is refused', () => {
+    renderAt('/app/risk/arden-incident');
+    fireEvent.click(screen.getByRole('button', { name: /Accept the risk/ }));
+    expect(screen.getByText(/no more than 12 months away \(by 2 Dec 2027\)/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Submit for approval' })).toBeDisabled();
+  });
+
+  it('P2.9: 268 seats used against 250 raises an exception of 18 × £30.20', () => {
+    renderAt('/app/licences');
+    expect(screen.getByText('£543.60')).toBeInTheDocument();
+  });
+
+  it('P2.10: the supplier cannot be marked Exited while exit items are open', () => {
+    renderAt('/app/renewals/northbridge/exit');
+    expect(screen.getByRole('button', { name: 'Mark supplier as Exited' })).toBeDisabled();
+  });
+
+  it('P2.11: weights that do not total 100 are refused', () => {
+    renderAt('/app/sourcing/azure-migration/evaluation');
+    expect(screen.getByRole('button', { name: 'Approve plan' })).toBeEnabled();
+    fireEvent.change(screen.getByLabelText('Weight for Hypercare and support'), { target: { value: '10' } });
+    expect(screen.getByText(/They total 95/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Approve plan' })).toBeDisabled();
+  });
+
+  it('P2.11: scores of 1, 4 and 5 need moderation; letters wait for award approval', () => {
+    renderAt('/app/sourcing/azure-migration/proposals');
+    expect(screen.getByText(/Needed · spread 4/)).toBeInTheDocument();
+  });
+
+  it('P2.11: letters cannot be sent before award approval', () => {
+    renderAt('/app/sourcing/azure-migration/award');
+    expect(screen.getByRole('button', { name: /Send letters/ })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: /Approve award/ }));
+    expect(screen.getByRole('button', { name: /Send letters/ })).toBeEnabled();
+  });
+
+  it('P2.12: a supplier with 2 contributing customers is not yet graded', () => {
+    renderAt('/app/suppliers/pixel-forge/review');
+    expect(screen.getByText('Not yet graded')).toBeInTheDocument();
+  });
+});

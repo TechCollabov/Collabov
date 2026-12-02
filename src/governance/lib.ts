@@ -36,3 +36,7 @@ export function useNarrow<T extends HTMLElement>(breakpoint: number) {
 export const th = 'whitespace-nowrap border-b-[0.5px] border-gv-line px-3 py-2 text-left text-[11.5px] font-semibold text-gv-fg3';
 export const td = 'border-b-[0.5px] border-gv-line px-3 py-[11px] align-middle';
 export const trClick = 'cursor-pointer transition-colors hover:bg-gv-sunk [&:last-child>td]:border-b-0';
+
+/** Money formatting in pounds: gbp → £1,000.00, gbp0 → £1,000. */
+export const gbp = (n: number) => `£${n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+export const gbp0 = (n: number) => `£${n.toLocaleString('en-GB')}`;

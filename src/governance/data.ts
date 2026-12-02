@@ -22,7 +22,7 @@ export interface Engagement {
 }
 
 export const ENGAGEMENTS: Engagement[] = [
-  { id: 'northbridge', supplier: 'Northbridge IT', color: '#2E86AB', mark: 'NB', model: 'Managed service', rag: 'r', why: 'Availability 99.2% vs 99.5% target in Nov; renewal action-by date in 29 days with no decision', nextKeyDate: 'Renewal action-by · 31 Dec', openExceptions: 3, value: '£486,000', participation: 'Not on Collabov' },
+  { id: 'northbridge', supplier: 'Northbridge IT', color: '#2E86AB', mark: 'NB', model: 'Managed service', rag: 'r', why: 'Availability 99.2% vs 99.5% target in Nov; renewal action-by date in 29 days with no decision', nextKeyDate: 'Renewal action-by · 31 Dec', openExceptions: 3, value: '£960,000', participation: 'Not on Collabov' },
   { id: 'pixel-forge', supplier: 'Pixel Forge', color: '#d0705a', mark: 'PF', model: 'Project (fixed price)', rag: 'a', why: 'Milestone 2 evidence due 10 Dec; one item marked insufficient', nextKeyDate: 'M2 acceptance · 10 Dec', openExceptions: 1, value: '£142,500', participation: 'Full account' },
   { id: 'kestrel', supplier: 'Kestrel Data', color: '#5a8f5a', mark: 'KD', model: 'Staff augmentation', rag: 'g', why: 'Timesheets approved to 28 Nov; no open exceptions', nextKeyDate: 'Rate review · 15 Feb', openExceptions: 0, value: '£96,000', participation: 'Invited' },
   { id: 'arden', supplier: 'Arden Security', color: '#7a6bb0', mark: 'AS', model: 'Managed service', rag: 'a', why: 'Pen-test report for Q3 not uploaded; obligation overdue 4 days', nextKeyDate: 'Insurance cert expires · 19 Jan', openExceptions: 1, value: '£64,800', participation: 'Not on Collabov' },
