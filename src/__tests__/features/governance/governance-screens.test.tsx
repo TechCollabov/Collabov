@@ -249,3 +249,36 @@ describe('Privacy and data settings (P1.26)', () => {
     expect(within(nav).getByText('Approvals')).toBeInTheDocument();
   });
 });
+
+describe('Workflows and architecture reference', () => {
+  it.each([
+    ['/app/reference/architecture/workflows', /Bring an existing supplier \(BYOV\)/],
+    ['/app/reference/architecture/architecture', /How an AI draft becomes an action/],
+    ['/app/reference/architecture/data', /ExtractedField/],
+    ['/app/reference/architecture/today', /Today \(codebase\)/],
+  ])('renders %s', (path, text) => {
+    renderAt(path);
+    expect(screen.getAllByText(text).length).toBeGreaterThan(0);
+  });
+
+  it('lists all ten spec journeys and filters by phase', () => {
+    renderAt('/app/reference/architecture/workflows');
+    expect(screen.getByText('Full sourcing')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: 'Phase 1' }));
+    expect(screen.queryByText('Full sourcing')).toBeNull();
+    expect(screen.getAllByText(/Bring an existing supplier/).length).toBeGreaterThan(0);
+  });
+
+  it('opens the screen for a journey step', async () => {
+    renderAt('/app/reference/architecture/workflows');
+    fireEvent.click(screen.getAllByRole('button', { name: /Open screen/ })[0]);
+    expect(await screen.findByText(/Put an existing supplier under control/, {}, { timeout: 3000 })).toBeInTheDocument();
+  });
+
+  it('highlights the parts of the system a control-loop step uses', () => {
+    renderAt('/app/reference/architecture/architecture');
+    fireEvent.click(screen.getByRole('button', { name: /Write the audit record/ }));
+    expect(screen.getByRole('button', { name: /Audit trail/, pressed: true })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /AI gateway/, pressed: false })).toBeInTheDocument();
+  });
+});

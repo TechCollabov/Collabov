@@ -38,6 +38,9 @@ export const P = {
 
   // Settings
   privacySettings: (tab = 'requests') => `/app/settings/privacy/${tab}`,
+
+  // Reference
+  architecture: (tab = 'workflows') => `/app/reference/architecture/${tab}`,
 } as const;
 
 export const isSupplierPath = (pathname: string) => /^\/app\/supplier(\/|$)/.test(pathname);

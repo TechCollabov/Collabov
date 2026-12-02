@@ -16,6 +16,7 @@ import { Compliance, Licences, SupplierIncident } from './screens/phase2/Risk';
 import { Renewal, Sourcing } from './screens/phase2/Lifecycle';
 import { ReviewSupplier, SupplierImprove, SupplierInvoices } from './screens/phase2/Reputation';
 import PrivacySettings from './screens/PrivacySettings';
+import Architecture from './screens/Architecture';
 
 /**
  * Governance workspace (Phase 1 and Phase 2 screens) — UI only.
@@ -64,6 +65,9 @@ export default function GovernanceApp() {
         <Route path="supplier/improve" element={<SupplierImprove />} />
         {/* Settings */}
         <Route path="settings/privacy/:tab?" element={<PrivacySettings />} />
+
+        {/* Reference */}
+        <Route path="reference/architecture/:tab?" element={<Architecture />} />
 
         <Route path="*" element={<Navigate to="/app" replace />} />
       </Route>
