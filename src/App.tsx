@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { supabase } from './lib/supabase';
@@ -64,7 +64,11 @@ import BuyerRiskPage from './pages/buyer/BuyerRiskPage';
 import BuyerSettings from './pages/buyer/BuyerSettings';
 import TalkToExpertPage from './pages/buyer/TalkToExpertPage';
 
+// Phase 1 governance workspace (UI only, example data). Lazy so the marketing site stays light.
+const GovernanceApp = lazy(() => import('./governance/GovernanceApp'));
+
 const hideNavbarFooterPaths = [
+  '/app',
   '/admin',
   '/vendor/dashboard',
   '/signin',
@@ -180,6 +184,9 @@ function AppContent() {
 
           {/* Vendor */}
           <Route path="/vendor/dashboard/*" element={<VendorRoute><VendorDashboard /></VendorRoute>} />
+
+          {/* Phase 1 governance workspace — UI screens only, no backend yet */}
+          <Route path="/app/*" element={<Suspense fallback={null}><GovernanceApp /></Suspense>} />
 
           {/* Admin */}
           <Route path="/admin/login" element={<AdminLogin />} />

@@ -1,0 +1,235 @@
+/*
+ * Collabov governance workspace (Phase 1 UI) — design tokens.
+ * Scoped to .gv so the public marketing site is unaffected.
+ * Light values on .gv; dark values under prefers-color-scheme (unless the user
+ * picked light) and again under [data-theme="dark"] so the toggle wins both ways.
+ */
+.gv {
+  --gv-wall-a: #cfe3ee;
+  --gv-wall-b: #e9e4f2;
+  --gv-wall-c: #f3efe6;
+  --gv-win: rgba(252, 252, 254, 0.8);
+  --gv-side: rgba(240, 243, 247, 0.62);
+  --gv-glass: rgba(255, 255, 255, 0.62);
+  --gv-glass-strong: rgba(255, 255, 255, 0.88);
+  --gv-card: #ffffff;
+  --gv-sunk: #f3f5f8;
+  --gv-fg: #1b1f24;
+  --gv-fg2: #5f6773;
+  --gv-fg3: #8b93a0;
+  --gv-line: rgba(20, 30, 45, 0.09);
+  --gv-line2: rgba(20, 30, 45, 0.16);
+  --gv-accent: #1f7fae;
+  --gv-accent-ink: #ffffff;
+  --gv-accent-soft: rgba(31, 127, 174, 0.12);
+  --gv-good: #1a7a4a;
+  --gv-good-soft: rgba(26, 122, 74, 0.12);
+  --gv-warn: #b26a00;
+  --gv-warn-soft: rgba(212, 139, 0, 0.14);
+  --gv-bad: #c8322a;
+  --gv-bad-soft: rgba(200, 50, 42, 0.11);
+  --gv-ai: #5b5bd6;
+  --gv-ai-soft: rgba(91, 91, 214, 0.1);
+  --gv-shadow: 0 30px 80px -20px rgba(20, 35, 60, 0.35), 0 0 0 0.5px rgba(20, 30, 45, 0.18);
+  --gv-shadow-sm: 0 1px 2px rgba(20, 30, 45, 0.06), 0 4px 14px -6px rgba(20, 30, 45, 0.12);
+  --gv-spring: linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001);
+
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', system-ui, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--gv-fg);
+  -webkit-font-smoothing: antialiased;
+  background-color: var(--gv-wall-c);
+  background-image:
+    radial-gradient(60% 70% at 12% 10%, var(--gv-wall-a) 0%, transparent 70%),
+    radial-gradient(55% 60% at 90% 85%, var(--gv-wall-b) 0%, transparent 70%);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  .gv:not([data-theme='light']) {
+    --gv-wall-a: #0e1a24;
+    --gv-wall-b: #1a1626;
+    --gv-wall-c: #121417;
+    --gv-win: rgba(28, 30, 35, 0.82);
+    --gv-side: rgba(36, 39, 46, 0.55);
+    --gv-glass: rgba(48, 52, 60, 0.55);
+    --gv-glass-strong: rgba(44, 47, 54, 0.94);
+    --gv-card: #23262c;
+    --gv-sunk: #1b1d22;
+    --gv-fg: #eef0f3;
+    --gv-fg2: #a4abb6;
+    --gv-fg3: #7a828e;
+    --gv-line: rgba(255, 255, 255, 0.08);
+    --gv-line2: rgba(255, 255, 255, 0.15);
+    --gv-accent: #4fb0de;
+    --gv-accent-ink: #06202d;
+    --gv-accent-soft: rgba(79, 176, 222, 0.16);
+    --gv-good: #4cc488;
+    --gv-good-soft: rgba(76, 196, 136, 0.14);
+    --gv-warn: #e8a93a;
+    --gv-warn-soft: rgba(232, 169, 58, 0.15);
+    --gv-bad: #ff6b5f;
+    --gv-bad-soft: rgba(255, 107, 95, 0.14);
+    --gv-ai: #9d9dff;
+    --gv-ai-soft: rgba(157, 157, 255, 0.12);
+    --gv-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.7), 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+    --gv-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 14px -6px rgba(0, 0, 0, 0.4);
+    color-scheme: dark;
+  }
+}
+
+.gv[data-theme='dark'] {
+  --gv-wall-a: #0e1a24;
+  --gv-wall-b: #1a1626;
+  --gv-wall-c: #121417;
+  --gv-win: rgba(28, 30, 35, 0.82);
+  --gv-side: rgba(36, 39, 46, 0.55);
+  --gv-glass: rgba(48, 52, 60, 0.55);
+  --gv-glass-strong: rgba(44, 47, 54, 0.94);
+  --gv-card: #23262c;
+  --gv-sunk: #1b1d22;
+  --gv-fg: #eef0f3;
+  --gv-fg2: #a4abb6;
+  --gv-fg3: #7a828e;
+  --gv-line: rgba(255, 255, 255, 0.08);
+  --gv-line2: rgba(255, 255, 255, 0.15);
+  --gv-accent: #4fb0de;
+  --gv-accent-ink: #06202d;
+  --gv-accent-soft: rgba(79, 176, 222, 0.16);
+  --gv-good: #4cc488;
+  --gv-good-soft: rgba(76, 196, 136, 0.14);
+  --gv-warn: #e8a93a;
+  --gv-warn-soft: rgba(232, 169, 58, 0.15);
+  --gv-bad: #ff6b5f;
+  --gv-bad-soft: rgba(255, 107, 95, 0.14);
+  --gv-ai: #9d9dff;
+  --gv-ai-soft: rgba(157, 157, 255, 0.12);
+  --gv-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.7), 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+  --gv-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 14px -6px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+
+.gv :focus-visible {
+  outline: 2px solid var(--gv-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* The marketing site's base layer colours h1–h6 for a light page. Inherit the
+   workspace colour instead (zero-specificity :where keeps size utilities in charge). */
+.gv :where(h1, h2, h3, h4, h5, h6) {
+  color: inherit;
+  margin: 0;
+}
+
+.gv .gv-mono {
+  font-family: 'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  font-size: 12px;
+}
+
+.gv .gv-display {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.gv .gv-glass-blur {
+  backdrop-filter: blur(30px) saturate(1.5);
+  -webkit-backdrop-filter: blur(30px) saturate(1.5);
+}
+
+.gv .gv-ai-border {
+  background:
+    linear-gradient(var(--gv-card), var(--gv-card)) padding-box,
+    linear-gradient(120deg, var(--gv-ai), var(--gv-accent) 60%, var(--gv-line)) border-box;
+  border: 1px solid transparent;
+}
+
+.gv .gv-lift {
+  transition: transform 0.45s var(--gv-spring), box-shadow 0.3s;
+}
+.gv .gv-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 2px 4px rgba(20, 30, 45, 0.06), 0 14px 30px -12px rgba(20, 30, 45, 0.25);
+}
+
+.gv .gv-press {
+  transition: transform 0.35s var(--gv-spring), background-color 0.15s, filter 0.15s;
+}
+.gv .gv-press:active {
+  transform: scale(0.96);
+}
+
+.gv .gv-scroll-x {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.gv .gv-scanline {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gv-accent), transparent);
+  background-size: 50% 100%;
+  background-repeat: no-repeat;
+  animation: gv-scan 1.1s linear infinite;
+}
+@keyframes gv-scan {
+  from { background-position: -50% 0; }
+  to { background-position: 150% 0; }
+}
+
+.gv mark.gv-span {
+  background: var(--gv-accent-soft);
+  color: inherit;
+  border-radius: 3px;
+  padding: 1px 2px;
+  cursor: pointer;
+}
+.gv mark.gv-span.is-conflict {
+  background: var(--gv-warn-soft);
+}
+.gv mark.gv-span.is-flash {
+  box-shadow: 0 0 0 2px var(--gv-accent);
+  animation: gv-flash 1.2s ease;
+}
+@keyframes gv-flash {
+  0%, 100% { background: var(--gv-accent-soft); }
+  30% { background: rgba(31, 127, 174, 0.35); }
+}
+
+.gv .gv-typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gv-fg3);
+  display: block;
+  animation: gv-bob 1s infinite;
+}
+.gv .gv-typing i:nth-child(2) { animation-delay: 0.15s; }
+.gv .gv-typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes gv-bob {
+  0%, 60%, 100% { transform: none; opacity: 0.5; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+.gv .gv-draw path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: gv-draw 0.5s 0.05s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+@keyframes gv-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+.gv .gv-chart text {
+  fill: var(--gv-fg3);
+  font-size: 10.5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gv *, .gv *::before, .gv *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+  }
+}
