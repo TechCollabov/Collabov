@@ -37,6 +37,7 @@ export const P = {
   supplierChange: '/app/supplier/changes/CR-011',
 
   // Settings
+  plan: '/app/settings/plan',
   privacySettings: (tab = 'requests') => `/app/settings/privacy/${tab}`,
 
   // Reference

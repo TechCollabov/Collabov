@@ -30,7 +30,7 @@ export default function EvidenceReview({ supplierView = false }: { supplierView?
       <div className="mb-5 flex flex-wrap items-start gap-3.5">
         <div className="min-w-[220px] flex-1">
           <Eyebrow>Pixel Forge · Customer portal rebuild · SOW version 1</Eyebrow>
-          <h2 className="gv-display text-[20px] font-[650]">Milestone 2 · Payments and SSO</h2>
+          <h2 className="gv-display text-[22px] font-[650]">Milestone 2 · Payments and SSO</h2>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             <Chip tone="accent">Work: Completed</Chip>
             <Chip tone={acceptedCount === 3 ? 'good' : 'warn'}>Evidence: {acceptedCount} of 3 accepted</Chip>
@@ -42,7 +42,7 @@ export default function EvidenceReview({ supplierView = false }: { supplierView?
             <circle cx="21" cy="21" r="17" fill="none" stroke="currentColor" strokeOpacity={0.2} strokeWidth={4} />
             <motion.circle cx="21" cy="21" r="17" fill="none" stroke="currentColor" strokeWidth={4} strokeLinecap="round" transform="rotate(-90 21 21)" initial={{ pathLength: 0 }} animate={{ pathLength: 0.3 }} transition={{ duration: 1, ease: 'easeOut' }} />
           </svg>
-          <div><b>Deemed accepted on 16 Dec</b><div className="text-[12px]">10 business days · clause 8.3</div></div>
+          <div><b>Deemed accepted on 16 Dec</b><div className="text-[13.5px]">10 business days · clause 8.3</div></div>
         </div>
       </div>
 
@@ -56,7 +56,7 @@ export default function EvidenceReview({ supplierView = false }: { supplierView?
               onClick={() => setSel(i)}
               className={cx('relative mb-2 w-full rounded-xl border-[0.5px] bg-gv-card p-3 text-left transition-[border-color,box-shadow]', i === sel ? 'border-gv-accent shadow-[0_0_0_3px_var(--gv-accent-soft)]' : 'border-gv-line')}
             >
-              <b className="block text-[12.5px]">{ev.name}</b>
+              <b className="block text-[14px]">{ev.name}</b>
               <span className="mt-1.5 flex flex-wrap gap-1.5"><Chip dot={false}>{ev.source}</Chip><Chip tone={ev.tone}>{ev.status}</Chip></span>
             </button>
           ))}
@@ -74,12 +74,12 @@ export default function EvidenceReview({ supplierView = false }: { supplierView?
               </>
             ) : (
               <>
-                <div className="overflow-x-auto rounded-[10px] bg-gv-sunk p-4 text-[12.5px]">
+                <div className="overflow-x-auto rounded-[10px] bg-gv-sunk p-4 text-[14px]">
                   <Eyebrow className="mb-2">Preview</Eyebrow>
                   <table className="w-full">
                     <tbody>
                       {(sel === 0 ? [['Suite', 'Passed', 'Failed'], ['Payments', '142', '0'], ['SSO', '38', '0'], ['Checkout', '96', '0']] : [['Environment', 'Version', 'Deployed'], ['Staging', '2.4', '2 Dec 14:10'], ['Production', '2.4', '3 Dec 22:40']]).map((r, i) => (
-                        <tr key={i}>{r.map(c => (i ? <td key={c} className="border-b-[0.5px] border-gv-line py-2 tabular-nums">{c}</td> : <th key={c} className="py-1.5 text-left text-[11.5px] font-semibold text-gv-fg3">{c}</th>))}</tr>
+                        <tr key={i}>{r.map(c => (i ? <td key={c} className="border-b-[0.5px] border-gv-line py-2 tabular-nums">{c}</td> : <th key={c} className="py-1.5 text-left text-[13px] font-semibold text-gv-fg3">{c}</th>))}</tr>
                       ))}
                     </tbody>
                   </table>
@@ -97,9 +97,9 @@ export default function EvidenceReview({ supplierView = false }: { supplierView?
         </AnimatePresence>
 
         <Panel className="md:col-span-2 xl:col-span-1">
-          <h3 className="mb-1.5 text-[14px] font-semibold">Acceptance criteria</h3>
+          <h3 className="mb-1.5 text-[15.5px] font-semibold">Acceptance criteria</h3>
           {ACCEPTANCE_CRITERIA.map((c, i) => (
-            <div key={c} className="flex items-start gap-2.5 border-b-[0.5px] border-gv-line py-2 text-[12.5px] last:border-b-0">
+            <div key={c} className="flex items-start gap-2.5 border-b-[0.5px] border-gv-line py-2 text-[14px] last:border-b-0">
               <Checkbox checked={criteria[i]} onChange={v => !supplierView && setCriteria(cs => cs.map((x, j) => (j === i ? v : x)))} label={c} />
               <span>{c}</span>
             </div>

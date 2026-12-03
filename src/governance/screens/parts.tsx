@@ -17,15 +17,15 @@ export function Timeline({ months, events, today, label }: { months: [string, nu
       <div className="relative mx-12 mb-1 mt-2.5 h-[110px] min-w-[520px]" role="img" aria-label={label}>
         <div className="absolute inset-x-0 top-[52px] h-0.5 rounded bg-gv-line2" />
         {months.map(([m, at]) => (
-          <span key={m} className="absolute top-[92px] -translate-x-1/2 text-[10.5px] text-gv-fg3" style={{ left: `${at}%` }}>{m}</span>
+          <span key={m} className="absolute top-[92px] -translate-x-1/2 text-[12px] text-gv-fg3" style={{ left: `${at}%` }}>{m}</span>
         ))}
         <div className="absolute bottom-5 top-9 w-0.5 bg-gv-accent" style={{ left: `${today}%` }}>
-          <span className="absolute left-1.5 top-[22px] text-[10.5px] font-semibold text-gv-accent">Today</span>
+          <span className="absolute left-1.5 top-[22px] text-[12px] font-semibold text-gv-accent">Today</span>
         </div>
         {events.map(e => (
           <div key={e.label} className={cx('absolute flex -translate-x-1/2 items-center gap-1', e.up ? 'top-0.5 flex-col-reverse' : 'top-11 flex-col')} style={{ left: `${e.at}%` }}>
             <i className={cx('block h-[18px] w-[18px] rounded-full border-[3px] border-gv-card shadow-[0_0_0_1px_var(--gv-line2)]', dot[e.tone])} />
-            <span className="whitespace-nowrap text-[11px] text-gv-fg2">{e.label}</span>
+            <span className="whitespace-nowrap text-[12.5px] text-gv-fg2">{e.label}</span>
           </div>
         ))}
       </div>
@@ -37,9 +37,9 @@ export function ActivityTimeline({ items }: { items: { when: string; text: strin
   return (
     <ol className="relative pl-[18px] before:absolute before:bottom-1.5 before:left-[5px] before:top-1.5 before:w-[1.5px] before:bg-gv-line2">
       {items.map((it, i) => (
-        <li key={i} className="relative pb-3.5 text-[12.5px]">
+        <li key={i} className="relative pb-3.5 text-[14px]">
           <span className={cx('absolute -left-[17px] top-[5px] h-2.5 w-2.5 rounded-full border-2', it.now ? 'border-gv-accent bg-gv-accent' : 'border-gv-fg3 bg-gv-card')} />
-          <div className="text-[11.5px] text-gv-fg3">{it.when}</div>
+          <div className="text-[13px] text-gv-fg3">{it.when}</div>
           {it.text}
         </li>
       ))}
@@ -49,6 +49,6 @@ export function ActivityTimeline({ items }: { items: { when: string; text: strin
 
 export function PdfIcon({ kind = 'PDF' }: { kind?: 'PDF' | 'XLS' }) {
   return (
-    <span className={cx('grid h-10 w-[34px] flex-none place-items-center rounded-md text-[9.5px] font-bold', kind === 'PDF' ? 'bg-gv-bad-soft text-gv-bad' : 'bg-gv-good-soft text-gv-good')}>{kind}</span>
+    <span className={cx('grid h-10 w-[34px] flex-none place-items-center rounded-md text-[11px] font-bold', kind === 'PDF' ? 'bg-gv-bad-soft text-gv-bad' : 'bg-gv-good-soft text-gv-good')}>{kind}</span>
   );
 }

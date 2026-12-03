@@ -35,7 +35,7 @@ beforeAll(() => {
 
 const SCREENS: [string, RegExp][] = [
   ['/app', /Good morning, Priya/],
-  ['/app/start', /How are you starting\?/],
+  ['/app/start', /What do you want to get under control\?/],
   ['/app/suppliers', /Cirrus Lane/],
   ['/app/suppliers/add', /Put an existing supplier under control/],
   ['/app/contracts/import', /Import what you already signed/],
@@ -73,7 +73,7 @@ describe('Governance workspace screens', () => {
   it('shows supplier navigation only in the supplier view', () => {
     renderAt('/app/supplier');
     const nav = screen.getByRole('complementary', { name: 'Navigation' });
-    expect(within(nav).getByText('Bring a customer')).toBeInTheDocument();
+    expect(within(nav).getByText('Evidence due')).toBeInTheDocument();
     expect(within(nav).queryByText('Approvals')).not.toBeInTheDocument();
   });
 });
@@ -142,7 +142,8 @@ describe('Phase 2 screens', () => {
   it('tags Phase 2 navigation groups', () => {
     renderAt('/app');
     const nav = screen.getByRole('complementary', { name: 'Navigation' });
-    expect(within(nav).getAllByText('Phase 2')).toHaveLength(3);
+    // Money and Lifecycle are Phase 2 groups.
+    expect(within(nav).getAllByText('P2').length).toBeGreaterThanOrEqual(2);
   });
 });
 
@@ -280,5 +281,66 @@ describe('Workflows and architecture reference', () => {
     fireEvent.click(screen.getByRole('button', { name: /Write the audit record/ }));
     expect(screen.getByRole('button', { name: /Audit trail/, pressed: true })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /AI gateway/, pressed: false })).toBeInTheDocument();
+  });
+});
+
+
+describe('Navigation and creation (Zapier-style patterns)', () => {
+  const nav = () => screen.getByRole('complementary', { name: 'Navigation' });
+
+  it('keeps the sidebar short: about eight top-level items plus More', () => {
+    renderAt('/app');
+    const main = within(nav()).getByRole('navigation', { name: 'Main' });
+    const topLevel = main.querySelectorAll(':scope > a, :scope > div > button[aria-expanded]');
+    expect(topLevel.length).toBeLessThanOrEqual(8);
+    expect(within(nav()).getByRole('button', { name: /More/ })).toBeInTheDocument();
+  });
+
+  it('opens the group that holds the current screen', () => {
+    renderAt('/app/invoices/NB-2026-12');
+    expect(within(nav()).getByRole('button', { name: /Money/ })).toHaveAttribute('aria-expanded', 'true');
+    expect(within(nav()).getByRole('link', { name: /Invoices/ })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('expands and collapses a group', async () => {
+    renderAt('/app');
+    const risk = within(nav()).getByRole('button', { name: /Risk/ });
+    expect(risk).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(risk);
+    expect(risk).toHaveAttribute('aria-expanded', 'true');
+    expect(await within(nav()).findByRole('link', { name: /Key dates/ })).toBeInTheDocument();
+  });
+
+  it('Create lists the starting actions and goes to the chosen one', async () => {
+    renderAt('/app');
+    fireEvent.click(within(nav()).getByRole('button', { name: 'Create' }));
+    const menu = await screen.findByRole('menu', { name: 'Create' });
+    expect(within(menu).getByRole('menuitem', { name: /Import a contract/ })).toBeInTheDocument();
+    fireEvent.click(within(menu).getByRole('menuitem', { name: /Add a supplier you already use/ }));
+    expect(await screen.findByText(/Put an existing supplier under control/, {}, { timeout: 3000 })).toBeInTheDocument();
+  });
+
+  it('one command bar searches screens, starts things and asks the assistant', async () => {
+    renderAt('/app');
+    fireEvent.click(screen.getByRole('button', { name: /Search, ask or do/ }));
+    const input = await screen.findByRole('textbox', { name: 'Search, ask or do' });
+    fireEvent.change(input, { target: { value: 'invoice' } });
+    expect(screen.getByRole('option', { name: /Invoice NB-2026-12/ })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: /Ask Collabov: “invoice”/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('option', { name: /Ask Collabov: “invoice”/ }));
+    expect(await screen.findByText('invoice', { selector: 'div' })).toBeInTheDocument();
+  });
+
+  it('the first-visit prompt carries what was typed into the intake chat', async () => {
+    renderAt('/app/start');
+    fireEvent.change(screen.getByLabelText('Collabov assistant'), { target: { value: 'Our MSP keeps missing its SLAs' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    expect(await screen.findByText('Our MSP keeps missing its SLAs', {}, { timeout: 4000 })).toBeInTheDocument();
+  });
+
+  it('shows plan and usage with the pilot countdown', () => {
+    renderAt('/app/settings/plan');
+    expect(screen.getByText(/31 days left/)).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: 'Suppliers governed' })).toHaveAttribute('aria-valuenow', '4');
   });
 });

@@ -51,20 +51,20 @@ export function ExceptionDetail() {
       <div className="mb-5 flex flex-wrap items-start gap-3.5">
         <div className="min-w-[220px] flex-1">
           <div className="flex flex-wrap gap-2"><Chip tone="bad">High</Chip><Chip dot={false}>sla_breach</Chip><Chip tone="accent">{sent ? 'Waiting on supplier' : 'Open'} · L1</Chip></div>
-          <h2 className="gv-display mt-2 text-[20px] font-[650]">Service availability below target in November</h2>
+          <h2 className="gv-display mt-2 text-[22px] font-[650]">Service availability below target in November</h2>
           <div className="text-gv-fg2">Northbridge IT · raised 1 Dec by the SLA rule · owner Priya Shah</div>
         </div>
         <Panel className="min-w-[220px]">
-          <div className="text-[11.5px] text-gv-fg3">Supplier response due</div>
-          <div className="gv-display text-[20px] font-semibold tabular-nums" aria-live="off">{clock}</div>
-          <div className="text-[11.5px] text-gv-fg3">Next escalation: L2 · Head of IT (Rachel Wu)</div>
+          <div className="text-[13px] text-gv-fg3">Supplier response due</div>
+          <div className="gv-display text-[22px] font-semibold tabular-nums" aria-live="off">{clock}</div>
+          <div className="text-[13px] text-gv-fg3">Next escalation: L2 · Head of IT (Rachel Wu)</div>
         </Panel>
       </div>
 
       <div ref={ref} className={cx('grid gap-3.5', narrow ? 'grid-cols-1' : 'grid-cols-[minmax(0,1fr)_340px]')}>
         <div className="flex flex-col gap-3">
           <Panel>
-            <h3 className="mb-2 text-[14px] font-semibold">What triggered it</h3>
+            <h3 className="mb-2 text-[15.5px] font-semibold">What triggered it</h3>
             <KV rows={[
               ['Rule', 'SLA result = breached → raise sla_breach (High for availability)'],
               ['Source record', <SourceChip onClick={() => navigate(P.engagement('service-levels'))}>Service availability · Nov · 99.2% vs 99.5%</SourceChip>],
@@ -73,13 +73,13 @@ export function ExceptionDetail() {
             ]} />
           </Panel>
           <Panel>
-            <h3 className="mb-2.5 text-[14px] font-semibold">Timeline</h3>
+            <h3 className="mb-2.5 text-[15.5px] font-semibold">Timeline</h3>
             <ActivityTimeline items={timeline} />
           </Panel>
         </div>
 
         <AiCard label="Draft message · AI" meta="Edit before sending">
-          <textarea className={cx(textareaClass, 'mt-2 text-[12.5px]')} rows={10} defaultValue={DRAFT} aria-label="Message to Northbridge" />
+          <textarea className={cx(textareaClass, 'mt-2 text-[14px]')} rows={10} defaultValue={DRAFT} aria-label="Message to Northbridge" />
           <div className="mt-2 flex gap-1.5"><SourceChip>Schedule 2 · 2.1</SourceChip><SourceChip>SLA result · Jun</SourceChip></div>
           <Note icon="mail" className="mt-2.5">Northbridge isn't on Collabov yet, so this goes as an email notice and is logged here.</Note>
           <div className="mt-2.5 flex justify-end gap-1.5">
@@ -122,17 +122,17 @@ export function Approvals() {
           >
             {i === sel && <motion.span layoutId="approval-sel" transition={spring} className="absolute inset-0 rounded-xl bg-gv-accent-soft" />}
             <span className="relative flex items-center justify-between gap-2"><b>{r.title}</b>{approved.has(i) && <Chip tone="good">Approved</Chip>}</span>
-            <span className="relative text-[12px] text-gv-fg3">{r.type} · {r.requester} · waiting {r.waiting}</span>
+            <span className="relative text-[13.5px] text-gv-fg3">{r.type} · {r.requester} · waiting {r.waiting}</span>
           </button>
         ))}
       </Panel>
       <AnimatePresence mode="wait">
         <motion.div key={sel} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} transition={softSpring}>
           <Panel className="flex flex-col gap-3">
-            <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="gv-display text-[20px] font-[650]">{a.title}</h2><Chip tone={done ? 'good' : 'warn'}>{done ? 'Approved' : 'Waiting for you'}</Chip></div>
+            <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="gv-display text-[22px] font-[650]">{a.title}</h2><Chip tone={done ? 'good' : 'warn'}>{done ? 'Approved' : 'Waiting for you'}</Chip></div>
             <KV rows={[['Type', a.type], ['Amount', a.amount], ['Authority band', a.band], ['Requested by', a.requester]]} />
             <div className="rounded-xl bg-gv-sunk px-4 py-3.5">
-              <div className="mb-2 text-[11.5px] font-semibold uppercase tracking-[0.04em] text-gv-fg3">Exact request</div>
+              <div className="mb-2 text-[13px] font-semibold uppercase tracking-[0.04em] text-gv-fg3">Exact request</div>
               <KV rows={a.payload} />
             </div>
             <Note tone="accent" icon="shield">You are approving this version · <span className="gv-mono">{a.hash}</span>. If anything changes after you approve, the approval is cancelled and comes back to you.</Note>
@@ -173,7 +173,7 @@ export function KeyDates() {
       </Panel>
       <Panel pad={false}>
         <TableWrap>
-          <table className="w-full border-collapse text-[13px]">
+          <table className="w-full border-collapse text-[14.5px]">
             <thead><tr>{['Supplier', 'Key date', 'Date', 'Act by', 'Notice method', 'Owner'].map(h => <th key={h} className={th}>{h}</th>)}</tr></thead>
             <tbody>
               {KEY_DATES.map((k, i) => {
@@ -185,7 +185,7 @@ export function KeyDates() {
                     <td className={cx(td, 'tabular-nums')}>{k.date}</td>
                     <td className={cx(td, 'tabular-nums')}>
                       <b className={cx(k.tone === 'bad' && 'text-gv-bad', k.tone === 'warn' && 'text-gv-warn')}>{k.actBy}</b>
-                      <div className="text-[11.5px] text-gv-fg3">in {k.inDays}</div>
+                      <div className="text-[13px] text-gv-fg3">in {k.inDays}</div>
                     </td>
                     <td className={td}>{k.method}</td>
                     <td className={td}>
@@ -233,7 +233,7 @@ export function ServiceReview() {
         {PACK.map(([t, d, tone], i) => (
           <Panel key={t} className={cx('gv-lift flex items-start gap-3 transition-opacity', !included[i] && 'opacity-55')}>
             <Sev tone={tone} />
-            <div className="min-w-0 flex-1"><b>{t}</b><div className="text-[12.5px] text-gv-fg2">{d}</div></div>
+            <div className="min-w-0 flex-1"><b>{t}</b><div className="text-[14px] text-gv-fg2">{d}</div></div>
             <Checkbox checked={included[i]} onChange={v => setIncluded(arr => arr.map((x, j) => (j === i ? v : x)))} label={`Include ${t}`} />
           </Panel>
         ))}

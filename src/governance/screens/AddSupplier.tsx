@@ -53,14 +53,14 @@ export default function AddSupplier() {
                 <Panel className="flex items-center justify-between gap-3">
                   <span>
                     <b>We already work with this supplier</b>
-                    <div className="text-[12px] text-gv-fg3">Uses the BYOV fast-track: active now, checks due within 60 days</div>
+                    <div className="text-[13.5px] text-gv-fg3">Uses the BYOV fast-track: active now, checks due within 60 days</div>
                   </span>
                   <Toggle checked={existing} onChange={setExisting} label="Existing relationship" />
                 </Panel>
                 {existing && <Field label="Working together since"><input type="month" className={inputClass} defaultValue="2023-04" /></Field>}
               </div>
               <div className="flex flex-col gap-3">
-                <h3 className="text-[14px] font-semibold">How involved should Northbridge be?</h3>
+                <h3 className="text-[15.5px] font-semibold">How involved should Northbridge be?</h3>
                 {PARTICIPATION.map(([k, t, d]) => <OptionCard key={k} selected={part === k} onSelect={() => setPart(k)} title={t} description={d} />)}
               </div>
             </div>
@@ -69,7 +69,7 @@ export default function AddSupplier() {
           {step === 2 && (
             <Panel className="flex max-w-[640px] flex-col gap-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-[14px] font-semibold">Screening Northbridge IT Services Ltd</h3>
+                <h3 className="text-[15.5px] font-semibold">Screening Northbridge IT Services Ltd</h3>
                 <Chip tone={screeningDone ? 'good' : 'accent'}>{screeningDone ? 'No matches' : 'Running'}</Chip>
               </div>
               {!screeningDone && <div className="gv-scanline" />}
@@ -77,7 +77,7 @@ export default function AddSupplier() {
                 {CHECKS.slice(0, cleared).map(c => (
                   <motion.div key={c} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={softSpring} className="flex items-center justify-between border-b-[0.5px] border-gv-line py-2.5">
                     <span>{c}</span>
-                    <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-gv-good"><DrawnCheck className="h-[18px] w-[18px]" />Clear</span>
+                    <span className="flex items-center gap-1.5 text-[14px] font-semibold text-gv-good"><DrawnCheck className="h-[18px] w-[18px]" />Clear</span>
                   </motion.div>
                 ))}
               </div>
@@ -87,22 +87,22 @@ export default function AddSupplier() {
           {step === 3 && (
             <div ref={gridRef} className={cx('grid gap-3.5', narrow ? 'grid-cols-1' : 'grid-cols-2')}>
               <Panel className="flex flex-col gap-3">
-                <div className="flex items-center justify-between"><h3 className="text-[14px] font-semibold">Fast-track conditions</h3><Chip tone="good">Supplier active</Chip></div>
+                <div className="flex items-center justify-between"><h3 className="text-[15.5px] font-semibold">Fast-track conditions</h3><Chip tone="good">Supplier active</Chip></div>
                 <p className="m-0 text-gv-fg2">Northbridge is active now so you can track its contract. These checks are due within 60 days; overdue items become exceptions.</p>
                 {CONDITIONS.map(c => (
                   <div key={c} className="flex items-center justify-between border-t-[0.5px] border-gv-line pt-2.5">
-                    <span><b>{c}</b><div className="text-[12px] text-gv-fg3">Due 31 Jan 2027 · owner Priya Shah</div></span>
+                    <span><b>{c}</b><div className="text-[13.5px] text-gv-fg3">Due 31 Jan 2027 · owner Priya Shah</div></span>
                     <Chip tone="warn">Open</Chip>
                   </div>
                 ))}
               </Panel>
               <Panel className="flex flex-col gap-3">
-                <h3 className="text-[14px] font-semibold">Next: bring in what you signed</h3>
+                <h3 className="text-[15.5px] font-semibold">Next: bring in what you signed</h3>
                 <p className="m-0 text-gv-fg2">Upload the MSA, schedules and order forms. Collabov extracts obligations, key dates and service levels for you to confirm.</p>
                 <button type="button" onClick={() => navigate(P.importContracts)} className="rounded-2xl border-[1.5px] border-dashed border-gv-line2 bg-gv-glass p-7 text-center transition-colors hover:border-gv-accent hover:bg-gv-accent-soft">
                   <Upload className="mx-auto h-7 w-7 text-gv-accent" aria-hidden />
                   <div className="mt-2 font-semibold">Upload contracts</div>
-                  <div className="text-[12px] text-gv-fg3">PDF or Word · up to 50 MB each</div>
+                  <div className="text-[13.5px] text-gv-fg3">PDF or Word · up to 50 MB each</div>
                 </button>
                 <Btn variant="ghost" className="self-center" onClick={() => navigate(P.engagement('summary'))}>Skip for now and open the engagement</Btn>
               </Panel>

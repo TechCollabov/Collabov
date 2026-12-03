@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Compass, Send, Sparkles } from 'lucide-react';
 import { COMPASS_SCORES, INTAKE_SCRIPT, type FactKind } from '../data';
@@ -14,6 +14,8 @@ type Fact = [string, string, FactKind];
 
 export function Intake() {
   const navigate = useNavigate();
+  // What the person typed on the first-visit screen, if anything.
+  const typedNeed = (useLocation().state as { need?: string } | null)?.need;
   const [bubbles, setBubbles] = useState<Bubble[]>([]);
   const [facts, setFacts] = useState<Fact[]>([]);
   const [typing, setTyping] = useState(false);
@@ -24,8 +26,16 @@ export function Intake() {
   // Plays the example conversation (stands in for the AI intake until the backend exists).
   useEffect(() => {
     const timers: ReturnType<typeof setTimeout>[] = [];
+    // With no backend, the assistant can't read their words yet: say so, then play the example.
+    const script = typedNeed
+      ? [
+          { from: 'me' as const, text: typedNeed },
+          { from: 'bot' as const, text: 'Thanks. In this preview the assistant can’t read your words yet, so here is an example conversation for a similar need.' },
+          ...INTAKE_SCRIPT,
+        ]
+      : INTAKE_SCRIPT;
     let t = 350;
-    INTAKE_SCRIPT.forEach((turn, i) => {
+    script.forEach((turn, i) => {
       if (turn.from === 'bot') {
         timers.push(setTimeout(() => setTyping(true), t));
         t += 1000;
@@ -35,12 +45,12 @@ export function Intake() {
         setBubbles(b => [...b, { from: turn.from, text: turn.text }]);
         const turnFacts = turn.facts;
         if (turnFacts) setFacts(f => [...f, ...turnFacts]);
-        if (i === INTAKE_SCRIPT.length - 1) setReady(true);
+        if (i === script.length - 1) setReady(true);
       }, t));
       t += turn.from === 'bot' ? 900 : 500;
     });
     return () => timers.forEach(clearTimeout);
-  }, []);
+  }, [typedNeed]);
 
   useEffect(() => {
     threadEnd.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
@@ -65,7 +75,7 @@ export function Intake() {
       <Panel pad={false} className="flex min-h-[520px] flex-col">
         <div className="flex items-center gap-2.5 border-b-[0.5px] border-gv-line px-[18px] py-4">
           <span className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-[#4a4ab0] to-[#6f6fe0] text-white"><Sparkles className="h-[15px] w-[15px]" aria-hidden /></span>
-          <span><b>Collabov intake</b><div className="text-[12px] text-gv-fg3">Asks only what the brief needs · you can switch to a form any time</div></span>
+          <span><b>Collabov intake</b><div className="text-[13.5px] text-gv-fg3">Asks only what the brief needs · you can switch to a form any time</div></span>
         </div>
         <div className="flex flex-1 flex-col gap-3 p-[18px]" aria-live="polite">
           {bubbles.map((b, i) => (
@@ -92,12 +102,12 @@ export function Intake() {
       </Panel>
 
       <Panel className="lg:sticky lg:top-0">
-        <div className="mb-1 flex items-center justify-between"><h3 className="text-[14px] font-semibold">Brief</h3><Chip tone={ready ? 'good' : 'neutral'} dot={false}>{ready ? 'Ready' : 'Drafting'}</Chip></div>
+        <div className="mb-1 flex items-center justify-between"><h3 className="text-[15.5px] font-semibold">Brief</h3><Chip tone={ready ? 'good' : 'neutral'} dot={false}>{ready ? 'Ready' : 'Drafting'}</Chip></div>
         <div className="mb-2 flex gap-1.5"><Epi kind="stated" /><Epi kind="inferred" /><Epi kind="missing" /></div>
-        {facts.length === 0 && <div className="py-2 text-[12.5px] text-gv-fg3">Facts appear here as you talk.</div>}
+        {facts.length === 0 && <div className="py-2 text-[14px] text-gv-fg3">Facts appear here as you talk.</div>}
         <AnimatePresence initial={false}>
           {facts.map(([k, v, kind], i) => (
-            <motion.div key={`${k}-${i}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={softSpring} className="flex items-start gap-2 border-b-[0.5px] border-gv-line py-2 text-[12.5px] last:border-b-0">
+            <motion.div key={`${k}-${i}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={softSpring} className="flex items-start gap-2 border-b-[0.5px] border-gv-line py-2 text-[14px] last:border-b-0">
               <span className="w-[84px] flex-none text-gv-fg3">{k}</span>
               <span className="min-w-0 flex-1">{v}</span>
               <Epi kind={kind} short />
@@ -147,13 +157,13 @@ export function DecisionCompass() {
             <p className="mb-0 mt-1.5">A fixed end date (June), a clear outcome (system live on Azure) and no internal Azure skills point to a fixed-scope project. Staff augmentation scores {top[1] - second[1]} points lower because you'd carry delivery risk yourself.</p>
           </AiCard>
           <Panel className="flex flex-col gap-2">
-            <h3 className="text-[14px] font-semibold">Would change the result</h3>
-            <ul className="list-disc pl-4 text-[12.5px] text-gv-fg2">
+            <h3 className="text-[15.5px] font-semibold">Would change the result</h3>
+            <ul className="list-disc pl-4 text-[14px] text-gv-fg2">
               <li>You hire an Azure engineer before March</li>
               <li>Scope becomes ongoing operations after go-live</li>
             </ul>
-            <h3 className="mt-1.5 text-[14px] font-semibold">Missing</h3>
-            <div className="flex items-center gap-2 text-[12.5px]"><Epi kind="missing" />Integration list · doesn't change the ranking</div>
+            <h3 className="mt-1.5 text-[15.5px] font-semibold">Missing</h3>
+            <div className="flex items-center gap-2 text-[14px]"><Epi kind="missing" />Integration list · doesn't change the ranking</div>
           </Panel>
           <Btn variant="primary" className="justify-center" onClick={() => navigate(P.suppliers)}>Record decision and find suppliers</Btn>
         </div>

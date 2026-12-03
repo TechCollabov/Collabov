@@ -36,10 +36,10 @@ export function ChangeRequest() {
       <div ref={ref} className={cx('grid gap-3.5', narrow ? 'grid-cols-1' : 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)]')}>
         <div className="flex flex-col gap-3.5">
           <Panel className="flex flex-col gap-3">
-            <h3 className="text-[14px] font-semibold">Impact</h3>
+            <h3 className="text-[15.5px] font-semibold">Impact</h3>
             <div className="flex items-end justify-between rounded-xl bg-gv-sunk px-4 py-3">
-              <span className="text-[12.5px] text-gv-fg2">{days} days × {gbp(rate)} (rate line RL-07, Schedule 4)</span>
-              <span className="gv-display text-[24px] font-bold tabular-nums">{gbp(cost)}</span>
+              <span className="text-[14px] text-gv-fg2">{days} days × {gbp(rate)} (rate line RL-07, Schedule 4)</span>
+              <span className="gv-display text-[26px] font-bold tabular-nums">{gbp(cost)}</span>
             </div>
             <KV rows={[
               ['Schedule impact', '0 business days · work already done'],
@@ -52,14 +52,14 @@ export function ChangeRequest() {
             <Note tone="warn" icon="warn">The work was done before approval, so this is a retrospective change and needs one approval level higher than its cost would.</Note>
           </Panel>
           <Panel className="flex flex-col gap-2">
-            <h3 className="text-[14px] font-semibold">Supplier response</h3>
+            <h3 className="text-[15.5px] font-semibold">Supplier response</h3>
             <div className="flex items-center justify-between gap-2"><span>Northbridge accepted the cost on 3 Dec (by email, logged here)</span><Chip tone="good">Accepted</Chip></div>
-            <div className="text-[12px] text-gv-fg3">Responses are due within 5 business days. Up to 3 counter-proposals, then an issue is proposed.</div>
+            <div className="text-[13.5px] text-gv-fg3">Responses are due within 5 business days. Up to 3 counter-proposals, then an issue is proposed.</div>
           </Panel>
         </div>
 
         <AiCard label="Contract change note · AI-drafted" meta="Edit before approval">
-          <textarea className={cx(textareaClass, 'mt-2 text-[12.5px]')} rows={12} aria-label="Contract change note" defaultValue={`Contract Change Note CCN-007
+          <textarea className={cx(textareaClass, 'mt-2 text-[14px]')} rows={12} aria-label="Contract change note" defaultValue={`Contract Change Note CCN-007
 
 Agreement: Master Services Agreement between Halden Group plc and Northbridge IT Services Ltd dated 1 April 2023.
 
@@ -113,9 +113,9 @@ export function DisputeRecord() {
       />
 
       <Panel className="mb-3.5">
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><h3 className="text-[14px] font-semibold">Issue ladder</h3><span className="text-[12px] text-gv-fg3">States: {DISPUTE_STATES.join(' → ')}, or Settled / Withdrawn</span></div>
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><h3 className="text-[15.5px] font-semibold">Issue ladder</h3><span className="text-[13.5px] text-gv-fg3">States: {DISPUTE_STATES.join(' → ')}, or Settled / Withdrawn</span></div>
         <Stepper steps={[...DISPUTE_LADDER]} current={stage} />
-        <div className="flex flex-wrap gap-2 text-[12.5px] text-gv-fg2">
+        <div className="flex flex-wrap gap-2 text-[14px] text-gv-fg2">
           <span>Potential breach cites <b>MSA clause 7.3</b> (required).</span>
           <span>Evidenced breach links <b>EV-0981</b> (required).</span>
         </div>
@@ -126,7 +126,7 @@ export function DisputeRecord() {
         <AiCard label="Chronology · AI-drafted from records" meta="A person confirms it">
           <ol className="mt-2 flex flex-col gap-2.5">
             {DISPUTE_CHRONOLOGY.map(c => (
-              <li key={c.date} className="grid grid-cols-[96px_minmax(0,1fr)] gap-2 text-[12.5px]">
+              <li key={c.date} className="grid grid-cols-[96px_minmax(0,1fr)] gap-2 text-[14px]">
                 <span className="tabular-nums text-gv-fg3">{c.date}</span>
                 <span>{c.text}{c.cite && <span className="ml-1.5"><SourceChip>{c.cite}</SourceChip></span>}</span>
               </li>
@@ -138,27 +138,27 @@ export function DisputeRecord() {
 
         <div className="flex flex-col gap-3.5">
           <Panel pad={false}>
-            <div className="flex items-center justify-between px-[18px] pb-1 pt-4"><h3 className="text-[14px] font-semibold">Held invoice lines</h3><Chip tone="warn" dot={false}><Pause className="h-3 w-3" aria-hidden />Excluded from exports</Chip></div>
-            <table className="w-full border-collapse text-[13px]">
+            <div className="flex items-center justify-between px-[18px] pb-1 pt-4"><h3 className="text-[15.5px] font-semibold">Held invoice lines</h3><Chip tone="warn" dot={false}><Pause className="h-3 w-3" aria-hidden />Excluded from exports</Chip></div>
+            <table className="w-full border-collapse text-[14.5px]">
               <thead><tr><th className={th}>Line</th><th className={th}>Description</th><th className={cx(th, 'text-right')}>Amount</th></tr></thead>
               <tbody>
                 <tr><td className={cx(td, 'gv-mono')}>KD-1107 / 2</td><td className={td}>Contractor A · 5 days</td><td className={cx(td, 'text-right tabular-nums')}>{gbp(3250)}</td></tr>
                 <tr className="[&>td]:border-b-0"><td className={cx(td, 'gv-mono')}>KD-1107 / 4</td><td className={td}>Contractor C · 3 days</td><td className={cx(td, 'text-right tabular-nums')}>{gbp(1950)}</td></tr>
               </tbody>
             </table>
-            <div className="px-[18px] pb-4 text-[12px] text-gv-fg3">Released on settlement or withdrawal. If it ends without settlement, finance releases or rejects them.</div>
+            <div className="px-[18px] pb-4 text-[13.5px] text-gv-fg3">Released on settlement or withdrawal. If it ends without settlement, finance releases or rejects them.</div>
           </Panel>
           <Panel className="flex flex-col gap-2.5">
-            <div className="flex items-center justify-between"><h3 className="text-[14px] font-semibold">Formal notice</h3><Chip tone={noticeApproved ? 'accent' : 'neutral'}>{noticeApproved ? 'Approved · ready to send' : 'Not sent'}</Chip></div>
+            <div className="flex items-center justify-between"><h3 className="text-[15.5px] font-semibold">Formal notice</h3><Chip tone={noticeApproved ? 'accent' : 'neutral'}>{noticeApproved ? 'Approved · ready to send' : 'Not sent'}</Chip></div>
             <KV rows={[['Method', 'Email and recorded delivery (clause 19)'], ['Address', 'legal@kestreldata.example · 4 Quay St, Bristol'], ['Proof of delivery', 'Uploaded after sending']]} />
             <div className="flex flex-wrap justify-end gap-1.5">
               {!noticeApproved ? <Btn size="sm" onClick={() => { setNoticeApproved(true); toast('Notice approved by Dan Moss (legal)'); }}>Request approval</Btn> : <Btn size="sm" variant="primary" icon={<Send />} onClick={() => toast('Notice sent · upload proof of delivery')}>Send notice</Btn>}
             </div>
           </Panel>
           <Panel className="flex flex-col gap-2">
-            <h3 className="text-[14px] font-semibold">Settlement</h3>
+            <h3 className="text-[15.5px] font-semibold">Settlement</h3>
             <Field label="Proposed terms"><input className={inputClass} defaultValue="Credit note for 8 days (£5,200.00)" /></Field>
-            <div className="text-[12px] text-gv-fg3">A settlement with money recovered creates a value entry for finance to validate.</div>
+            <div className="text-[13.5px] text-gv-fg3">A settlement with money recovered creates a value entry for finance to validate.</div>
           </Panel>
         </div>
       </div>
@@ -180,12 +180,12 @@ export function SupplierChangeResponse() {
       />
       <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
         <Panel className="flex flex-col gap-3">
-          <h3 className="text-[14px] font-semibold">What they asked for</h3>
+          <h3 className="text-[15.5px] font-semibold">What they asked for</h3>
           <p className="m-0 text-gv-fg2">Add Apple Pay as a payment option in the checkout built under milestone 2. Must pass the same regression suite.</p>
           <KV rows={[['Their estimate', '6 days × £720 = £4,320.00'], ['Affects', 'M2 Payments and SSO · acceptance criteria'], ['Schedule', 'Up to +3 business days on M2']]} />
         </Panel>
         <Panel className="flex flex-col gap-3">
-          <h3 className="text-[14px] font-semibold">Your response</h3>
+          <h3 className="text-[15.5px] font-semibold">Your response</h3>
           {([['accept', 'Accept as proposed', 'The change goes to their approval at £4,320.00.'], ['counter', 'Counter-propose', 'Version 1 of 3. After 3 versions, an issue is proposed.'], ['reject', 'Reject', 'Give a reason the customer can see.']] as const).map(([k, t, d]) => (
             <OptionCard key={k} selected={choice === k} onSelect={() => setChoice(k)} title={t} description={d} />
           ))}

@@ -57,10 +57,10 @@ function Workflows() {
           {list.map(x => (
             <button key={x.id} type="button" onClick={() => setSel(x.id)} aria-current={x.id === sel} className={cx('relative flex w-full items-start gap-2.5 rounded-xl px-3 py-2.5 text-left', x.id !== sel && 'hover:bg-gv-sunk')}>
               {x.id === sel && <motion.span layoutId="journey-sel" transition={spring} className="absolute inset-0 rounded-xl bg-gv-accent-soft" />}
-              <span className="relative grid h-6 w-6 flex-none place-items-center rounded-md bg-gv-card text-[11.5px] font-bold shadow-gv-sm">{x.letter}</span>
+              <span className="relative grid h-6 w-6 flex-none place-items-center rounded-md bg-gv-card text-[13px] font-bold shadow-gv-sm">{x.letter}</span>
               <span className="relative min-w-0">
-                <b className="block text-[12.5px]">{x.title}</b>
-                <span className="text-[11.5px] text-gv-fg3">{x.who} · Phase {x.phase}</span>
+                <b className="block text-[14px]">{x.title}</b>
+                <span className="text-[13px] text-gv-fg3">{x.who} · Phase {x.phase}</span>
               </span>
             </button>
           ))}
@@ -71,8 +71,8 @@ function Workflows() {
         <motion.div key={j.id} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={softSpring}>
           <Panel className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-gv-accent text-[13px] font-bold text-gv-accent-ink">{j.letter}</span>
-              <h3 className="gv-display text-[18px] font-semibold">{j.title}</h3>
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-gv-accent text-[14.5px] font-bold text-gv-accent-ink">{j.letter}</span>
+              <h3 className="gv-display text-[19.5px] font-semibold">{j.title}</h3>
               <Chip dot={false}>{j.who}</Chip>
               <Chip tone={j.phase === 1 ? 'accent' : 'ai'} dot={false}>Phase {j.phase}</Chip>
             </div>
@@ -96,11 +96,11 @@ function Workflows() {
                       transition={{ duration: 0.35, delay: 0.1 + i * 0.06 }}
                     />
                   )}
-                  <span className="relative z-[1] grid h-8 w-8 place-items-center rounded-full border-2 border-gv-accent bg-gv-card text-[12px] font-bold text-gv-accent tabular-nums">{i + 1}</span>
+                  <span className="relative z-[1] grid h-8 w-8 place-items-center rounded-full border-2 border-gv-accent bg-gv-card text-[13.5px] font-bold text-gv-accent tabular-nums">{i + 1}</span>
                   <div className="flex min-w-0 flex-wrap items-start justify-between gap-2 rounded-xl bg-gv-sunk px-3.5 py-2.5">
                     <span className="min-w-0 flex-1">
                       <span className="block">{s.text}</span>
-                      {s.spec && <span className="gv-mono text-[11px] text-gv-fg3">{s.spec}</span>}
+                      {s.spec && <span className="gv-mono text-[12.5px] text-gv-fg3">{s.spec}</span>}
                     </span>
                     {s.screen && <Btn size="sm" variant="ghost" icon={<ArrowRight />} onClick={() => navigate(s.screen!)}>Open screen</Btn>}
                   </div>
@@ -157,10 +157,10 @@ function ArchBox({ node: n, lit: on, showToday, onOpen, wide }: { node: ArchNode
     >
       <span className="flex w-full items-center gap-2">
         <Icon className={cx('h-4 w-4 flex-none', on ? 'text-gv-accent' : 'text-gv-fg3')} aria-hidden />
-        <b className="text-[13px]">{n.title}</b>
+        <b className="text-[14.5px]">{n.title}</b>
         {showToday && <span className="ml-auto"><Chip tone={STATUS[n.status].tone}>{STATUS[n.status].label}</Chip></span>}
       </span>
-      <span className="line-clamp-2 text-[11.5px] text-gv-fg2">{showToday ? n.today : n.target}</span>
+      <span className="line-clamp-2 text-[13px] text-gv-fg2">{showToday ? n.today : n.target}</span>
     </motion.button>
   );
 }
@@ -198,13 +198,13 @@ function ArchitectureDiagram() {
     <div className="grid grid-cols-1 items-start gap-3.5 xl:grid-cols-[minmax(0,1fr)_320px]">
       <Panel className="flex flex-col">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[12.5px] text-gv-fg2">Click any box for details.</span>
-          <span className="flex items-center gap-2 text-[12.5px]"><span>Show today's code</span><Toggle checked={showToday} onChange={setShowToday} label="Show today's code" /></span>
+          <span className="text-[14px] text-gv-fg2">Click any box for details.</span>
+          <span className="flex items-center gap-2 text-[14px]"><span>Show today's code</span><Toggle checked={showToday} onChange={setShowToday} label="Show today's code" /></span>
         </div>
         {node('people', true)}
         <FlowArrow />
         <div className="rounded-2xl border border-dashed border-gv-line2 p-2.5">
-          <div className="mb-2 flex flex-wrap items-center gap-2 px-1 text-[11.5px] text-gv-fg3">
+          <div className="mb-2 flex flex-wrap items-center gap-2 px-1 text-[13px] text-gv-fg3">
             <Cloud className="h-3.5 w-3.5" aria-hidden />
             <b className="text-gv-fg2">Hosting</b>
             <span>{showToday ? HOSTING.today : HOSTING.target}</span>
@@ -234,19 +234,19 @@ function ArchitectureDiagram() {
 
       <Panel className="flex flex-col gap-2.5 xl:sticky xl:top-0">
         <div className="flex flex-col gap-2">
-          <h3 className="text-[14px] font-semibold">How an AI draft becomes an action</h3>
+          <h3 className="text-[15.5px] font-semibold">How an AI draft becomes an action</h3>
           <span className="flex gap-1.5">
             <Btn size="sm" variant="primary" icon={playing ? <Pause /> : <Play />} onClick={() => { if (!playing && step >= CONTROL_LOOP.length - 1) setStep(-1); setPlaying(p => !p); }}>{playing ? 'Pause' : 'Play'}</Btn>
             <Btn size="sm" aria-label="Reset" icon={<RotateCcw />} onClick={() => { setPlaying(false); setStep(-1); }} />
           </span>
         </div>
-        <p className="m-0 text-[12px] text-gv-fg3">The control loop from the spec (P1.19). Each step lights up the parts of the system it uses.</p>
+        <p className="m-0 text-[13.5px] text-gv-fg3">The control loop from the spec (P1.19). Each step lights up the parts of the system it uses.</p>
         <ol className="flex flex-col gap-1">
           {CONTROL_LOOP.map((s, i) => (
             <li key={i}>
-              <button type="button" onClick={() => { setPlaying(false); setStep(i); }} aria-current={i === step} className={cx('relative flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left text-[12.5px]', i !== step && 'hover:bg-gv-sunk', i < step && 'text-gv-fg3')}>
+              <button type="button" onClick={() => { setPlaying(false); setStep(i); }} aria-current={i === step} className={cx('relative flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left text-[14px]', i !== step && 'hover:bg-gv-sunk', i < step && 'text-gv-fg3')}>
                 {i === step && <motion.span layoutId="loop-step" transition={spring} className="absolute inset-0 rounded-lg bg-gv-accent-soft" />}
-                <span className={cx('relative grid h-5 w-5 flex-none place-items-center rounded-full text-[10.5px] font-bold tabular-nums', i === step ? 'bg-gv-accent text-gv-accent-ink' : i < step ? 'bg-gv-good text-white' : 'bg-gv-sunk text-gv-fg2')}>{i < step ? '✓' : i + 1}</span>
+                <span className={cx('relative grid h-5 w-5 flex-none place-items-center rounded-full text-[12px] font-bold tabular-nums', i === step ? 'bg-gv-accent text-gv-accent-ink' : i < step ? 'bg-gv-good text-white' : 'bg-gv-sunk text-gv-fg2')}>{i < step ? '✓' : i + 1}</span>
                 <span className="relative">{s.text}</span>
               </button>
             </li>
@@ -267,9 +267,9 @@ function DataModel() {
         {DATA_GROUPS.map((g, i) => (
           <motion.div key={g.group} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...softSpring, delay: i * 0.04 }} className={cx(g.phase === 2 && 'md:col-span-2')}>
             <Panel className="flex h-full flex-col gap-2.5">
-              <div className="flex items-center justify-between gap-2"><h3 className="text-[14px] font-semibold">{g.group}</h3>{g.phase === 2 && <Chip tone="ai" dot={false}>Phase 2</Chip>}</div>
-              <div className="flex flex-wrap gap-1.5">{g.records.map(r => <span key={r} className="gv-mono rounded-md bg-gv-sunk px-2 py-1 text-[11.5px]">{r}</span>)}</div>
-              <p className="m-0 text-[12.5px] text-gv-fg2">{g.relation}</p>
+              <div className="flex items-center justify-between gap-2"><h3 className="text-[15.5px] font-semibold">{g.group}</h3>{g.phase === 2 && <Chip tone="ai" dot={false}>Phase 2</Chip>}</div>
+              <div className="flex flex-wrap gap-1.5">{g.records.map(r => <span key={r} className="gv-mono rounded-md bg-gv-sunk px-2 py-1 text-[13px]">{r}</span>)}</div>
+              <p className="m-0 text-[14px] text-gv-fg2">{g.relation}</p>
             </Panel>
           </motion.div>
         ))}
@@ -290,14 +290,14 @@ function TodayVsTarget() {
       <div className="mb-3.5 grid grid-cols-3 gap-3">
         {(['matches', 'partly', 'gap'] as const).map(s => (
           <div key={s} className="rounded-[14px] border-[0.5px] border-gv-line bg-gv-card px-4 py-3.5 shadow-gv-sm">
-            <span className="text-[12px] font-medium text-gv-fg2">{STATUS[s].label}</span>
-            <span className={cx('gv-display block text-[26px] font-bold tabular-nums', s === 'partly' && 'text-gv-warn', s === 'gap' && 'text-gv-bad')}>{count(s)}</span>
+            <span className="text-[13.5px] font-medium text-gv-fg2">{STATUS[s].label}</span>
+            <span className={cx('gv-display block text-[28px] font-bold tabular-nums', s === 'partly' && 'text-gv-warn', s === 'gap' && 'text-gv-bad')}>{count(s)}</span>
           </div>
         ))}
       </div>
       <Panel pad={false}>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] border-collapse text-[13px]">
+          <table className="w-full min-w-[760px] border-collapse text-[14.5px]">
             <thead><tr>{['Part', 'Target (spec)', 'Today (codebase)', 'Status'].map(h => <th key={h} className={th}>{h}</th>)}</tr></thead>
             <tbody>
               <tr>

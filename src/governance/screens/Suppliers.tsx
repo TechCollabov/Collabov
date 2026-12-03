@@ -58,14 +58,14 @@ export default function Suppliers() {
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
                   <SupplierMark color={d.color} mark={d.mark} />
-                  <div><b>{d.name}</b><div className="text-[12px] text-gv-fg3">{d.location}</div></div>
+                  <div><b>{d.name}</b><div className="text-[13.5px] text-gv-fg3">{d.location}</div></div>
                 </div>
                 <Chip tone={d.badge === 'Verified' ? 'good' : d.badge === 'Your supplier' ? 'accent' : 'neutral'} dot={d.badge !== 'Claimed'}>{d.badge}</Chip>
               </div>
-              <div className="text-[12.5px] text-gv-fg2">{d.services}</div>
+              <div className="text-[14px] text-gv-fg2">{d.services}</div>
               <ul className="flex flex-col gap-1">
                 {d.reasons.map(r => (
-                  <li key={r} className="flex items-start gap-1.5 text-[12px] text-gv-fg2"><Check className="mt-0.5 h-3.5 w-3.5 flex-none text-gv-good" aria-hidden />{r}</li>
+                  <li key={r} className="flex items-start gap-1.5 text-[13.5px] text-gv-fg2"><Check className="mt-0.5 h-3.5 w-3.5 flex-none text-gv-good" aria-hidden />{r}</li>
                 ))}
               </ul>
               <div className="mt-auto flex gap-2"><Btn size="sm">Message</Btn><Btn size="sm" variant="ghost">View profile</Btn></div>

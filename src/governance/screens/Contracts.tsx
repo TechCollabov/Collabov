@@ -49,7 +49,7 @@ export function ImportContracts() {
       >
         <Upload className="mx-auto h-[30px] w-[30px] text-gv-accent" aria-hidden />
         <div className="mt-2 font-semibold">Drop contract files here</div>
-        <div className="text-[12.5px] text-gv-fg3">MSA, schedules, order forms, SOWs, amendments · PDF or Word</div>
+        <div className="text-[14px] text-gv-fg3">MSA, schedules, order forms, SOWs, amendments · PDF or Word</div>
       </div>
 
       <Panel pad={false} className="mt-3.5">
@@ -61,7 +61,7 @@ export function ImportContracts() {
               <PdfIcon />
               <div className="min-w-0">
                 <b className="block truncate">{name}</b>
-                <div className="text-[12px] text-gv-fg3">{meta} · {stage}</div>
+                <div className="text-[13.5px] text-gv-fg3">{meta} · {stage}</div>
                 <div className="mt-1.5"><ProgressBar value={p} /></div>
               </div>
               <Chip tone={p >= 100 ? 'good' : p > 0 ? 'accent' : 'neutral'} dot={p < 100}>{p >= 100 ? 'Read' : 'Reading'}</Chip>
@@ -75,14 +75,14 @@ export function ImportContracts() {
           <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={softSpring}>
             <Panel className="mt-3.5">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-[14px] font-semibold">Proposed from 3 documents</h3>
+                <h3 className="text-[15.5px] font-semibold">Proposed from 3 documents</h3>
                 <Chip tone="ai">AI-extracted · needs confirmation</Chip>
               </div>
               <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
                 {([[41, 'Obligations'], [3, 'Key dates'], [6, 'Service levels'], [1, 'Rate card · 14 roles']] as const).map(([v, l]) => (
                   <div key={l} className="min-w-0 rounded-xl bg-gv-sunk p-3.5">
-                    <b className="gv-display block text-[26px] tabular-nums"><CountUp to={v} /></b>
-                    <span className="text-[12px] text-gv-fg2">{l}</span>
+                    <b className="gv-display block text-[28px] tabular-nums"><CountUp to={v} /></b>
+                    <span className="text-[13.5px] text-gv-fg2">{l}</span>
                   </div>
                 ))}
               </div>
@@ -105,9 +105,9 @@ function SourceDoc({ onSpan, flash }: { onSpan: (id: string) => void; flash: str
   const M = ({ id, children, conflict }: { id: string; children: ReactNode; conflict?: boolean }) => (
     <mark data-span={id} onClick={() => onSpan(id)} className={cx('gv-span', conflict && 'is-conflict', flash === id && 'is-flash')}>{children}</mark>
   );
-  const H = ({ children }: { children: ReactNode }) => <h4 className="mb-1.5 mt-[18px] font-sans text-[12px] uppercase tracking-[0.06em] text-gv-fg3">{children}</h4>;
+  const H = ({ children }: { children: ReactNode }) => <h4 className="mb-1.5 mt-[18px] font-sans text-[13.5px] uppercase tracking-[0.06em] text-gv-fg3">{children}</h4>;
   return (
-    <div className="px-[22px] py-6 font-serif text-[13.5px] leading-[1.7] md:px-[34px] [&_p]:mb-2.5">
+    <div className="px-[22px] py-6 font-serif text-[15px] leading-[1.7] md:px-[34px] [&_p]:mb-2.5">
       <H>Master services agreement</H>
       <p>This Agreement is made between <M id="p1">Halden Group plc, a company registered in England under number 04418290</M> ("the Customer") and <M id="p2">Northbridge IT Services Ltd, company number 08812345</M> ("the Supplier").</p>
       <H>3. Term</H>
@@ -123,7 +123,7 @@ function SourceDoc({ onSpan, flash }: { onSpan: (id: string) => void; flash: str
       <p>2.1 <M id="s1">Service Availability: 99.5% measured per calendar month, excluding Planned Maintenance</M>. 2.2 Priority 1 incidents: <M id="s2">response within 15 minutes, 24×7</M>, and <M id="s3">resolution within 4 hours</M>.</p>
       <H>Schedule 3. Reporting and compliance</H>
       <p>3.1 The Supplier shall deliver <M id="o1">a monthly service report by the fifth Business Day of each month</M>. 3.4 The Supplier shall <M id="o2">maintain professional indemnity insurance of not less than £5,000,000 and provide evidence annually</M>.</p>
-      <p className="font-sans text-[12px] text-gv-fg3">… 41 more pages</p>
+      <p className="font-sans text-[13.5px] text-gv-fg3">… 41 more pages</p>
     </div>
   );
 }
@@ -201,14 +201,14 @@ export function ContractReview() {
         sub="Confirm, edit or reject each proposed item. Click an item to see where it came from."
         aside={
           <div className="min-w-[220px]">
-            <div className="mb-1.5 flex justify-between text-[12px]"><span className="text-gv-fg2">Reviewed</span><b className="tabular-nums">{reviewed} of {items.length}</b></div>
+            <div className="mb-1.5 flex justify-between text-[13.5px]"><span className="text-gv-fg2">Reviewed</span><b className="tabular-nums">{reviewed} of {items.length}</b></div>
             <ProgressBar value={(reviewed / items.length) * 100} />
           </div>
         }
       />
       <div className="grid grid-cols-1 items-start gap-3.5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
         <div ref={docRef} className="max-h-[420px] min-h-[420px] overflow-y-auto rounded-[14px] border-[0.5px] border-gv-line bg-gv-card shadow-gv-sm lg:sticky lg:top-0 lg:max-h-[calc(100dvh-230px)]">
-          <div className="gv-glass-blur sticky top-0 z-[1] flex items-center gap-2 border-b-[0.5px] border-gv-line bg-gv-glass-strong px-3.5 py-2.5 text-[12px]">
+          <div className="gv-glass-blur sticky top-0 z-[1] flex items-center gap-2 border-b-[0.5px] border-gv-line bg-gv-glass-strong px-3.5 py-2.5 text-[13.5px]">
             <FileText className="h-3.5 w-3.5" aria-hidden /><b>MSA_Northbridge_2023_signed.pdf</b><span className="text-gv-fg3">· page 1 of 48</span>
           </div>
           <SourceDoc onSpan={showItem} flash={flash} />
@@ -221,7 +221,7 @@ export function ContractReview() {
               <Note className="mb-3">Bulk confirm is off for this contract. It turns on once extraction accuracy passes the gate for your workspace. Payment, notice and liability items are always confirmed one by one.</Note>
               {groups.map(g => (
                 <section key={g} className="mb-3.5">
-                  <div className="mx-1 mb-2 flex items-center gap-2"><h3 className="text-[14px] font-semibold">{g}</h3><span className="text-gv-fg3">{items.filter(i => i.group === g).length}</span></div>
+                  <div className="mx-1 mb-2 flex items-center gap-2"><h3 className="text-[15.5px] font-semibold">{g}</h3><span className="text-gv-fg3">{items.filter(i => i.group === g).length}</span></div>
                   {items.filter(i => i.group === g).map(item => (
                     <ItemCard
                       key={item.id}
@@ -240,18 +240,18 @@ export function ContractReview() {
             </>
           ) : (
             <Panel className="flex flex-col gap-3">
-              <div className="flex items-center justify-between"><h3 className="text-[14px] font-semibold">Termination notice period</h3><Chip tone={conflictResolved ? 'good' : 'warn'}>{conflictResolved ? 'Resolved' : 'Needs legal review'}</Chip></div>
+              <div className="flex items-center justify-between"><h3 className="text-[15.5px] font-semibold">Termination notice period</h3><Chip tone={conflictResolved ? 'good' : 'warn'}>{conflictResolved ? 'Resolved' : 'Needs legal review'}</Chip></div>
               <div className="grid grid-cols-2 gap-2.5">
                 <OptionCard selected={noticeChoice === 'msa'} onSelect={() => setNoticeChoice('msa')} title="90 days" description="MSA clause 14.1" />
                 <OptionCard selected={noticeChoice === 'of'} onSelect={() => setNoticeChoice('of')} title="6 months" description="Order form, section 5" />
               </div>
               <AiCard label="Suggested · AI" className="!px-3.5 !py-3">
-                <p className="mb-0 mt-1.5 text-[12.5px]">MSA clause 1.4 says the MSA prevails over order forms unless the order form expressly states otherwise. The order form doesn't.</p>
+                <p className="mb-0 mt-1.5 text-[14px]">MSA clause 1.4 says the MSA prevails over order forms unless the order form expressly states otherwise. The order form doesn't.</p>
                 <div className="mt-2"><SourceChip>MSA 1.4 · Order of precedence</SourceChip></div>
               </AiCard>
               <Field label="Reason for decision"><textarea className={textareaClass} rows={2} defaultValue="MSA 1.4 order of precedence applies; order form has no express override." /></Field>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[12px] text-gv-fg3">Decided by: Legal reviewer (Dan Moss)</span>
+                <span className="text-[13.5px] text-gv-fg3">Decided by: Legal reviewer (Dan Moss)</span>
                 <Btn variant="primary" disabled={conflictResolved} onClick={resolveConflict}>Record decision</Btn>
               </div>
             </Panel>
@@ -285,14 +285,14 @@ function ItemCard({ item, decision, selected, onSelect, onConfirm, onReject, onE
     >
       <span className="font-semibold">{item.label}</span>
       <span className="flex items-center gap-1.5">
-        {item.individual && !ok && <span className="rounded-[5px] bg-gv-warn-soft px-1.5 py-px text-[10.5px] font-semibold text-gv-warn">Confirm individually</span>}
+        {item.individual && !ok && <span className="rounded-[5px] bg-gv-warn-soft px-1.5 py-px text-[12px] font-semibold text-gv-warn">Confirm individually</span>}
         {ok ? <DrawnCheck className="h-[18px] w-[18px] text-gv-good" /> : <Chip tone={confTone[item.confidence]}>{item.confidence}</Chip>}
       </span>
-      <span className="col-span-2 text-[12.5px] text-gv-fg2">{item.value}</span>
+      <span className="col-span-2 text-[14px] text-gv-fg2">{item.value}</span>
       {!ok && (
         <span className="col-span-2 flex flex-wrap items-center gap-1.5">
           {no ? (
-            <span className="text-[12px] text-gv-fg3">Rejected · will not be tracked</span>
+            <span className="text-[13.5px] text-gv-fg3">Rejected · will not be tracked</span>
           ) : item.conflict ? (
             <>
               <Chip tone="warn" dot={false}>Conflict</Chip>

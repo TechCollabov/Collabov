@@ -16,7 +16,7 @@ interface BtnProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 export function Btn({ variant = 'default', size = 'md', icon, className, children, ...rest }: BtnProps) {
   const base = 'gv-press inline-flex items-center gap-1.5 whitespace-nowrap font-medium disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none';
-  const sizes = size === 'sm' ? 'h-[27px] px-2.5 text-[12px] rounded-[7px]' : 'h-8 px-3.5 text-[13px] rounded-[9px]';
+  const sizes = size === 'sm' ? 'h-8 px-3 text-[13.5px] rounded-[8px]' : 'h-10 px-4 text-[15px] rounded-[10px]';
   const variants: Record<BtnVariant, string> = {
     default: 'bg-gv-card border-[0.5px] border-gv-line2 hover:bg-gv-sunk',
     primary: 'bg-gv-accent text-gv-accent-ink shadow-[0_4px_12px_-4px_var(--gv-accent)] hover:brightness-110',
@@ -45,7 +45,7 @@ const toneClass: Record<Tone, string> = {
 
 export function Chip({ tone = 'neutral', dot = true, children, className }: { tone?: Tone; dot?: boolean; children: ReactNode; className?: string }) {
   return (
-    <span className={cx('inline-flex h-[22px] items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[11.5px] font-semibold', toneClass[tone], className)}>
+    <span className={cx('inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[13px] font-semibold', toneClass[tone], className)}>
       {dot && <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden />}
       {children}
     </span>
@@ -56,7 +56,7 @@ const ragLabel: Record<Rag, string> = { g: 'On track', a: 'At risk', r: 'Off tra
 const ragTone: Record<Rag, string> = { g: 'text-gv-good', a: 'text-gv-warn', r: 'text-gv-bad' };
 export function RagStatus({ rag }: { rag: Rag }) {
   return (
-    <span className={cx('inline-flex items-center gap-1.5 text-[12.5px] font-semibold', ragTone[rag])}>
+    <span className={cx('inline-flex items-center gap-1.5 text-[14px] font-semibold', ragTone[rag])}>
       <span className="h-[9px] w-[9px] rounded-full bg-current" aria-hidden />
       {ragLabel[rag]}
     </span>
@@ -66,7 +66,7 @@ export function RagStatus({ rag }: { rag: Rag }) {
 const epiLabel: Record<FactKind, string> = { stated: 'You said', inferred: 'AI-inferred', missing: 'Missing' };
 const epiTone: Record<FactKind, string> = { stated: 'bg-gv-good-soft text-gv-good', inferred: 'bg-gv-ai-soft text-gv-ai', missing: 'bg-gv-warn-soft text-gv-warn' };
 export function Epi({ kind, short }: { kind: FactKind; short?: boolean }) {
-  return <span className={cx('rounded-[5px] px-1.5 py-px text-[10.5px] font-semibold', epiTone[kind])}>{short && kind === 'inferred' ? 'AI' : epiLabel[kind]}</span>;
+  return <span className={cx('rounded-[5px] px-1.5 py-px text-[12px] font-semibold', epiTone[kind])}>{short && kind === 'inferred' ? 'AI' : epiLabel[kind]}</span>;
 }
 
 /* ---------- Surfaces ---------- */
@@ -76,7 +76,7 @@ export function Panel({ className, children, pad = true }: { className?: string;
 }
 
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx('text-[11.5px] font-semibold uppercase tracking-[0.04em] text-gv-fg3', className)}>{children}</div>;
+  return <div className={cx('text-[13px] font-semibold uppercase tracking-[0.04em] text-gv-fg3', className)}>{children}</div>;
 }
 
 export function PageHeader({ eyebrow, title, sub, size = 'l', aside }: { eyebrow?: ReactNode; title: ReactNode; sub?: ReactNode; size?: 'xl' | 'l'; aside?: ReactNode }) {
@@ -84,7 +84,7 @@ export function PageHeader({ eyebrow, title, sub, size = 'l', aside }: { eyebrow
     <div className="mb-5 flex flex-wrap items-start gap-3.5">
       <div className="min-w-[220px] flex-1">
         {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-        <h2 className={cx('gv-display font-bold', size === 'xl' ? 'mb-1.5 mt-1 text-[23px] leading-tight md:text-[28px]' : 'text-[20px] font-[650]')}>{title}</h2>
+        <h2 className={cx('gv-display font-bold', size === 'xl' ? 'mb-1.5 mt-1 text-[25px] leading-tight md:text-[30px]' : 'text-[22px] font-[650]')}>{title}</h2>
         {sub && <div className="mt-0.5 text-gv-fg2">{sub}</div>}
       </div>
       {aside}
@@ -104,7 +104,7 @@ const noteIcon = { info: Info, warn: AlertTriangle, shield: ShieldCheck, mail: M
 export function Note({ tone = 'neutral', icon = 'info', children, className }: { tone?: NoteTone; icon?: keyof typeof noteIcon; children: ReactNode; className?: string }) {
   const Icon = noteIcon[icon];
   return (
-    <div className={cx('flex items-start gap-2.5 rounded-[11px] px-3 py-2.5 text-[12.5px]', noteTone[tone], className)}>
+    <div className={cx('flex items-start gap-2.5 rounded-[11px] px-3 py-2.5 text-[14px]', noteTone[tone], className)}>
       <Icon className="mt-px h-4 w-4 flex-none" aria-hidden />
       <div className="min-w-0">{children}</div>
     </div>
@@ -116,11 +116,11 @@ export function AiCard({ label, meta, children, className }: { label: string; me
   return (
     <div className={cx('gv-ai-border relative min-w-0 rounded-[14px] px-[18px] py-4', className)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-gv-ai">
+        <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-gv-ai">
           <Sparkles className="h-[13px] w-[13px]" aria-hidden />
           {label}
         </span>
-        {meta && <span className="text-[11.5px] text-gv-fg3">{meta}</span>}
+        {meta && <span className="text-[13px] text-gv-fg3">{meta}</span>}
       </div>
       {children}
     </div>
@@ -129,7 +129,7 @@ export function AiCard({ label, meta, children, className }: { label: string; me
 
 export function SourceChip({ children, onClick, icon }: { children: ReactNode; onClick?: () => void; icon?: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className="inline-flex items-center gap-1 rounded-md bg-gv-sunk px-2 py-0.5 text-[11.5px] text-gv-fg2 hover:text-gv-accent [&>svg]:h-3 [&>svg]:w-3">
+    <button type="button" onClick={onClick} className="inline-flex items-center gap-1 rounded-md bg-gv-sunk px-2 py-0.5 text-[13px] text-gv-fg2 hover:text-gv-accent [&>svg]:h-3 [&>svg]:w-3">
       {icon}
       {children}
     </button>
@@ -200,7 +200,7 @@ export function Tabs<K extends string>({ items, value, onChange, id }: { items: 
           role="tab"
           aria-selected={k === value}
           onClick={() => onChange(k)}
-          className={cx('relative whitespace-nowrap rounded-lg px-3.5 py-1.5 text-[12.5px] font-medium transition-colors', k === value ? 'text-gv-fg' : 'text-gv-fg2 hover:text-gv-fg')}
+          className={cx('relative whitespace-nowrap rounded-lg px-3.5 py-1.5 text-[14px] font-medium transition-colors', k === value ? 'text-gv-fg' : 'text-gv-fg2 hover:text-gv-fg')}
         >
           {k === value && <motion.span layoutId={`tab-ind-${id}`} transition={spring} className="absolute inset-0 rounded-lg bg-gv-card shadow-gv-sm" />}
           <span className="relative">{label}</span>
@@ -218,9 +218,9 @@ export function Stepper({ steps, current }: { steps: string[]; current: number }
         const done = current > n;
         const on = current === n;
         return (
-          <li key={s} className={cx('flex items-center gap-2 text-[12.5px] font-medium', on || done ? 'text-gv-fg' : 'text-gv-fg3')} aria-current={on ? 'step' : undefined}>
+          <li key={s} className={cx('flex items-center gap-2 text-[14px] font-medium', on || done ? 'text-gv-fg' : 'text-gv-fg3')} aria-current={on ? 'step' : undefined}>
             {i > 0 && <span className="h-px w-7 bg-gv-line2" aria-hidden />}
-            <span className={cx('grid h-[22px] w-[22px] place-items-center rounded-full text-[11.5px] transition-colors', done ? 'bg-gv-good text-white' : on ? 'bg-gv-accent text-gv-accent-ink' : 'bg-gv-sunk text-gv-fg2')}>{done ? '✓' : n}</span>
+            <span className={cx('grid h-[22px] w-[22px] place-items-center rounded-full text-[13px] transition-colors', done ? 'bg-gv-good text-white' : on ? 'bg-gv-accent text-gv-accent-ink' : 'bg-gv-sunk text-gv-fg2')}>{done ? '✓' : n}</span>
             {s}
           </li>
         );
@@ -245,7 +245,7 @@ export function OptionCard({ selected, onSelect, title, description, leading }: 
       )}
       <span className="min-w-0 flex-1">
         <b className="block">{title}</b>
-        {description && <span className="block text-[12.5px] text-gv-fg3">{description}</span>}
+        {description && <span className="block text-[14px] text-gv-fg3">{description}</span>}
       </span>
     </button>
   );
@@ -253,7 +253,7 @@ export function OptionCard({ selected, onSelect, title, description, leading }: 
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <label className="flex flex-col gap-1.5 text-[12px] font-medium text-gv-fg2">
+    <label className="flex flex-col gap-1.5 text-[13.5px] font-medium text-gv-fg2">
       {label}
       {children}
     </label>
@@ -278,7 +278,7 @@ export function DrawnCheck({ className }: { className?: string }) {
 
 export function KV({ rows }: { rows: [ReactNode, ReactNode][] }) {
   return (
-    <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-[12.5px]">
+    <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-[14px]">
       {rows.map(([k, v], i) => (
         <div key={i} className="contents">
           <dt className="text-gv-fg3">{k}</dt>

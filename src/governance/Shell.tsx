@@ -3,9 +3,9 @@ import { Link, useLocation, useNavigate, useOutlet } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Home, LayoutGrid, Users, FileText, KanbanSquare, LineChart, AlertTriangle, CheckSquare, Calendar,
-  Plus, Sparkles, Compass, Landmark, ArrowRight, Search, Bell, Menu, X, ChevronDown, Send, Check,
+  Plus, Sparkles, Compass, Landmark, ArrowRight, Search, Bell, Menu, X, ChevronDown, ChevronRight, Send, Check,
   Sun, Moon, Monitor, Target, Receipt, BadgePercent, PieChart, GitPullRequestArrow, Scale, ShieldAlert,
-  ShieldCheck, KeyRound, RefreshCw, Gavel, Star, TrendingUp, Lock, Workflow,
+  ShieldCheck, KeyRound, RefreshCw, Gavel, Star, TrendingUp, Lock, Workflow, Upload, MoreHorizontal, CreditCard, Wallet,
 } from 'lucide-react';
 import { ShellContext, type InspectorContent, type ShellApi } from './context';
 import { P, isSupplierPath } from './paths';
@@ -16,65 +16,93 @@ import './theme.css';
 
 /* ---------- navigation model ---------- */
 
-interface NavItem { to: string; label: string; icon: typeof Home; badge?: number; hot?: boolean; match?: string }
-/** [group label, items, phase tag]. Phase 2 groups are tagged so reviewers can see the release split. */
-type NavGroup = [string, NavItem[], string?];
-const NAV_CUSTOMER: NavGroup[] = [
-  ['Workspace', [
-    { to: P.home, label: 'Home', icon: Home },
-    { to: P.engagement('summary'), label: 'Engagements', icon: LayoutGrid, match: '/app/engagements/northbridge/(summary|sow|governance|documents|history|exceptions)' },
-    { to: P.suppliers, label: 'Suppliers', icon: Users },
-    { to: P.importContracts, label: 'Contracts', icon: FileText, match: '/app/contracts' },
-    { to: P.engagement('delivery'), label: 'Delivery', icon: KanbanSquare, match: '/app/(engagements/northbridge/delivery|delivery)' },
-    { to: P.engagement('service-levels'), label: 'Service levels', icon: LineChart },
-    { to: P.exception, label: 'Exceptions', icon: AlertTriangle, badge: 4, hot: true },
-    { to: P.approvals, label: 'Approvals', icon: CheckSquare },
-    { to: P.keyDates, label: 'Key dates', icon: Calendar },
-  ]],
-  ['Start something', [
-    { to: P.addSupplier, label: 'Add existing supplier', icon: Plus },
-    { to: P.intake, label: 'Describe a new need', icon: Sparkles },
-    { to: P.compass, label: 'Decision Compass', icon: Compass },
-    { to: P.serviceReview, label: 'Service review', icon: Landmark },
-  ]],
-  ['Money', [
-    { to: P.commitments, label: 'Commitments', icon: Target },
-    { to: P.invoices, label: 'Invoices', icon: Receipt, badge: 4, match: '/app/invoices' },
-    { to: P.creditClaim, label: 'Service credits', icon: BadgePercent },
-    { to: P.spend, label: 'Spend and value', icon: PieChart },
-  ], 'Phase 2'],
-  ['Lifecycle', [
-    { to: P.change, label: 'Change requests', icon: GitPullRequestArrow },
-    { to: P.dispute, label: 'Disputes', icon: Scale },
-    { to: P.renewal('decision'), label: 'Renewals and exit', icon: RefreshCw, match: '/app/renewals' },
-    { to: P.sourcing('evaluation'), label: 'Sourcing', icon: Gavel, match: '/app/sourcing' },
-    { to: P.review, label: 'Reviews', icon: Star },
-  ], 'Phase 2'],
-  ['Risk', [
-    { to: P.incident, label: 'Supplier incident', icon: ShieldAlert, badge: 1, hot: true },
-    { to: P.compliance, label: 'Compliance', icon: ShieldCheck },
-    { to: P.licences, label: 'Licences', icon: KeyRound },
-  ], 'Phase 2'],
-  ['Settings', [{ to: P.privacySettings('requests'), label: 'Privacy and data', icon: Lock, match: '/app/settings/privacy' }]],
-  ['Reference', [{ to: P.architecture('workflows'), label: 'Workflows and architecture', icon: Workflow, match: '/app/reference/architecture' }]],
-  ['Get started', [{ to: P.start, label: 'Onboarding routes', icon: ArrowRight }]],
+interface NavLeaf { to: string; label: string; icon: typeof Home; badge?: number; hot?: boolean; match?: string; phase2?: boolean }
+interface NavEntry extends NavLeaf { children?: NavLeaf[] }
+
+/**
+ * About eight top-level items, like the tools people already know; everything else sits
+ * one level down. Groups open automatically when one of their screens is active.
+ */
+const NAV_CUSTOMER: NavEntry[] = [
+  { to: P.home, label: 'Home', icon: Home },
+  {
+    to: P.engagement('summary'), label: 'Engagements', icon: LayoutGrid, children: [
+      { to: P.engagement('summary'), label: 'Northbridge IT', icon: LayoutGrid, match: '/app/engagements/northbridge/(summary|sow|governance|documents|history|exceptions)' },
+      { to: P.engagement('delivery'), label: 'Delivery', icon: KanbanSquare, match: '/app/(engagements/northbridge/delivery|delivery)' },
+      { to: P.engagement('service-levels'), label: 'Service levels', icon: LineChart },
+      { to: P.serviceReview, label: 'Service review', icon: Landmark },
+      { to: P.commitments, label: 'Commitments', icon: Target, phase2: true },
+    ],
+  },
+  {
+    to: P.suppliers, label: 'Suppliers', icon: Users, children: [
+      { to: P.suppliers, label: 'Directory', icon: Users },
+      { to: P.addSupplier, label: 'Add existing supplier', icon: Plus },
+      { to: P.review, label: 'Reviews', icon: Star, phase2: true },
+    ],
+  },
+  { to: P.importContracts, label: 'Contracts', icon: FileText, match: '/app/contracts' },
+  { to: P.approvals, label: 'Approvals', icon: CheckSquare },
+  {
+    to: P.exception, label: 'Risk', icon: ShieldAlert, hot: true, children: [
+      { to: P.exception, label: 'Exceptions', icon: AlertTriangle, badge: 4, hot: true },
+      { to: P.keyDates, label: 'Key dates', icon: Calendar },
+      { to: P.incident, label: 'Supplier incident', icon: ShieldAlert, badge: 1, hot: true, phase2: true },
+      { to: P.compliance, label: 'Compliance', icon: ShieldCheck, phase2: true },
+      { to: P.licences, label: 'Licences', icon: KeyRound, phase2: true },
+    ],
+  },
+  {
+    to: P.invoices, label: 'Money', icon: Wallet, phase2: true, children: [
+      { to: P.invoices, label: 'Invoices', icon: Receipt, badge: 4, match: '/app/invoices' },
+      { to: P.creditClaim, label: 'Service credits', icon: BadgePercent },
+      { to: P.spend, label: 'Spend and value', icon: PieChart },
+    ],
+  },
+  {
+    to: P.change, label: 'Lifecycle', icon: RefreshCw, phase2: true, children: [
+      { to: P.change, label: 'Change requests', icon: GitPullRequestArrow },
+      { to: P.dispute, label: 'Disputes', icon: Scale },
+      { to: P.renewal('decision'), label: 'Renewals and exit', icon: RefreshCw, match: '/app/renewals' },
+      { to: P.sourcing('evaluation'), label: 'Sourcing', icon: Gavel, match: '/app/sourcing' },
+    ],
+  },
 ];
-const NAV_SUPPLIER: NavGroup[] = [
-  ['Pixel Forge', [
-    { to: P.supplierHome, label: 'Home', icon: Home },
-    { to: P.inviteCustomer, label: 'Bring a customer', icon: Plus },
-    { to: P.supplierEvidence, label: 'Evidence due', icon: KanbanSquare, badge: 2 },
-  ]],
-  ['Money and change', [
-    { to: P.supplierInvoices, label: 'Invoices', icon: Receipt },
-    { to: P.supplierChange, label: 'Change requests', icon: GitPullRequestArrow, badge: 1 },
-    { to: P.supplierImprove, label: 'Improve', icon: TrendingUp },
-  ], 'Phase 2'],
-  ['Reference', [{ to: P.architecture('workflows'), label: 'Workflows and architecture', icon: Workflow, match: '/app/reference/architecture' }]],
-  ['Get started', [{ to: P.start, label: 'Onboarding routes', icon: ArrowRight }]],
+const MORE_CUSTOMER: NavLeaf[] = [
+  { to: P.compass, label: 'Decision Compass', icon: Compass },
+  { to: P.plan, label: 'Plan and usage', icon: CreditCard },
+  { to: P.privacySettings('requests'), label: 'Privacy and data', icon: Lock, match: '/app/settings/privacy' },
+  { to: P.architecture('workflows'), label: 'Workflows and architecture', icon: Workflow, match: '/app/reference/architecture' },
+  { to: P.start, label: 'Get started', icon: ArrowRight },
+];
+const NAV_SUPPLIER: NavEntry[] = [
+  { to: P.supplierHome, label: 'Home', icon: Home },
+  { to: P.supplierEvidence, label: 'Evidence due', icon: KanbanSquare, badge: 2 },
+  { to: P.supplierInvoices, label: 'Invoices', icon: Receipt, phase2: true },
+  { to: P.supplierChange, label: 'Change requests', icon: GitPullRequestArrow, badge: 1, phase2: true },
+  { to: P.supplierImprove, label: 'Improve', icon: TrendingUp, phase2: true },
+];
+const MORE_SUPPLIER: NavLeaf[] = [
+  { to: P.inviteCustomer, label: 'Bring a customer', icon: Plus },
+  { to: P.architecture('workflows'), label: 'Workflows and architecture', icon: Workflow, match: '/app/reference/architecture' },
+  { to: P.start, label: 'Get started', icon: ArrowRight },
 ];
 
-/** Titles for the toolbar and the ⌘K palette. Order = palette order. */
+/** Starting actions behind the Create button and in the command bar. */
+interface CreateAction { to: string; label: string; hint: string; icon: typeof Home; phase2?: boolean }
+const CREATE_CUSTOMER: CreateAction[] = [
+  { to: P.addSupplier, label: 'Add a supplier you already use', hint: 'Bring an existing relationship under control', icon: Users },
+  { to: P.importContracts, label: 'Import a contract', hint: 'Upload what you signed; confirm what AI finds', icon: Upload },
+  { to: P.intake, label: 'Describe a new need', hint: 'Plain words in, a brief out', icon: Sparkles },
+  { to: P.compass, label: 'Compare delivery options', hint: 'Decision Compass', icon: Compass },
+  { to: P.change, label: 'Raise a change request', hint: 'Scope, time or price', icon: GitPullRequestArrow, phase2: true },
+];
+const CREATE_SUPPLIER: CreateAction[] = [
+  { to: P.inviteCustomer, label: 'Bring a customer', hint: 'Invite a client you already serve', icon: Send },
+  { to: P.supplierInvoices, label: 'Submit an invoice', hint: 'Checked against what was agreed', icon: Receipt, phase2: true },
+];
+
+/** Titles for the toolbar and the command bar. Order = command bar order. */
 const SCREENS: { path: string; title: string; crumb?: string; hint?: string }[] = [
   { path: P.home, title: 'Command centre', crumb: 'Halden Group' },
   { path: P.addSupplier, title: 'Add a supplier you already use', crumb: 'Suppliers', hint: 'BYOV' },
@@ -111,11 +139,20 @@ const SCREENS: { path: string; title: string; crumb?: string; hint?: string }[] 
   { path: P.supplierInvoices, title: 'Invoices', crumb: 'Pixel Forge', hint: 'Supplier · Phase 2' },
   { path: P.supplierChange, title: 'CR-011 · Change request', crumb: 'Pixel Forge', hint: 'Supplier · Phase 2' },
   { path: P.supplierImprove, title: 'Improve', crumb: 'Pixel Forge', hint: 'Supplier · Phase 2' },
+  { path: P.plan, title: 'Plan and usage', crumb: 'Settings' },
   { path: '/app/settings/privacy', title: 'Privacy and data', crumb: 'Settings' },
   { path: '/app/reference/architecture', title: 'Workflows and architecture', crumb: 'Reference' },
 ];
 const screenFor = (pathname: string) =>
   SCREENS.find(s => s.path === pathname) ?? SCREENS.find(s => s.path !== P.home && pathname.startsWith(s.path)) ?? SCREENS[0];
+/** Screens with tabs are listed once by their base path; open them on their first tab. */
+const TAB_ROOTS: Record<string, string> = {
+  '/app/engagements/northbridge': P.engagement('summary'),
+  '/app/renewals/northbridge': P.renewal('decision'),
+  '/app/sourcing/azure-migration': P.sourcing('evaluation'),
+  '/app/settings/privacy': P.privacySettings('requests'),
+  '/app/reference/architecture': P.architecture('workflows'),
+};
 
 /** Suggested questions in the Ask panel, by area. Answers are placeholders until the backend exists. */
 const ASK: [RegExp, [string, string][]][] = [
@@ -128,6 +165,8 @@ const ASK: [RegExp, [string, string][]][] = [
 ];
 const askFor = (pathname: string): [string, string][] =>
   ASK.find(([re]) => re.test(pathname))?.[1] ?? [['What can I ask?', 'Ask about your contracts, obligations, dates and suppliers. Every answer cites its source.']];
+
+const isActive = (item: NavLeaf, pathname: string) => (item.match ? new RegExp(`^${item.match}`).test(pathname) : pathname === item.to);
 
 type ThemePref = 'system' | 'light' | 'dark';
 const THEME_KEY = 'collabov.gv.theme';
@@ -153,7 +192,9 @@ export default function Shell() {
   const [approvalsWaiting, setApprovalsWaiting] = useState(3);
   const [supplierCustomer, setSupplierCustomer] = useState('Marlow & Finch');
   const [askOpen, setAskOpen] = useState(false);
-  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [askQuestion, setAskQuestion] = useState<{ id: number; q: string } | null>(null);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   const [switcherOpen, setSwitcherOpen] = useState(false);
@@ -173,6 +214,7 @@ export default function Shell() {
     setNavOpen(false);
     setBellOpen(false);
     setSwitcherOpen(false);
+    setCreateOpen(false);
     scrollRef.current?.scrollTo({ top: 0 });
   }, [location.pathname]);
 
@@ -180,12 +222,13 @@ export default function Shell() {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setPaletteOpen(true);
+        setCommandOpen(true);
       }
       if (e.key === 'Escape') {
         setInspector(null);
         setBellOpen(false);
         setSwitcherOpen(false);
+        setCreateOpen(false);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -209,197 +252,216 @@ export default function Shell() {
 
   const screen = screenFor(location.pathname);
   const title = supplier && location.pathname === P.supplierHome ? `Home · ${supplierCustomer}` : screen.title;
-  // Engagement tabs change the URL but should not re-animate the whole screen.
-  const transitionKey = ['/app/engagements/northbridge', '/app/renewals/northbridge', '/app/sourcing/azure-migration', '/app/settings/privacy', '/app/reference/architecture'].find(p => location.pathname.startsWith(p)) ?? location.pathname;
+  // Tabbed screens change the URL but should not re-animate the whole screen.
+  const transitionKey = Object.keys(TAB_ROOTS).find(p => location.pathname.startsWith(p)) ?? location.pathname;
+  const createActions = supplier ? CREATE_SUPPLIER : CREATE_CUSTOMER;
+
+  const ask = (q: string) => {
+    setCommandOpen(false);
+    setAskOpen(true);
+    if (q.trim()) setAskQuestion({ id: Date.now(), q: q.trim() });
+  };
 
   return (
     <ShellContext.Provider value={api}>
-      <div className="gv fixed inset-0 overflow-hidden md:px-4 md:py-5" data-theme={theme === 'system' ? undefined : theme}>
-        <motion.div
-          initial={{ opacity: 0, y: 14, scale: 0.985 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={softSpring}
-          className="gv-glass-blur relative mx-auto grid h-full max-w-[1440px] grid-cols-1 overflow-hidden bg-gv-win shadow-gv md:grid-cols-[232px_minmax(0,1fr)] md:rounded-[18px]"
+      <div
+        className="gv fixed inset-0 grid grid-cols-1 overflow-hidden md:grid-cols-[256px_minmax(0,1fr)]"
+        data-theme={theme === 'system' ? undefined : theme}
+      >
+        {/* Sidebar */}
+        <aside
+          aria-label="Navigation"
+          className={cx(
+            'z-30 flex min-w-0 flex-col gap-1 overflow-y-auto border-r-[0.5px] border-gv-line bg-gv-side px-3 py-3',
+            'max-md:backdrop-blur-2xl max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:w-[286px] max-md:bg-gv-glass-strong max-md:transition-transform max-md:duration-500 max-md:ease-spring',
+            navOpen ? 'max-md:translate-x-0 max-md:shadow-gv' : 'max-md:-translate-x-[102%]',
+          )}
         >
-          {/* Sidebar */}
-          <aside
-            aria-label="Navigation"
-            className={cx(
-              'z-30 flex min-w-0 flex-col gap-1.5 overflow-y-auto border-r-[0.5px] border-gv-line bg-gv-side px-2.5 py-3.5',
-              'max-md:backdrop-blur-2xl max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:w-[270px] max-md:bg-gv-glass-strong max-md:transition-transform max-md:duration-500 max-md:ease-spring',
-              navOpen ? 'max-md:translate-x-0 max-md:shadow-gv' : 'max-md:-translate-x-[102%]',
-            )}
-          >
-            <div className="flex gap-2 px-2 pb-3 pt-0.5" aria-hidden>
-              <i className="block h-3 w-3 rounded-full bg-[#ff5f57]" />
-              <i className="block h-3 w-3 rounded-full bg-[#febc2e]" />
-              <i className="block h-3 w-3 rounded-full bg-[#28c840]" />
-            </div>
-
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => (supplier ? setSwitcherOpen(o => !o) : navigate(P.home))}
-                aria-haspopup={supplier ? 'menu' : undefined}
-                aria-expanded={supplier ? switcherOpen : undefined}
-                className="flex w-full items-center gap-2.5 rounded-[10px] p-2 text-left hover:bg-gv-glass"
-              >
-                <span className={cx('grid h-[30px] w-[30px] place-items-center rounded-lg text-[13px] font-bold text-white', supplier ? 'bg-gradient-to-br from-[#d0705a] to-[#a2445a]' : 'bg-gradient-to-br from-[#1E3A5F] to-[#2E86AB]')}>
-                  {supplier ? 'PF' : 'H'}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <b className="block text-[13px]">{supplier ? 'Pixel Forge' : 'Halden Group'}</b>
-                  <small className="text-[11.5px] text-gv-fg2">{supplier ? `Supplier · viewing ${supplierCustomer}` : 'Customer workspace'}</small>
-                </span>
-                <ChevronDown className="h-3.5 w-3.5 text-gv-fg3" aria-hidden />
-              </button>
-              <AnimatePresence>
-                {switcherOpen && (
-                  <CustomerSwitcher
-                    onPick={name => {
-                      setSupplierCustomer(name);
-                      setSwitcherOpen(false);
-                      navigate(P.supplierHome);
-                    }}
-                    onClose={() => setSwitcherOpen(false)}
-                  />
-                )}
-              </AnimatePresence>
-            </div>
-
-            {/* Customer / Supplier view switch */}
-            <div className="relative mx-1 mb-2 mt-1 grid grid-cols-2 rounded-[9px] bg-gv-sunk p-0.5" role="group" aria-label="View as">
-              {(['customer', 'supplier'] as const).map(m => {
-                const active = (m === 'supplier') === supplier;
-                return (
-                  <button
-                    key={m}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => !active && navigate(m === 'customer' ? P.home : P.supplierHome)}
-                    className={cx('relative rounded-[7px] py-[5px] text-[12px] font-medium capitalize transition-colors', active ? 'text-gv-fg' : 'text-gv-fg2')}
-                  >
-                    {active && <motion.span layoutId="mode-thumb" transition={spring} className="absolute inset-0 rounded-[7px] bg-gv-card shadow-gv-sm" />}
-                    <span className="relative">{m}</span>
-                  </button>
-                );
-              })}
-            </div>
-
+          <div className="relative">
             <button
               type="button"
-              onClick={() => setPaletteOpen(true)}
-              className="mx-1 mb-2 flex items-center gap-2 rounded-lg bg-gv-sunk px-2.5 py-1.5 text-left text-[12.5px] text-gv-fg3"
+              onClick={() => (supplier ? setSwitcherOpen(o => !o) : navigate(P.home))}
+              aria-haspopup={supplier ? 'menu' : undefined}
+              aria-expanded={supplier ? switcherOpen : undefined}
+              className="flex w-full items-center gap-2.5 rounded-[10px] p-2 text-left hover:bg-gv-glass"
             >
-              <Search className="h-3.5 w-3.5" aria-hidden />
-              Search or jump to…
-              <kbd className="ml-auto font-sans text-[11px]">⌘K</kbd>
+              <span className={cx('grid h-8 w-8 place-items-center rounded-lg text-[14px] font-bold text-white', supplier ? 'bg-gradient-to-br from-[#d0705a] to-[#a2445a]' : 'bg-gradient-to-br from-[#1E3A5F] to-[#2E86AB]')}>
+                {supplier ? 'PF' : 'H'}
+              </span>
+              <span className="min-w-0 flex-1">
+                <b className="block text-[15px]">{supplier ? 'Pixel Forge' : 'Halden Group'}</b>
+                <small className="block truncate text-[13px] text-gv-fg2">{supplier ? `Supplier · viewing ${supplierCustomer}` : 'Customer workspace'}</small>
+              </span>
+              <ChevronDown className="h-4 w-4 text-gv-fg3" aria-hidden />
             </button>
+            <AnimatePresence>
+              {switcherOpen && (
+                <CustomerSwitcher
+                  onPick={name => {
+                    setSupplierCustomer(name);
+                    setSwitcherOpen(false);
+                    navigate(P.supplierHome);
+                  }}
+                  onClose={() => setSwitcherOpen(false)}
+                />
+              )}
+            </AnimatePresence>
+          </div>
 
-            {(supplier ? NAV_SUPPLIER : NAV_CUSTOMER).map(([group, items, phase]) => (
-              <div key={group}>
-                <div className="flex items-center gap-1.5 px-2.5 pb-1 pt-2.5 text-[11px] font-semibold tracking-[0.02em] text-gv-fg3">
-                  {group}
-                  {phase && <span className="rounded px-1 py-px text-[9.5px] font-semibold uppercase tracking-[0.04em] ring-1 ring-gv-line2">{phase}</span>}
-                </div>
-                <nav className="flex flex-col">
-                  {items.map(item => (
-                    <SideLink key={item.label} item={item} pathname={location.pathname} badge={item.label === 'Approvals' ? approvalsWaiting : item.badge} />
-                  ))}
-                </nav>
-              </div>
-            ))}
+          {/* Customer / Supplier view switch */}
+          <div className="relative mx-1 mb-1 mt-1 grid grid-cols-2 rounded-[10px] bg-gv-sunk p-0.5" role="group" aria-label="View as">
+            {(['customer', 'supplier'] as const).map(m => {
+              const active = (m === 'supplier') === supplier;
+              return (
+                <button
+                  key={m}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => !active && navigate(m === 'customer' ? P.home : P.supplierHome)}
+                  className={cx('relative rounded-[8px] py-1.5 text-[13.5px] font-medium capitalize transition-colors', active ? 'text-gv-fg' : 'text-gv-fg2')}
+                >
+                  {active && <motion.span layoutId="mode-thumb" transition={spring} className="absolute inset-0 rounded-[8px] bg-gv-card shadow-gv-sm" />}
+                  <span className="relative">{m}</span>
+                </button>
+              );
+            })}
+          </div>
 
-            <div className="mt-auto flex items-center justify-between gap-2 p-2.5 text-[11.5px] text-gv-fg3">
+          {/* Create */}
+          <div className="relative mx-1 mb-2 mt-1">
+            <button
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded={createOpen}
+              onClick={() => setCreateOpen(o => !o)}
+              className="gv-press flex h-10 w-full items-center justify-center gap-2 rounded-[10px] bg-gv-accent text-[15px] font-semibold text-gv-accent-ink shadow-[0_6px_16px_-6px_var(--gv-accent)] hover:brightness-110"
+            >
+              <Plus className="h-[18px] w-[18px]" aria-hidden />Create
+            </button>
+            <AnimatePresence>
+              {createOpen && <CreateMenu actions={createActions} onPick={to => { setCreateOpen(false); navigate(to); }} onClose={() => setCreateOpen(false)} />}
+            </AnimatePresence>
+          </div>
+
+          <SideNav
+            key={supplier ? 'supplier' : 'customer'}
+            entries={supplier ? NAV_SUPPLIER : NAV_CUSTOMER}
+            more={supplier ? MORE_SUPPLIER : MORE_CUSTOMER}
+            pathname={location.pathname}
+            approvalsWaiting={approvalsWaiting}
+          />
+
+          <div className="mt-auto flex flex-col gap-2.5 border-t-[0.5px] border-gv-line px-2 pb-1 pt-3 text-[13px]">
+            {!supplier && (
+              <Link to={P.plan} className="group flex flex-col gap-1.5 rounded-lg p-1.5 hover:bg-gv-glass">
+                <span className="flex items-center justify-between"><span className="text-gv-fg2">Suppliers governed</span><b className="tabular-nums">4 / 10</b></span>
+                <span className="h-1.5 overflow-hidden rounded-full bg-gv-sunk"><span className="block h-full w-[40%] rounded-full bg-gv-accent" /></span>
+                <span className="text-gv-fg3">Pilot ends 2 Jan · <span className="font-medium text-gv-accent group-hover:underline">Plan and usage</span></span>
+              </Link>
+            )}
+            <div className="flex items-center justify-between gap-2 px-1.5 text-gv-fg3">
               <span>UI preview · example data</span>
-              <button type="button" onClick={cycleTheme} className="grid h-7 w-7 place-items-center rounded-md hover:bg-gv-glass" aria-label={`Theme: ${theme}. Change theme`} title={`Theme: ${theme}`}>
+              <button type="button" onClick={cycleTheme} className="grid h-8 w-8 place-items-center rounded-md hover:bg-gv-glass" aria-label={`Theme: ${theme}. Change theme`} title={`Theme: ${theme}`}>
                 {theme === 'light' ? <Sun className="h-4 w-4" /> : theme === 'dark' ? <Moon className="h-4 w-4" /> : <Monitor className="h-4 w-4" />}
               </button>
             </div>
-          </aside>
-          {navOpen && <button type="button" aria-label="Close navigation" className="fixed inset-0 z-20 bg-black/20 md:hidden" onClick={() => setNavOpen(false)} />}
+          </div>
+        </aside>
+        {navOpen && <button type="button" aria-label="Close navigation" className="fixed inset-0 z-20 bg-black/20 md:hidden" onClick={() => setNavOpen(false)} />}
 
-          {/* Main column */}
-          <div className="relative flex min-h-0 min-w-0 flex-col">
-            <header className="gv-glass-blur relative z-[3] flex h-[52px] flex-none items-center gap-2 border-b-[0.5px] border-gv-line bg-gv-glass pl-2.5 pr-2.5 md:pl-[18px] md:pr-3.5">
-              <ToolbarButton label="Open navigation" className="md:hidden" onClick={() => setNavOpen(true)}><Menu /></ToolbarButton>
-              {screen.crumb && <span className="hidden whitespace-nowrap text-[13px] text-gv-fg3 md:inline">{screen.crumb} ›</span>}
-              <h1 className="gv-display truncate text-[15px] font-semibold tracking-normal">{title}</h1>
-              <span className="flex-1" />
-              <ToolbarButton label="Search (⌘K)" onClick={() => setPaletteOpen(true)}><Search /></ToolbarButton>
-              {!supplier && (
-                <ToolbarButton label={`${approvalsWaiting} approvals waiting`} onClick={() => navigate(P.approvals)}>
-                  <CheckSquare />
-                  <span className="hidden tabular-nums md:inline">{approvalsWaiting}</span>
-                </ToolbarButton>
-              )}
-              <div className="relative">
-                <ToolbarButton label="Notifications" onClick={() => setBellOpen(o => !o)} aria-expanded={bellOpen}>
-                  <Bell />
-                  <span className="absolute right-1.5 top-[5px] h-[7px] w-[7px] rounded-full bg-gv-bad shadow-[0_0_0_2px_var(--gv-win)]" />
-                </ToolbarButton>
-                <AnimatePresence>{bellOpen && <Notifications supplier={supplier} onClose={() => setBellOpen(false)} />}</AnimatePresence>
-              </div>
-              <button
-                type="button"
-                aria-pressed={askOpen}
-                onClick={() => setAskOpen(o => !o)}
-                className={cx('gv-press inline-flex h-[30px] items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] font-medium', askOpen ? 'bg-gv-ai text-white' : 'bg-gv-ai-soft text-gv-ai')}
-              >
-                <Sparkles className="h-4 w-4" aria-hidden />
-                <span className="hidden md:inline">Ask Collabov</span>
-                <span className="sr-only md:hidden">Ask Collabov</span>
-              </button>
-              <span title={supplier ? 'Mia Rhodes, Supplier admin' : 'Priya Shah, Contract manager'}>
-                <Avatar initials={supplier ? 'MR' : 'PS'} />
-              </span>
-            </header>
+        {/* Main column */}
+        <div className="relative flex min-h-0 min-w-0 flex-col bg-gv-win">
+          <header className="gv-glass-blur relative z-[3] flex h-[60px] flex-none items-center gap-2 border-b-[0.5px] border-gv-line bg-gv-glass px-3 md:px-6">
+            <ToolbarButton label="Open navigation" className="md:hidden" onClick={() => setNavOpen(true)}><Menu /></ToolbarButton>
+            <div className="hidden min-w-0 flex-1 items-baseline gap-1.5 md:flex">
+              {screen.crumb && <span className="whitespace-nowrap text-[14px] text-gv-fg3">{screen.crumb} ›</span>}
+              <h1 className="gv-display truncate text-[17px] font-semibold tracking-normal">{title}</h1>
+            </div>
+            <h1 className="gv-display min-w-0 flex-1 truncate text-[17px] font-semibold tracking-normal md:hidden">{title}</h1>
 
-            <div className="relative flex min-h-0 flex-1">
-              <div ref={scrollRef} className="min-w-0 flex-1 overflow-y-auto overscroll-contain">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.main
-                    key={transitionKey}
-                    initial={{ opacity: 0, y: 8, scale: 0.995 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.99, transition: { duration: 0.14 } }}
-                    transition={softSpring}
-                    className="mx-auto max-w-[1180px] px-4 pb-16 pt-[18px] md:px-[30px] md:pt-[26px]"
-                  >
-                    {outlet}
-                  </motion.main>
-                </AnimatePresence>
-              </div>
+            {/* One place to search, ask and create */}
+            <button
+              type="button"
+              onClick={() => setCommandOpen(true)}
+              className="flex h-10 items-center gap-2.5 rounded-[10px] border-[0.5px] border-gv-line2 bg-gv-card px-3 text-left text-[14.5px] text-gv-fg3 shadow-gv-sm transition-colors hover:border-gv-accent max-md:w-10 max-md:justify-center max-md:px-0 md:w-[min(420px,36vw)]"
+              aria-label="Search, ask or do (Command K)"
+            >
+              <Search className="h-[18px] w-[18px] flex-none" aria-hidden />
+              <span className="hidden flex-1 truncate md:inline">Search, ask or do…</span>
+              <kbd className="hidden rounded-md bg-gv-sunk px-1.5 py-0.5 font-sans text-[12px] text-gv-fg2 md:inline">⌘K</kbd>
+            </button>
 
-              <AskPanel open={askOpen} onClose={() => setAskOpen(false)} questions={askFor(location.pathname)} />
+            {!supplier && (
+              <ToolbarButton label={`${approvalsWaiting} approvals waiting`} onClick={() => navigate(P.approvals)}>
+                <CheckSquare />
+                <span className="hidden tabular-nums md:inline">{approvalsWaiting}</span>
+              </ToolbarButton>
+            )}
+            <div className="relative">
+              <ToolbarButton label="Notifications" onClick={() => setBellOpen(o => !o)} aria-expanded={bellOpen}>
+                <Bell />
+                <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-gv-bad shadow-[0_0_0_2px_var(--gv-win)]" />
+              </ToolbarButton>
+              <AnimatePresence>{bellOpen && <Notifications supplier={supplier} onClose={() => setBellOpen(false)} />}</AnimatePresence>
+            </div>
+            <span className="max-sm:hidden" title={supplier ? 'Mia Rhodes, Supplier admin' : 'Priya Shah, Contract manager'}>
+              <Avatar initials={supplier ? 'MR' : 'PS'} size={32} />
+            </span>
+          </header>
 
-              <AnimatePresence>
-                {inspector && (
-                  <motion.aside
-                    key="inspector"
-                    initial={{ x: '105%' }}
-                    animate={{ x: 0 }}
-                    exit={{ x: '105%' }}
-                    transition={spring}
-                    className="gv-glass-blur absolute inset-y-0 right-0 z-[5] flex w-full max-w-[440px] flex-col border-l-[0.5px] border-gv-line bg-gv-glass-strong shadow-[-20px_0_60px_-30px_rgba(0,0,0,0.35)]"
-                    aria-label={inspector.title}
-                  >
-                    <div className="flex items-center gap-2.5 border-b-[0.5px] border-gv-line px-4 py-3.5">
-                      <div className="min-w-0 flex-1">
-                        <div className="text-[14px] font-semibold">{inspector.title}</div>
-                        {inspector.subtitle && <div className="text-[12px] text-gv-fg3">{inspector.subtitle}</div>}
-                      </div>
-                      <ToolbarButton label="Close" onClick={() => setInspector(null)}><X /></ToolbarButton>
-                    </div>
-                    <div className="flex-1 overflow-y-auto p-4">{inspector.body}</div>
-                  </motion.aside>
-                )}
+          <div className="relative flex min-h-0 flex-1">
+            <div ref={scrollRef} className="min-w-0 flex-1 overflow-y-auto overscroll-contain">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.main
+                  key={transitionKey}
+                  initial={{ opacity: 0, y: 8, scale: 0.995 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.99, transition: { duration: 0.14 } }}
+                  transition={softSpring}
+                  className="mx-auto max-w-[1240px] px-4 pb-16 pt-5 md:px-8 md:pt-7"
+                >
+                  {outlet}
+                </motion.main>
               </AnimatePresence>
             </div>
-          </div>
-        </motion.div>
 
-        <AnimatePresence>{paletteOpen && <Palette onClose={() => setPaletteOpen(false)} onGo={p => { setPaletteOpen(false); navigate(p); }} />}</AnimatePresence>
+            <AskPanel open={askOpen} onClose={() => setAskOpen(false)} questions={askFor(location.pathname)} incoming={askQuestion} />
+
+            <AnimatePresence>
+              {inspector && (
+                <motion.aside
+                  key="inspector"
+                  initial={{ x: '105%' }}
+                  animate={{ x: 0 }}
+                  exit={{ x: '105%' }}
+                  transition={spring}
+                  className="gv-glass-blur absolute inset-y-0 right-0 z-[5] flex w-full max-w-[460px] flex-col border-l-[0.5px] border-gv-line bg-gv-glass-strong shadow-[-20px_0_60px_-30px_rgba(0,0,0,0.35)]"
+                  aria-label={inspector.title}
+                >
+                  <div className="flex items-center gap-2.5 border-b-[0.5px] border-gv-line px-5 py-4">
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[16px] font-semibold">{inspector.title}</div>
+                      {inspector.subtitle && <div className="text-[13.5px] text-gv-fg3">{inspector.subtitle}</div>}
+                    </div>
+                    <ToolbarButton label="Close" onClick={() => setInspector(null)}><X /></ToolbarButton>
+                  </div>
+                  <div className="flex-1 overflow-y-auto p-5">{inspector.body}</div>
+                </motion.aside>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+
+        <AnimatePresence>
+          {commandOpen && (
+            <CommandBar
+              actions={createActions}
+              onClose={() => setCommandOpen(false)}
+              onGo={p => { setCommandOpen(false); navigate(p); }}
+              onAsk={ask}
+            />
+          )}
+        </AnimatePresence>
 
         <AnimatePresence>
           {toastMsg && (
@@ -410,7 +472,7 @@ export default function Shell() {
               animate={{ opacity: 1, y: 0, scale: 1, x: '-50%' }}
               exit={{ opacity: 0, y: 10, x: '-50%' }}
               transition={spring}
-              className="gv-glass-blur fixed bottom-6 left-1/2 z-[60] flex max-w-[calc(100%-32px)] items-center gap-2.5 rounded-[14px] bg-gv-glass-strong px-4 py-2.5 font-medium shadow-gv"
+              className="gv-glass-blur fixed bottom-6 left-1/2 z-[60] flex max-w-[calc(100%-32px)] items-center gap-2.5 rounded-[14px] bg-gv-glass-strong px-4 py-3 text-[15px] font-medium shadow-gv"
             >
               <Check className="h-[18px] w-[18px] flex-none text-gv-good" aria-hidden />
               {toastMsg.text}
@@ -422,23 +484,98 @@ export default function Shell() {
   );
 }
 
-/* ---------- pieces ---------- */
+/* ---------- navigation ---------- */
 
-function SideLink({ item, pathname, badge }: { item: NavItem; pathname: string; badge?: number }) {
+function Phase2Tag() {
+  return <span className="relative rounded px-1 py-px text-[10.5px] font-semibold uppercase tracking-[0.04em] text-gv-fg3 ring-1 ring-gv-line2">P2</span>;
+}
+
+function SideNav({ entries, more, pathname, approvalsWaiting }: { entries: NavEntry[]; more: NavLeaf[]; pathname: string; approvalsWaiting: number }) {
+  const activeGroup = entries.find(e => e.children?.some(c => isActive(c, pathname)))?.label;
+  const moreActive = more.some(m => isActive(m, pathname));
+  const [open, setOpen] = useState<Set<string>>(() => new Set([activeGroup, moreActive ? 'More' : undefined].filter(Boolean) as string[]));
+
+  // Open the group that holds the current screen.
+  useEffect(() => {
+    setOpen(prev => {
+      const next = new Set(prev);
+      if (activeGroup) next.add(activeGroup);
+      if (moreActive) next.add('More');
+      return next.size === prev.size ? prev : next;
+    });
+  }, [activeGroup, moreActive]);
+
+  const toggle = (label: string) => setOpen(prev => {
+    const next = new Set(prev);
+    if (next.has(label)) next.delete(label);
+    else next.add(label);
+    return next;
+  });
+
+  const group = (label: string, icon: typeof Home, children: NavLeaf[], opts: { phase2?: boolean; hot?: boolean } = {}) => {
+    const isOpen = open.has(label);
+    const containsActive = children.some(c => isActive(c, pathname));
+    const Icon = icon;
+    return (
+      <div key={label}>
+        <button
+          type="button"
+          aria-expanded={isOpen}
+          onClick={() => toggle(label)}
+          className={cx('flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-[15px] transition-colors hover:bg-gv-glass', containsActive ? 'font-semibold text-gv-fg' : 'text-gv-fg')}
+        >
+          <Icon className="h-[18px] w-[18px] flex-none opacity-85" aria-hidden />
+          <span className="flex-1">{label}</span>
+          {opts.phase2 && <Phase2Tag />}
+          {opts.hot && !isOpen && <span className="h-2 w-2 rounded-full bg-gv-bad" aria-label="Needs attention" />}
+          <motion.span animate={{ rotate: isOpen ? 90 : 0 }} transition={spring} className="text-gv-fg3"><ChevronRight className="h-4 w-4" aria-hidden /></motion.span>
+        </button>
+        <AnimatePresence initial={false}>
+          {isOpen && (
+            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={softSpring} className="overflow-hidden">
+              <div className="ml-[19px] flex flex-col border-l-[1.5px] border-gv-line py-0.5 pl-2">
+                {children.map(c => <NavLink key={c.label} item={c} pathname={pathname} child />)}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    );
+  };
+
+  return (
+    <>
+      <nav className="flex flex-col gap-0.5" aria-label="Main">
+        {entries.map(e =>
+          e.children ? group(e.label, e.icon, e.children, { phase2: e.phase2, hot: e.hot }) : (
+            <NavLink key={e.label} item={e} pathname={pathname} badge={e.label === 'Approvals' ? approvalsWaiting : e.badge} />
+          ),
+        )}
+      </nav>
+      <div className="mt-2 border-t-[0.5px] border-gv-line pt-2">{group('More', MoreHorizontal, more)}</div>
+    </>
+  );
+}
+
+function NavLink({ item, pathname, badge, child }: { item: NavLeaf; pathname: string; badge?: number; child?: boolean }) {
   const Icon = item.icon;
-  const active = item.match ? new RegExp(`^${item.match}`).test(pathname) : pathname === item.to;
+  const active = isActive(item, pathname);
+  const count = badge ?? item.badge;
   return (
     <Link
       to={item.to}
       aria-current={active ? 'page' : undefined}
-      className={cx('relative flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors', active ? 'font-semibold text-gv-accent' : 'text-gv-fg hover:bg-gv-glass')}
+      className={cx(
+        'relative flex items-center gap-3 rounded-lg px-2.5 transition-colors',
+        child ? 'py-1.5 text-[14.5px]' : 'py-2 text-[15px]',
+        active ? 'font-semibold text-gv-accent' : 'text-gv-fg hover:bg-gv-glass',
+      )}
     >
       {active && <motion.span layoutId="nav-active" transition={spring} className="absolute inset-0 rounded-lg bg-gv-accent-soft" />}
-      <Icon className="relative h-4 w-4 flex-none opacity-85" aria-hidden />
-      <span className="relative">{item.label}</span>
-      {badge ? (
-        <span className={cx('relative ml-auto rounded-full px-1.5 text-[11px] font-semibold', item.hot ? 'bg-gv-bad text-white' : 'bg-gv-line text-gv-fg2')}>{badge}</span>
-      ) : null}
+      {!child && <Icon className="relative h-[18px] w-[18px] flex-none opacity-85" aria-hidden />}
+      <span className="relative flex-1">{item.label}</span>
+      {item.phase2 && <Phase2Tag />}
+      {count ? <span className={cx('relative rounded-full px-2 text-[12.5px] font-semibold', item.hot ? 'bg-gv-bad text-white' : 'bg-gv-line text-gv-fg2')}>{count}</span> : null}
     </Link>
   );
 }
@@ -449,7 +586,7 @@ function ToolbarButton({ label, children, className, ...rest }: { label: string;
       type="button"
       aria-label={label}
       title={label}
-      className={cx('relative inline-flex h-[30px] min-w-[30px] items-center justify-center gap-1.5 rounded-lg px-2 text-[12.5px] font-medium text-gv-fg2 hover:bg-gv-line [&_svg]:h-[17px] [&_svg]:w-[17px]', className)}
+      className={cx('relative inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg px-2.5 text-[14px] font-medium text-gv-fg2 hover:bg-gv-line [&_svg]:h-5 [&_svg]:w-5', className)}
       {...rest}
     >
       {children}
@@ -479,6 +616,23 @@ function useOutsideClose(onClose: () => void) {
   return ref;
 }
 
+function CreateMenu({ actions, onPick, onClose }: { actions: CreateAction[]; onPick: (to: string) => void; onClose: () => void }) {
+  const ref = useOutsideClose(onClose);
+  return (
+    <motion.div ref={ref} {...popMotion} style={{ transformOrigin: 'top center' }} className="gv-glass-blur absolute left-0 right-0 top-12 z-20 min-w-[280px] rounded-xl bg-gv-glass-strong p-1.5 shadow-gv max-md:right-auto" role="menu" aria-label="Create">
+      {actions.map(a => (
+        <button key={a.label} type="button" role="menuitem" onClick={() => onPick(a.to)} className="group flex w-full items-start gap-3 rounded-lg px-2.5 py-2.5 text-left hover:bg-gv-accent hover:text-gv-accent-ink">
+          <span className="mt-0.5 grid h-8 w-8 flex-none place-items-center rounded-lg bg-gv-accent-soft text-gv-accent group-hover:bg-white/20 group-hover:text-current"><a.icon className="h-4 w-4" aria-hidden /></span>
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-2 font-semibold">{a.label}{a.phase2 && <Phase2Tag />}</span>
+            <small className="block text-[13px] text-gv-fg3 group-hover:text-current group-hover:opacity-85">{a.hint}</small>
+          </span>
+        </button>
+      ))}
+    </motion.div>
+  );
+}
+
 function Notifications({ supplier, onClose }: { supplier: boolean; onClose: () => void }) {
   const navigate = useNavigate();
   const ref = useOutsideClose(onClose);
@@ -486,12 +640,12 @@ function Notifications({ supplier, onClose }: { supplier: boolean; onClose: () =
     ? [[P.supplierEvidence, 'Evidence marked insufficient', 'PF-1182 needs a production deploy timestamp'], [P.supplierHome, 'New evidence request', 'Deployment record · due 10 Dec']]
     : [[P.exception, 'SLA breach raised', 'Northbridge · availability 99.2%'], [P.evidence, 'Evidence submitted', 'Pixel Forge · deployment record'], [P.keyDates, 'Key date has no owner', 'Arden · insurance expiry']];
   return (
-    <motion.div ref={ref} {...popMotion} style={{ transformOrigin: 'top right' }} className="gv-glass-blur absolute right-0 top-[38px] z-20 w-[300px] max-w-[calc(100vw-24px)] rounded-xl bg-gv-glass-strong p-1.5 shadow-gv" role="menu">
-      <div className="px-2.5 py-1.5 text-[11px] text-gv-fg3">Notifications</div>
+    <motion.div ref={ref} {...popMotion} style={{ transformOrigin: 'top right' }} className="gv-glass-blur absolute right-0 top-[46px] z-20 w-[320px] max-w-[calc(100vw-24px)] rounded-xl bg-gv-glass-strong p-1.5 shadow-gv" role="menu">
+      <div className="px-2.5 py-1.5 text-[13px] text-gv-fg3">Notifications</div>
       {items.map(([to, t, s]) => (
         <button key={t} type="button" role="menuitem" onClick={() => { onClose(); navigate(to); }} className="group flex w-full flex-col rounded-lg px-2.5 py-2 text-left hover:bg-gv-accent hover:text-gv-accent-ink">
           <b>{t}</b>
-          <small className="text-gv-fg3 group-hover:text-current group-hover:opacity-80">{s}</small>
+          <small className="text-[13px] text-gv-fg3 group-hover:text-current group-hover:opacity-80">{s}</small>
         </button>
       ))}
     </motion.div>
@@ -501,14 +655,14 @@ function Notifications({ supplier, onClose }: { supplier: boolean; onClose: () =
 function CustomerSwitcher({ onPick, onClose }: { onPick: (name: string) => void; onClose: () => void }) {
   const ref = useOutsideClose(onClose);
   return (
-    <motion.div ref={ref} {...popMotion} style={{ transformOrigin: 'top left' }} className="gv-glass-blur absolute left-0 right-0 top-[52px] z-20 rounded-xl bg-gv-glass-strong p-1.5 shadow-gv" role="menu">
-      <div className="px-2.5 py-1.5 text-[11px] text-gv-fg3">Customers you serve</div>
+    <motion.div ref={ref} {...popMotion} style={{ transformOrigin: 'top left' }} className="gv-glass-blur absolute left-0 right-0 top-[56px] z-20 rounded-xl bg-gv-glass-strong p-1.5 shadow-gv" role="menu">
+      <div className="px-2.5 py-1.5 text-[13px] text-gv-fg3">Customers you serve</div>
       {SUPPLIER_CUSTOMERS.map(([name, sub]) => (
         <button key={name} type="button" role="menuitem" onClick={() => onPick(name)} className="group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-gv-accent hover:text-gv-accent-ink">
-          <span className="grid h-6 w-6 place-items-center rounded-md bg-gv-accent text-[10px] font-bold text-white">{name[0]}</span>
+          <span className="grid h-7 w-7 place-items-center rounded-md bg-gv-accent text-[12px] font-bold text-white">{name[0]}</span>
           <span>
             <b className="block">{name}</b>
-            <small className="text-gv-fg3 group-hover:text-current group-hover:opacity-80">{sub}</small>
+            <small className="text-[13px] text-gv-fg3 group-hover:text-current group-hover:opacity-80">{sub}</small>
           </span>
         </button>
       ))}
@@ -516,29 +670,36 @@ function CustomerSwitcher({ onPick, onClose }: { onPick: (name: string) => void;
   );
 }
 
-function AskPanel({ open, onClose, questions }: { open: boolean; onClose: () => void; questions: [string, string][] }) {
+function AskPanel({ open, onClose, questions, incoming }: { open: boolean; onClose: () => void; questions: [string, string][]; incoming: { id: number; q: string } | null }) {
   const [extra, setExtra] = useState<{ q: string; pending: boolean }[]>([]);
   const [q, setQ] = useState('');
+  const send = useCallback((v: string) => {
+    setExtra(x => [...x, { q: v, pending: true }]);
+    setTimeout(() => setExtra(x => x.map(i => (i.q === v ? { ...i, pending: false } : i))), 900);
+  }, []);
+  // A question typed in the command bar arrives here.
+  useEffect(() => {
+    if (incoming) send(incoming.q);
+  }, [incoming, send]);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const v = q.trim();
     if (!v) return;
     setQ('');
-    setExtra(x => [...x, { q: v, pending: true }]);
-    setTimeout(() => setExtra(x => x.map(i => (i.q === v ? { ...i, pending: false } : i))), 900);
+    send(v);
   };
   return (
     <motion.aside
       aria-label="Ask Collabov"
       aria-hidden={!open}
       initial={false}
-      animate={{ width: open ? 340 : 0 }}
+      animate={{ width: open ? 360 : 0 }}
       transition={spring}
       className={cx('gv-glass-blur flex-none overflow-hidden bg-gv-glass-strong max-md:absolute max-md:inset-y-0 max-md:right-0 max-md:z-[6]', open && 'border-l-[0.5px] border-gv-line max-md:!w-full')}
     >
-      <div className="h-full w-[340px] overflow-y-auto p-4 max-md:w-full">
+      <div className="h-full w-[360px] overflow-y-auto p-4 max-md:w-full">
         <div className="mb-3 flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-gv-ai"><Sparkles className="h-[13px] w-[13px]" aria-hidden />Ask Collabov</span>
+          <span className="inline-flex items-center gap-1.5 text-[14.5px] font-semibold text-gv-ai"><Sparkles className="h-4 w-4" aria-hidden />Ask Collabov</span>
           <ToolbarButton label="Close assistant" onClick={onClose}><X /></ToolbarButton>
         </div>
         <div className="flex flex-col gap-3" aria-live="polite">
@@ -550,17 +711,17 @@ function AskPanel({ open, onClose, questions }: { open: boolean; onClose: () => 
               ) : (
                 <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={spring} className="origin-bottom-left rounded-[18px] rounded-bl-md bg-gv-sunk px-3.5 py-2.5">
                   {m.a}
-                  <div className="mt-2 flex gap-1.5"><Epi kind="inferred" /><span className="rounded-md bg-gv-card px-2 py-0.5 text-[11.5px] text-gv-fg2">Source</span></div>
+                  <div className="mt-2 flex gap-1.5"><Epi kind="inferred" /><span className="rounded-md bg-gv-card px-2 py-0.5 text-[13px] text-gv-fg2">Source</span></div>
                 </motion.div>
               )}
             </div>
           ))}
         </div>
         <form onSubmit={submit} className="mt-3.5 flex gap-2">
-          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Ask about your contracts…" aria-label="Ask a question" className="h-[34px] min-w-0 flex-1 rounded-[9px] border-[0.5px] border-gv-line2 bg-gv-card px-3 outline-none focus:border-gv-accent" />
-          <button type="submit" aria-label="Ask" className="gv-press grid h-[34px] w-[34px] place-items-center rounded-[9px] bg-gv-accent text-gv-accent-ink"><Send className="h-4 w-4" /></button>
+          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Ask about your contracts…" aria-label="Ask a question" className="h-10 min-w-0 flex-1 rounded-[10px] border-[0.5px] border-gv-line2 bg-gv-card px-3 outline-none focus:border-gv-accent" />
+          <button type="submit" aria-label="Ask" className="gv-press grid h-10 w-10 place-items-center rounded-[10px] bg-gv-accent text-gv-accent-ink"><Send className="h-4 w-4" /></button>
         </form>
-        <p className="mt-2.5 text-[11.5px] text-gv-fg3">
+        <p className="mt-2.5 text-[13px] text-gv-fg3">
           AI proposes, people decide. Nothing is sent to a supplier without your approval.{' '}
           <a href="/ai-use" target="_blank" rel="noopener noreferrer" className="font-medium text-gv-accent hover:underline">How Collabov uses AI</a>
         </p>
@@ -569,63 +730,91 @@ function AskPanel({ open, onClose, questions }: { open: boolean; onClose: () => 
   );
 }
 
-function Palette({ onClose, onGo }: { onClose: () => void; onGo: (path: string) => void }) {
+type CommandRow =
+  | { kind: 'ask'; label: string; q: string }
+  | { kind: 'create'; label: string; hint: string; to: string }
+  | { kind: 'go'; label: string; hint: string; to: string };
+
+/** One bar for everything: ask the assistant, start something, or jump to a screen. */
+function CommandBar({ actions, onClose, onGo, onAsk }: { actions: CreateAction[]; onClose: () => void; onGo: (path: string) => void; onAsk: (q: string) => void }) {
   const [q, setQ] = useState('');
   const [act, setAct] = useState(0);
-  const list = SCREENS.filter(s => `${s.title} ${s.crumb ?? ''} ${s.hint ?? ''}`.toLowerCase().includes(q.toLowerCase())).map(s =>
-    s.path === '/app/engagements/northbridge' ? { ...s, path: P.engagement('summary') }
-      : s.path === '/app/renewals/northbridge' ? { ...s, path: P.renewal('decision') }
-      : s.path === '/app/sourcing/azure-migration' ? { ...s, path: P.sourcing('evaluation') }
-      : s.path === '/app/settings/privacy' ? { ...s, path: P.privacySettings('requests') }
-      : s.path === '/app/reference/architecture' ? { ...s, path: P.architecture('workflows') }
-      : s,
-  );
-  const idx = Math.min(act, Math.max(0, list.length - 1));
+  const query = q.trim().toLowerCase();
+  const matches = (s: string) => !query || s.toLowerCase().includes(query);
+
+  const rows: CommandRow[] = [
+    { kind: 'ask', label: q.trim() ? `Ask Collabov: “${q.trim()}”` : 'Ask Collabov a question', q },
+    ...actions.filter(a => matches(`${a.label} ${a.hint}`)).map(a => ({ kind: 'create' as const, label: a.label, hint: a.hint, to: a.to })),
+    ...SCREENS.filter(s => matches(`${s.title} ${s.crumb ?? ''} ${s.hint ?? ''}`)).map(s => ({ kind: 'go' as const, label: s.title, hint: s.hint ?? s.crumb ?? '', to: TAB_ROOTS[s.path] ?? s.path })),
+  ];
+  // When the words look like a screen name, put the screens first and asking last.
+  const ordered = query && rows.length > 1 ? [...rows.slice(1), rows[0]] : rows;
+  const idx = Math.min(act, ordered.length - 1);
+  const run = (r: CommandRow) => (r.kind === 'ask' ? onAsk(r.q) : onGo(r.to));
+
+  const section = (kind: CommandRow['kind']) => ({ ask: 'Ask', create: 'Create', go: 'Go to' })[kind];
+  let lastKind: CommandRow['kind'] | null = null;
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-40 flex items-start justify-center bg-[rgba(10,15,25,0.25)] px-4 pt-[14vh] backdrop-blur-[3px]"
+      className="fixed inset-0 z-40 flex items-start justify-center bg-[rgba(10,15,25,0.3)] px-4 pt-[12vh] backdrop-blur-[3px]"
       onMouseDown={e => e.target === e.currentTarget && onClose()}
     >
       <motion.div
         role="dialog"
-        aria-label="Jump to a screen"
+        aria-label="Search, ask or do"
         initial={{ opacity: 0, scale: 0.94, y: -6 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.97 }}
         transition={spring}
-        className="gv-glass-blur w-full max-w-[600px] overflow-hidden rounded-2xl bg-gv-glass-strong shadow-gv"
+        className="gv-glass-blur w-full max-w-[640px] overflow-hidden rounded-2xl bg-gv-glass-strong shadow-gv"
       >
-        <input
-          autoFocus
-          value={q}
-          onChange={e => { setQ(e.target.value); setAct(0); }}
-          onKeyDown={e => {
-            if (e.key === 'ArrowDown') { e.preventDefault(); setAct(Math.min(list.length - 1, idx + 1)); }
-            else if (e.key === 'ArrowUp') { e.preventDefault(); setAct(Math.max(0, idx - 1)); }
-            else if (e.key === 'Enter' && list[idx]) onGo(list[idx].path);
-            else if (e.key === 'Escape') onClose();
-          }}
-          placeholder="Jump to a screen…"
-          aria-label="Search screens"
-          className="w-full border-0 border-b-[0.5px] border-gv-line bg-transparent px-[18px] py-4 text-[17px] outline-none"
-        />
-        <div className="max-h-[50vh] overflow-y-auto p-1.5">
-          {list.length === 0 && <div className="p-3 text-gv-fg3">No screens match</div>}
-          {list.map((s, i) => (
-            <button
-              key={s.path}
-              type="button"
-              onMouseEnter={() => setAct(i)}
-              onClick={() => onGo(s.path)}
-              className={cx('flex w-full items-center gap-3 rounded-[9px] px-3 py-2 text-left', i === idx && 'bg-gv-accent text-gv-accent-ink')}
-            >
-              {s.title}
-              <small className={cx('ml-auto', i === idx ? 'opacity-80' : 'text-gv-fg3')}>{s.hint ?? s.crumb ?? ''}</small>
-            </button>
-          ))}
+        <div className="flex items-center gap-3 border-b-[0.5px] border-gv-line px-[18px]">
+          <Search className="h-5 w-5 flex-none text-gv-fg3" aria-hidden />
+          <input
+            autoFocus
+            value={q}
+            onChange={e => { setQ(e.target.value); setAct(0); }}
+            onKeyDown={e => {
+              if (e.key === 'ArrowDown') { e.preventDefault(); setAct(Math.min(ordered.length - 1, idx + 1)); }
+              else if (e.key === 'ArrowUp') { e.preventDefault(); setAct(Math.max(0, idx - 1)); }
+              else if (e.key === 'Enter' && ordered[idx]) run(ordered[idx]);
+              else if (e.key === 'Escape') onClose();
+            }}
+            placeholder="Search screens, ask a question or start something…"
+            aria-label="Search, ask or do"
+            className="h-14 w-full border-0 bg-transparent text-[17px] text-gv-fg outline-none focus-visible:outline-none"
+          />
+        </div>
+        <div className="max-h-[55vh] overflow-y-auto p-1.5" role="listbox">
+          {ordered.map((r, i) => {
+            const header = r.kind !== lastKind ? section(r.kind) : null;
+            lastKind = r.kind;
+            const Icon = r.kind === 'ask' ? Sparkles : r.kind === 'create' ? Plus : ArrowRight;
+            return (
+              <div key={`${r.kind}-${r.label}-${i}`}>
+                {header && <div className="px-3 pb-1 pt-2.5 text-[12.5px] font-semibold uppercase tracking-[0.04em] text-gv-fg3">{header}</div>}
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={i === idx}
+                  onMouseEnter={() => setAct(i)}
+                  onClick={() => run(r)}
+                  className={cx('flex w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-left text-[15px]', i === idx && 'bg-gv-accent text-gv-accent-ink')}
+                >
+                  <Icon className={cx('h-4 w-4 flex-none', i === idx ? '' : r.kind === 'ask' ? 'text-gv-ai' : 'text-gv-fg3')} aria-hidden />
+                  <span className="min-w-0 flex-1 truncate">{r.label}</span>
+                  {r.kind !== 'ask' && <small className={cx('ml-auto truncate text-[13px]', i === idx ? 'opacity-80' : 'text-gv-fg3')}>{r.hint}</small>}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+        <div className="flex gap-4 border-t-[0.5px] border-gv-line px-4 py-2 text-[12.5px] text-gv-fg3">
+          <span>↑↓ to move</span><span>Enter to open</span><span>Esc to close</span>
         </div>
       </motion.div>
     </motion.div>

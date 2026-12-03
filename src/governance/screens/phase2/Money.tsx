@@ -54,20 +54,20 @@ export function Commitments() {
       )}
       <Panel pad={false}>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] border-collapse text-[13px]">
+          <table className="w-full min-w-[760px] border-collapse text-[14.5px]">
             <thead><tr>{['Commitment', 'Baseline', 'Actual / forecast', 'Variance', 'Evidence', 'Status'].map(h => <th key={h} className={th}>{h}</th>)}</tr></thead>
             <tbody>
               {rows.map(c => (
                 <tr key={c.ref} className={trClick} onClick={() => open(c.ref)}>
-                  <td className={td}><b>{c.title}</b><div className="text-[12px] text-gv-fg3"><span className="gv-mono">{c.ref}</span> · {c.engagement} · SOW {c.sowVersion}</div></td>
+                  <td className={td}><b>{c.title}</b><div className="text-[13.5px] text-gv-fg3"><span className="gv-mono">{c.ref}</span> · {c.engagement} · SOW {c.sowVersion}</div></td>
                   <td className={cx(td, 'tabular-nums')}>{c.baseline}</td>
                   <td className={cx(td, 'tabular-nums')}>{c.forecast}</td>
                   <td className={td}>
                     <Chip tone={varianceTone(c)} dot={false}>{c.variance > 0 ? `+${c.variance}` : '0'} days</Chip>
-                    {c.customerDependency && <div className="mt-1 text-[11.5px] text-gv-accent">Customer dependency</div>}
+                    {c.customerDependency && <div className="mt-1 text-[13px] text-gv-accent">Customer dependency</div>}
                   </td>
-                  <td className={cx(td, 'w-[120px]')}><ProgressBar value={c.evidence} /><div className="mt-1 text-[11.5px] text-gv-fg3">{c.evidence}%</div></td>
-                  <td className={td}><Chip tone={c.status === 'Accepted' ? 'good' : c.status === 'Late' ? 'bad' : c.status === 'At risk' ? 'warn' : 'accent'}>{c.status}</Chip>{c.receipt && <div className="mt-1 text-[11.5px] text-gv-fg3">Receipt {c.receipt}</div>}</td>
+                  <td className={cx(td, 'w-[120px]')}><ProgressBar value={c.evidence} /><div className="mt-1 text-[13px] text-gv-fg3">{c.evidence}%</div></td>
+                  <td className={td}><Chip tone={c.status === 'Accepted' ? 'good' : c.status === 'Late' ? 'bad' : c.status === 'At risk' ? 'warn' : 'accent'}>{c.status}</Chip>{c.receipt && <div className="mt-1 text-[13px] text-gv-fg3">Receipt {c.receipt}</div>}</td>
                 </tr>
               ))}
             </tbody>
@@ -88,15 +88,15 @@ export function Invoices() {
       <div className="mb-3.5 grid grid-cols-2 gap-3 md:grid-cols-4">
         {([['Money at risk', '£23,640', 'Held lines + unclaimed credits + open exception impact', 'bad'], ['Waiting for review', '4', 'Oldest 7 days', 'warn'], ['Rejected this quarter', '£1,360', '3 lines', ''], ['Exported this month', '£50,184', 'Xero-import CSV', '']] as const).map(([k, v, s, tone]) => (
           <div key={k} className="flex min-w-0 flex-col gap-1.5 rounded-[14px] border-[0.5px] border-gv-line bg-gv-card px-4 py-3.5 shadow-gv-sm">
-            <span className="text-[12px] font-medium text-gv-fg2">{k}</span>
-            <span className={cx('gv-display text-[26px] font-bold leading-none tabular-nums', tone === 'bad' && 'text-gv-bad', tone === 'warn' && 'text-gv-warn')}>{v}</span>
-            <span className="text-[11.5px] text-gv-fg3">{s}</span>
+            <span className="text-[13.5px] font-medium text-gv-fg2">{k}</span>
+            <span className={cx('gv-display text-[28px] font-bold leading-none tabular-nums', tone === 'bad' && 'text-gv-bad', tone === 'warn' && 'text-gv-warn')}>{v}</span>
+            <span className="text-[13px] text-gv-fg3">{s}</span>
           </div>
         ))}
       </div>
       <Panel pad={false}>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[620px] border-collapse text-[13px]">
+          <table className="w-full min-w-[620px] border-collapse text-[14.5px]">
             <thead><tr>{['Invoice', 'Supplier', 'Amount', 'Received', 'Status'].map(h => <th key={h} className={th}>{h}</th>)}</tr></thead>
             <tbody>
               {INVOICES.map(i => (
@@ -178,7 +178,7 @@ export function InvoiceDetail() {
     <>
       <PageHeader
         eyebrow={`${INVOICE.supplier} · ${INVOICE.period} · received ${INVOICE.received}`}
-        title={<span className="flex flex-wrap items-center gap-2">Invoice <span className="gv-mono text-[18px]">{INVOICE.number}</span> <Chip tone={header.tone}>{header.label}</Chip></span>}
+        title={<span className="flex flex-wrap items-center gap-2">Invoice <span className="gv-mono text-[19.5px]">{INVOICE.number}</span> <Chip tone={header.tone}>{header.label}</Chip></span>}
         sub={<span className="tabular-nums">Lines {gbp(subtotal)} · VAT {gbp(subtotal * INVOICE.vatRate)} · Total {gbp(subtotal * (1 + INVOICE.vatRate))}</span>}
         aside={<Btn onClick={applySuggested} icon={<Sparkles />}>Apply suggested decisions</Btn>}
       />
@@ -198,23 +198,23 @@ export function InvoiceDetail() {
           <motion.div key={selected} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={softSpring}>
             <Panel className="flex flex-col gap-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-[14px] font-semibold">Line {line.no} · {line.description}</h3>
+                <h3 className="text-[15.5px] font-semibold">Line {line.no} · {line.description}</h3>
                 <Chip tone={categoryTone[line.category]}>{line.category}</Chip>
               </div>
-              <div className="text-[12.5px] text-gv-fg2">Mapped to {line.mappedTo} · confidence {line.confidence.toFixed(2)}{line.confidence < 0.85 && <span className="text-gv-warn"> · below 0.85, mapping needs a person</span>}</div>
+              <div className="text-[14px] text-gv-fg2">Mapped to {line.mappedTo} · confidence {line.confidence.toFixed(2)}{line.confidence < 0.85 && <span className="text-gv-warn"> · below 0.85, mapping needs a person</span>}</div>
               <ul className="grid grid-cols-1 gap-1.5">
                 {CHECK_NAMES.map(n => {
                   const [r, cite] = line.checks[n] ?? ['na', '—'];
                   return (
-                    <li key={n} className="grid grid-cols-[92px_64px_minmax(0,1fr)] items-start gap-2 text-[12.5px]">
+                    <li key={n} className="grid grid-cols-[92px_64px_minmax(0,1fr)] items-start gap-2 text-[14px]">
                       <span className="font-medium">{n}</span>
-                      <span className={cx('rounded-[5px] px-1.5 py-px text-center text-[10.5px] font-semibold', resultStyle[r][0])}>{resultStyle[r][1]}</span>
+                      <span className={cx('rounded-[5px] px-1.5 py-px text-center text-[12px] font-semibold', resultStyle[r][0])}>{resultStyle[r][1]}</span>
                       <span className="text-gv-fg2">{cite}</span>
                     </li>
                   );
                 })}
               </ul>
-              <div className="text-[11.5px] text-gv-fg3">Rule version 2026.11 · each result cites the term it used</div>
+              <div className="text-[13px] text-gv-fg3">Rule version 2026.11 · each result cites the term it used</div>
               <div className="flex flex-wrap justify-end gap-1.5">
                 <Btn size="sm" variant="danger" icon={<X />} onClick={() => decide(line.no, 'reject')}>Reject</Btn>
                 <Btn size="sm" icon={<Pause />} onClick={() => decide(line.no, 'hold')}>Hold</Btn>
@@ -228,15 +228,15 @@ export function InvoiceDetail() {
 
       <Panel className="mt-3.5 flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-[14px] font-semibold">Finance export</h3>
-          <span className="text-[12px] text-gv-fg3">Only approved lines are exported. Held and rejected lines never are.</span>
+          <h3 className="text-[15.5px] font-semibold">Finance export</h3>
+          <span className="text-[13.5px] text-gv-fg3">Only approved lines are exported. Held and rejected lines never are.</span>
         </div>
         <div className="flex flex-wrap gap-2">
           {['Generic CSV', 'Xero-import CSV', 'QuickBooks-import CSV', 'Sage-import CSV', 'XLSX'].map(f => (
             <button key={f} type="button" aria-pressed={format === f} onClick={() => setFormat(f)}><Chip tone={format === f ? 'accent' : 'neutral'} dot={false}>{f}</Chip></button>
           ))}
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-gv-sunk px-4 py-3 text-[12.5px]">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-gv-sunk px-4 py-3 text-[14px]">
           <span><b className="tabular-nums">{approved.length}</b> lines · <b className="tabular-nums">{gbp(approved.reduce((s, l) => s + l.amount, 0))}</b> before VAT{exports > 0 && <span className="text-gv-warn"> · exported {exports}×</span>}</span>
           <Btn variant="primary" icon={<Download />} disabled={approved.length === 0} onClick={exportFile}>{exports === 0 ? 'Approve export' : 'Export again'}</Btn>
         </div>
@@ -255,10 +255,10 @@ function LineRow({ line, decision, selected, onSelect }: { line: InvoiceLine; de
       className={cx('relative grid w-full grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-3 border-b-[0.5px] border-gv-line px-3.5 py-3 text-left last:border-b-0', !selected && 'hover:bg-gv-sunk')}
     >
       {selected && <motion.span layoutId="inv-line" transition={spring} className="absolute inset-0 bg-gv-accent-soft" />}
-      <span className="relative grid h-6 w-6 place-items-center rounded-md bg-gv-sunk text-[11.5px] font-semibold tabular-nums">{line.no}</span>
+      <span className="relative grid h-6 w-6 place-items-center rounded-md bg-gv-sunk text-[13px] font-semibold tabular-nums">{line.no}</span>
       <span className="relative min-w-0">
         <b className="block truncate">{line.description}</b>
-        <span className="text-[12px] text-gv-fg3">{line.qty} {line.unit} · {fails ? `${fails} check${fails > 1 ? 's need' : ' needs'} attention` : line.category === 'Out of scope' ? 'Out of scope for automated comparison' : 'All checks pass'}</span>
+        <span className="text-[13.5px] text-gv-fg3">{line.qty} {line.unit} · {fails ? `${fails} check${fails > 1 ? 's need' : ' needs'} attention` : line.category === 'Out of scope' ? 'Out of scope for automated comparison' : 'All checks pass'}</span>
       </span>
       <span className="relative flex flex-col items-end gap-1">
         <b className="tabular-nums">{gbp(line.amount)}</b>
@@ -285,8 +285,8 @@ export function CreditClaim() {
       />
       <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <Panel className="flex flex-col gap-3">
-          <h3 className="text-[14px] font-semibold">Calculation</h3>
-          <ol className="flex flex-col gap-2 text-[12.5px]">
+          <h3 className="text-[15.5px] font-semibold">Calculation</h3>
+          <ol className="flex flex-col gap-2 text-[14px]">
             {[
               ['Shortfall', `99.5% − 99.2% = ${shortfall.toFixed(1)}%`],
               ['Rule (Schedule 2, 2.6)', '5% of the monthly charge per 0.5% shortfall, rounded up'],
@@ -302,12 +302,12 @@ export function CreditClaim() {
             ))}
           </ol>
           <div className="flex items-center justify-between rounded-xl bg-gv-accent-soft px-4 py-3 text-gv-accent">
-            <span className="font-semibold">Credit due</span><span className="gv-display text-[24px] font-bold tabular-nums">{gbp(credit)}</span>
+            <span className="font-semibold">Credit due</span><span className="gv-display text-[26px] font-bold tabular-nums">{gbp(credit)}</span>
           </div>
           <Note>Nothing is deducted automatically. The credit is checked on the next invoice; if it is missing, the credit check fails.</Note>
         </Panel>
         <AiCard label="Claim letter · AI-drafted" meta="Edit before sending">
-          <textarea className={cx(textareaClass, 'mt-2 text-[12.5px]')} rows={11} aria-label="Claim letter" defaultValue={`Dear Northbridge IT,
+          <textarea className={cx(textareaClass, 'mt-2 text-[14px]')} rows={11} aria-label="Claim letter" defaultValue={`Dear Northbridge IT,
 
 Under Schedule 2, clause 2.6 of our Master Services Agreement dated 1 April 2023, service availability for November 2026 was 99.2% against a target of 99.5%.
 
@@ -345,15 +345,15 @@ export function SpendValue() {
       <div className="mb-3.5 grid grid-cols-2 gap-3 md:grid-cols-4">
         {([['Governed spend', gbp0(governed), 'Approved lines, 4 suppliers'], ['Total spend', gbp0(governed + unmanaged), 'Includes payment-file payees'], ['Coverage', `${coverage}%`, 'Governed ÷ total'], ['Value validated', gbp0(counted), 'Finance-validated entries only']] as const).map(([k, v, s]) => (
           <div key={k} className="flex min-w-0 flex-col gap-1.5 rounded-[14px] border-[0.5px] border-gv-line bg-gv-card px-4 py-3.5 shadow-gv-sm">
-            <span className="text-[12px] font-medium text-gv-fg2">{k}</span>
-            <span className="gv-display text-[26px] font-bold leading-none tabular-nums">{v}</span>
-            <span className="text-[11.5px] text-gv-fg3">{s}</span>
+            <span className="text-[13.5px] font-medium text-gv-fg2">{k}</span>
+            <span className="gv-display text-[28px] font-bold leading-none tabular-nums">{v}</span>
+            <span className="text-[13px] text-gv-fg3">{s}</span>
           </div>
         ))}
       </div>
       <div ref={ref} className={cx('grid gap-3.5', narrow ? 'grid-cols-1' : 'grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]')}>
         <Panel>
-          <h3 className="mb-3 text-[14px] font-semibold">Spend by supplier</h3>
+          <h3 className="mb-3 text-[15.5px] font-semibold">Spend by supplier</h3>
           <div role="table" aria-label="Spend by supplier" className="flex flex-col gap-2.5">
             {SPEND_BY_SUPPLIER.map(([name, v, color], i) => (
               <div key={name} role="row" className="grid grid-cols-[120px_minmax(0,1fr)_90px] items-center gap-3">
@@ -367,8 +367,8 @@ export function SpendValue() {
           </div>
         </Panel>
         <Panel>
-          <div className="mb-2 flex items-center justify-between"><h3 className="text-[14px] font-semibold">Unmanaged suppliers</h3><Chip tone="warn" dot={false}>{gbp0(unmanaged)}</Chip></div>
-          <p className="mb-2 mt-0 text-[12.5px] text-gv-fg2">Payees in your imported payment files with no supplier record. Add them to bring the spend under governance.</p>
+          <div className="mb-2 flex items-center justify-between"><h3 className="text-[15.5px] font-semibold">Unmanaged suppliers</h3><Chip tone="warn" dot={false}>{gbp0(unmanaged)}</Chip></div>
+          <p className="mb-2 mt-0 text-[14px] text-gv-fg2">Payees in your imported payment files with no supplier record. Add them to bring the spend under governance.</p>
           {UNMANAGED_PAYEES.map(([n, v]) => (
             <div key={n} className="flex items-center justify-between gap-2 border-t-[0.5px] border-gv-line py-2">
               <span>{n}</span>
@@ -379,16 +379,16 @@ export function SpendValue() {
       </div>
 
       <Panel pad={false} className="mt-3.5">
-        <div className="px-[18px] pb-1 pt-4"><h3 className="text-[14px] font-semibold">Value ledger</h3></div>
+        <div className="px-[18px] pb-1 pt-4"><h3 className="text-[15.5px] font-semibold">Value ledger</h3></div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] border-collapse text-[13px]">
+          <table className="w-full min-w-[720px] border-collapse text-[14.5px]">
             <thead><tr>{['Date', 'Type', 'Description', 'Amount', 'Source', 'Finance'].map(h => <th key={h} className={th}>{h}</th>)}</tr></thead>
             <tbody>
               {ledger.map((v, i) => (
                 <tr key={i} className={cx('[&:last-child>td]:border-b-0', v.blocked && 'opacity-60')}>
                   <td className={td}>{v.date}</td>
                   <td className={td}><Chip dot={false} tone={v.type === 'Cost avoided' ? 'accent' : v.type.startsWith('Credit') ? 'ai' : 'good'}>{v.type}</Chip></td>
-                  <td className={td}>{v.description}{v.blocked && <div className="text-[11.5px] text-gv-bad">{v.blocked}</div>}</td>
+                  <td className={td}>{v.description}{v.blocked && <div className="text-[13px] text-gv-bad">{v.blocked}</div>}</td>
                   <td className={cx(td, 'tabular-nums')}>{gbp(v.amount)}</td>
                   <td className={cx(td, 'text-gv-fg2')}>{v.source}</td>
                   <td className={td}>

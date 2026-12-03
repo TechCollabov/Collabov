@@ -15,8 +15,8 @@
   --gv-card: #ffffff;
   --gv-sunk: #f3f5f8;
   --gv-fg: #1b1f24;
-  --gv-fg2: #5f6773;
-  --gv-fg3: #8b93a0;
+  --gv-fg2: #4d5561;
+  --gv-fg3: #6b7280;
   --gv-line: rgba(20, 30, 45, 0.09);
   --gv-line2: rgba(20, 30, 45, 0.16);
   --gv-accent: #1f7fae;
@@ -35,8 +35,8 @@
   --gv-spring: linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001);
 
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', system-ui, sans-serif;
-  font-size: 13.5px;
-  line-height: 1.45;
+  font-size: 15px;
+  line-height: 1.5;
   color: var(--gv-fg);
   -webkit-font-smoothing: antialiased;
   background-color: var(--gv-wall-c);
@@ -58,8 +58,8 @@
     --gv-card: #23262c;
     --gv-sunk: #1b1d22;
     --gv-fg: #eef0f3;
-    --gv-fg2: #a4abb6;
-    --gv-fg3: #7a828e;
+    --gv-fg2: #b4bac4;
+    --gv-fg3: #9aa2ad;
     --gv-line: rgba(255, 255, 255, 0.08);
     --gv-line2: rgba(255, 255, 255, 0.15);
     --gv-accent: #4fb0de;
@@ -90,8 +90,8 @@
   --gv-card: #23262c;
   --gv-sunk: #1b1d22;
   --gv-fg: #eef0f3;
-  --gv-fg2: #a4abb6;
-  --gv-fg3: #7a828e;
+  --gv-fg2: #b4bac4;
+  --gv-fg3: #9aa2ad;
   --gv-line: rgba(255, 255, 255, 0.08);
   --gv-line2: rgba(255, 255, 255, 0.15);
   --gv-accent: #4fb0de;
@@ -125,7 +125,7 @@
 
 .gv .gv-mono {
   font-family: 'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, monospace;
-  font-size: 12px;
+  font-size: 13.5px;
 }
 
 .gv .gv-display {
@@ -223,7 +223,7 @@
 
 .gv .gv-chart text {
   fill: var(--gv-fg3);
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 @media (prefers-reduced-motion: reduce) {

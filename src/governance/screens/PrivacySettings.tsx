@@ -58,7 +58,7 @@ function Requests() {
     <>
       <Panel pad={false}>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] border-collapse text-[13px]">
+          <table className="w-full min-w-[720px] border-collapse text-[14.5px]">
             <thead><tr>{['Ref', 'Person', 'Request', 'Received', 'Due', 'Status'].map(h => <th key={h} className={th}>{h}</th>)}</tr></thead>
             <tbody>
               {REQUESTS.map(r => (
@@ -88,13 +88,13 @@ function MyAccount() {
   return (
     <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
       <Panel className="flex flex-col gap-3">
-        <h3 className="text-[14px] font-semibold">Download my data</h3>
+        <h3 className="text-[15.5px] font-semibold">Download my data</h3>
         <p className="m-0 text-gv-fg2">A copy of your profile, sign-in history, notification settings and the messages and approvals you made, as JSON and CSV.</p>
         <Btn icon={<Download />} className="self-start" onClick={() => toast('Export requested · we email a download link within 24 hours')}>Request my data</Btn>
       </Panel>
       <Panel className="flex flex-col gap-3">
-        <h3 className="text-[14px] font-semibold text-gv-bad">Delete my account</h3>
-        <ul className="m-0 list-disc pl-4 text-[12.5px] text-gv-fg2">
+        <h3 className="text-[15.5px] font-semibold text-gv-bad">Delete my account</h3>
+        <ul className="m-0 list-disc pl-4 text-[14px] text-gv-fg2">
           <li>Your sign-in, profile and notification settings are deleted within 30 days.</li>
           <li>Approvals and decisions you made stay on Halden Group's records with your name, because they are part of signed contract history. Halden Group controls them.</li>
           <li>If you are the only workspace admin, assign another admin first.</li>
@@ -141,20 +141,20 @@ function WorkspaceData() {
   return (
     <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
       <Panel className="flex flex-col gap-3">
-        <h3 className="text-[14px] font-semibold">Export the whole workspace</h3>
+        <h3 className="text-[15.5px] font-semibold">Export the whole workspace</h3>
         <p className="m-0 text-gv-fg2">Every engagement, contract, SOW line, evidence file, decision and audit entry, in open formats (JSON, CSV and the original documents).</p>
         <Btn icon={<Download />} className="self-start" onClick={() => toast('Workspace export started · workspace admins are emailed when it is ready')}>Export workspace</Btn>
         <div className="h-px bg-gv-line" />
-        <h3 className="text-[14px] font-semibold">When your subscription ends</h3>
-        <p className="m-0 text-[12.5px] text-gv-fg2">You have 30 days to export. After that, workspace data is deleted within 90 days, except backups, which expire on their 35-day cycle. A deletion certificate is sent to the workspace owner.</p>
+        <h3 className="text-[15.5px] font-semibold">When your subscription ends</h3>
+        <p className="m-0 text-[14px] text-gv-fg2">You have 30 days to export. After that, workspace data is deleted within 90 days, except backups, which expire on their 35-day cycle. A deletion certificate is sent to the workspace owner.</p>
       </Panel>
       <Panel pad={false}>
-        <h3 className="px-[18px] pb-1 pt-4 text-[14px] font-semibold">Retention schedule</h3>
-        <table className="w-full border-collapse text-[13px]">
+        <h3 className="px-[18px] pb-1 pt-4 text-[15.5px] font-semibold">Retention schedule</h3>
+        <table className="w-full border-collapse text-[14.5px]">
           <thead><tr><th className={th}>Record</th><th className={th}>Kept for</th></tr></thead>
           <tbody>{RETENTION.map(([r, k]) => <tr key={r} className="[&:last-child>td]:border-b-0"><td className={td}>{r}</td><td className={td}>{k}</td></tr>)}</tbody>
         </table>
-        <p className="px-[18px] pb-4 text-[11.5px] text-gv-fg3">Example periods for the UI. The real schedule is set with your solicitor.</p>
+        <p className="px-[18px] pb-4 text-[13px] text-gv-fg3">Example periods for the UI. The real schedule is set with your solicitor.</p>
       </Panel>
     </div>
   );
@@ -166,11 +166,11 @@ function SupportAccess() {
   return (
     <div className="flex flex-col gap-3.5">
       <Panel pad={false}>
-        <h3 className="px-[18px] pb-1 pt-4 text-[14px] font-semibold">Active support sessions</h3>
+        <h3 className="px-[18px] pb-1 pt-4 text-[15.5px] font-semibold">Active support sessions</h3>
         {sessions.length === 0 ? (
           <p className="px-[18px] pb-4 text-gv-fg3">No open support sessions.</p>
         ) : (
-          <table className="w-full border-collapse text-[13px]">
+          <table className="w-full border-collapse text-[14.5px]">
             <thead><tr>{['Who', 'Access', 'Reason', 'Ends', ''].map((h, i) => <th key={i} className={th}>{h}</th>)}</tr></thead>
             <tbody>
               {sessions.map(s => (

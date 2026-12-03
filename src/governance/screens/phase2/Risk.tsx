@@ -41,11 +41,11 @@ export function SupplierIncident() {
 
       <Panel pad={false} className="mb-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2 px-[18px] pb-1 pt-4">
-          <h3 className="text-[14px] font-semibold">Everything exposed to Arden Security</h3>
-          <span className="text-[12px] text-gv-fg3">Subcontractor link: Northwatch Ltd (SOC analysts)</span>
+          <h3 className="text-[15.5px] font-semibold">Everything exposed to Arden Security</h3>
+          <span className="text-[13.5px] text-gv-fg3">Subcontractor link: Northwatch Ltd (SOC analysts)</span>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] border-collapse text-[13px]">
+          <table className="w-full min-w-[760px] border-collapse text-[14.5px]">
             <thead><tr>{['Engagement', 'Contract value', 'Open invoice lines', 'Unaccepted work', 'Data access', 'Next key date'].map(h => <th key={h} className={th}>{h}</th>)}</tr></thead>
             <tbody>
               {INCIDENT_IMPACT.map(r => (
@@ -61,7 +61,7 @@ export function SupplierIncident() {
             </tbody>
           </table>
         </div>
-        <div className="flex flex-wrap gap-4 border-t-[0.5px] border-gv-line px-[18px] py-3 text-[12.5px]">
+        <div className="flex flex-wrap gap-4 border-t-[0.5px] border-gv-line px-[18px] py-3 text-[14px]">
           <span>3 engagements · <b className="tabular-nums">£98,400</b> contract value</span>
           <span><b className="tabular-nums">£14,200</b> in open invoice lines</span>
           <span>3 engagement owners will be notified</span>
@@ -75,7 +75,7 @@ export function SupplierIncident() {
           ))}
         </div>
         <Panel className="flex flex-col gap-3">
-          <h3 className="text-[14px] font-semibold">Decision record</h3>
+          <h3 className="text-[15.5px] font-semibold">Decision record</h3>
           <Field label="Rationale"><textarea className={cx(inputClass, 'h-auto py-2.5')} rows={3} defaultValue="Privileged SIEM access and an insolvency risk. Restrict while the petition is heard on 14 Jan; prepare step-in." /></Field>
           {decision === 'accept' && (
             <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={softSpring} className="flex flex-col gap-2">
@@ -109,7 +109,7 @@ export function Compliance() {
       subtitle: supplier,
       body: (
         <div className="flex flex-col gap-3">
-          <div><span className={cx('inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-semibold', cellStyle[c.state].cls)}>{cellStyle[c.state].label}</span></div>
+          <div><span className={cx('inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[13.5px] font-semibold', cellStyle[c.state].cls)}>{cellStyle[c.state].label}</span></div>
           <p className="m-0">{c.note}</p>
           {c.expiry && <KV rows={[['Expiry', c.expiry], ['Alerts', '60, 30 and 7 days before expiry']]} />}
           <Note>Applicability is decided by rules on supplier type, data access, work location and engagement model. Evidence is assessed by AI with anchors and confirmed by Risk & Compliance.</Note>
@@ -122,11 +122,11 @@ export function Compliance() {
     <>
       <PageHeader eyebrow="Phase 2 · compliance · UK core pack (reviewed quarterly)" title="Compliance" sub="What applies to each supplier, why, and whether the evidence is current." aside={<Btn onClick={() => toast('Custom requirement form opens here')}>Add your own requirement</Btn>} />
       <div className="mb-3 flex flex-wrap gap-2">
-        {Object.values(cellStyle).map(s => <span key={s.label} className={cx('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold', s.cls)}><s.Icon className="h-3 w-3" aria-hidden />{s.label}</span>)}
+        {Object.values(cellStyle).map(s => <span key={s.label} className={cx('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[13px] font-semibold', s.cls)}><s.Icon className="h-3 w-3" aria-hidden />{s.label}</span>)}
       </div>
       <Panel pad={false}>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px] border-collapse text-[13px]">
+          <table className="w-full min-w-[820px] border-collapse text-[14.5px]">
             <thead><tr><th className={th}>Requirement</th>{COMPLIANCE_SUPPLIERS.map(s => <th key={s} className={th}>{s}</th>)}</tr></thead>
             <tbody>
               {COMPLIANCE.map(([req, cells], ri) => (
@@ -144,8 +144,8 @@ export function Compliance() {
                           onClick={() => open(req, COMPLIANCE_SUPPLIERS[i], c)}
                           className={cx('gv-press flex w-full flex-col items-start rounded-lg px-2.5 py-1.5 text-left', s.cls)}
                         >
-                          <span className="flex items-center gap-1 text-[12px] font-semibold"><s.Icon className="h-3 w-3" aria-hidden />{s.label}</span>
-                          {c.expiry && <span className="text-[11px] opacity-80">{c.expiry}</span>}
+                          <span className="flex items-center gap-1 text-[13.5px] font-semibold"><s.Icon className="h-3 w-3" aria-hidden />{s.label}</span>
+                          {c.expiry && <span className="text-[12.5px] opacity-80">{c.expiry}</span>}
                         </motion.button>
                       </td>
                     );
@@ -178,16 +178,16 @@ export function Licences() {
           return (
             <Panel key={l.product} className="flex flex-col gap-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <div><h3 className="text-[15px] font-semibold">{l.product}</h3><div className="text-[12px] text-gv-fg3">{l.provider} · {l.term}{l.trueUp && ` · true-up ${l.trueUp}`}</div></div>
+                <div><h3 className="text-[16.5px] font-semibold">{l.product}</h3><div className="text-[13.5px] text-gv-fg3">{l.provider} · {l.term}{l.trueUp && ` · true-up ${l.trueUp}`}</div></div>
                 {over ? <Chip tone="bad">Over entitlement</Chip> : under ? <Chip tone="warn">Possible over-licensing</Chip> : <Chip tone="good">Within entitlement</Chip>}
               </div>
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                 <div className="relative h-3.5 overflow-hidden rounded-full bg-gv-sunk">
                   <motion.div className={cx('h-full rounded-full', over ? 'bg-gv-bad' : under ? 'bg-gv-warn' : 'bg-gv-accent')} initial={{ width: 0 }} animate={{ width: `${Math.min(100, pct)}%` }} transition={{ type: 'spring', stiffness: 90, damping: 18 }} />
                 </div>
-                <span className="tabular-nums text-[12.5px]"><b>{fmt(latest)}</b> of {fmt(l.entitled)} {l.unit}s · {pct}%</span>
+                <span className="tabular-nums text-[14px]"><b>{fmt(latest)}</b> of {fmt(l.entitled)} {l.unit}s · {pct}%</span>
               </div>
-              <div className="flex flex-wrap gap-1.5 text-[11.5px] text-gv-fg3">Last 4 months: {l.used.map((u, i) => <span key={i} className="rounded-md bg-gv-sunk px-1.5 py-0.5 tabular-nums">{fmt(u)}</span>)}</div>
+              <div className="flex flex-wrap gap-1.5 text-[13px] text-gv-fg3">Last 4 months: {l.used.map((u, i) => <span key={i} className="rounded-md bg-gv-sunk px-1.5 py-0.5 tabular-nums">{fmt(u)}</span>)}</div>
               {over && <Note tone="bad" icon="warn">Exception raised: {latest - l.entitled} extra {l.unit}s × {gbp(l.unitPrice)} = <b>{gbp((latest - l.entitled) * l.unitPrice)}</b> a month. A draft change request can cover the extra seats.</Note>}
               {under && <Note tone="warn" icon="warn">Under 70% of entitlement for 3 months. Consider reducing seats before the renewal on 1 Feb 2027.</Note>}
               {l.ai && (

@@ -35,14 +35,14 @@ export default function Engagement() {
       body: (
         <div className="flex flex-col gap-3">
           <Field label="Supplier contact"><input className={inputClass} defaultValue="ops-lead@northbridge.example" /></Field>
-          <h4 className="text-[14px] font-semibold">They will see</h4>
-          <ul className="flex flex-col gap-1.5 text-[12.5px]">
+          <h4 className="text-[15.5px] font-semibold">They will see</h4>
+          <ul className="flex flex-col gap-1.5 text-[14px]">
             {['Engagement summary and key dates', 'SOW lines and acceptance criteria', 'Exceptions raised to them', 'Evidence requests'].map(x => (
               <li key={x} className="flex items-center gap-2"><Check className="h-4 w-4 text-gv-good" aria-hidden />{x}</li>
             ))}
           </ul>
-          <h4 className="text-[14px] font-semibold">They will not see</h4>
-          <ul className="flex flex-col gap-1.5 text-[12.5px] text-gv-fg2">
+          <h4 className="text-[15.5px] font-semibold">They will not see</h4>
+          <ul className="flex flex-col gap-1.5 text-[14px] text-gv-fg2">
             {['Internal notes', 'Risk register', 'Other suppliers'].map(x => (
               <li key={x} className="flex items-center gap-2"><X className="h-4 w-4 text-gv-bad" aria-hidden />{x}</li>
             ))}
@@ -58,7 +58,7 @@ export default function Engagement() {
         <SupplierMark color="#2E86AB" mark="NB" size={46} />
         <div className="min-w-[220px] flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="gv-display text-[20px] font-[650]">Northbridge IT · Managed IT services</h2>
+            <h2 className="gv-display text-[22px] font-[650]">Northbridge IT · Managed IT services</h2>
             <Chip tone="good">Active</Chip>
             <Chip dot={false}>Not on Collabov</Chip>
           </div>
@@ -94,7 +94,7 @@ function SummaryTab() {
     <div ref={ref}>
       <div className={cx('grid gap-3.5', narrow ? 'grid-cols-1' : 'grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]')}>
         <Panel>
-          <div className="flex items-center justify-between"><h3 className="text-[14px] font-semibold">Key dates</h3><Btn size="sm" variant="ghost" onClick={() => navigate(P.keyDates)}>All key dates</Btn></div>
+          <div className="flex items-center justify-between"><h3 className="text-[15.5px] font-semibold">Key dates</h3><Btn size="sm" variant="ghost" onClick={() => navigate(P.keyDates)}>All key dates</Btn></div>
           <Timeline
             label="Key dates from December 2026 to March 2027"
             today={1.5}
@@ -109,24 +109,24 @@ function SummaryTab() {
           <Note tone="warn" icon="clock" className="mt-1.5">To stop auto-renewal you must serve 90 days notice by <b>31 December</b> under MSA 14.1, by recorded delivery to the address in clause 22.</Note>
         </Panel>
         <Panel className="flex flex-col gap-3">
-          <div className="flex items-center justify-between"><h3 className="text-[14px] font-semibold">Health</h3><RagStatus rag="r" /></div>
-          <ul className="flex flex-col gap-2 text-[12.5px]">
+          <div className="flex items-center justify-between"><h3 className="text-[15.5px] font-semibold">Health</h3><RagStatus rag="r" /></div>
+          <ul className="flex flex-col gap-2 text-[14px]">
             <li className="flex items-center gap-2"><LineChart className="h-4 w-4 text-gv-bad" aria-hidden />Availability breached in Nov (99.2%)</li>
             <li className="flex items-center gap-2"><Calendar className="h-4 w-4 text-gv-bad" aria-hidden />Renewal decision not recorded</li>
             <li className="flex items-center gap-2"><FileText className="h-4 w-4 text-gv-warn" aria-hidden />4 contract items to confirm</li>
           </ul>
           <div className="h-px bg-gv-line" />
-          <h3 className="text-[14px] font-semibold">Last governance meeting</h3>
-          <div className="text-[12.5px] text-gv-fg2">Monthly service review · 12 Nov · 6 actions, 4 closed</div>
+          <h3 className="text-[15.5px] font-semibold">Last governance meeting</h3>
+          <div className="text-[14px] text-gv-fg2">Monthly service review · 12 Nov · 6 actions, 4 closed</div>
           <Btn size="sm" className="self-start" onClick={() => navigate(P.serviceReview)}>Prepare December pack</Btn>
         </Panel>
       </div>
       <div className={cx('mt-3.5 grid gap-3.5', narrow ? 'grid-cols-2' : 'grid-cols-4')}>
         {([['Obligations', 41, '38 on track'], ['SLA definitions', 6, '1 breached in Nov'], ['SOW lines', 12, '3 need acceptance criteria'], ['Open exceptions', 3, '1 high']] as const).map(([k, v, s]) => (
           <div key={k} className="flex min-w-0 flex-col gap-1.5 rounded-[14px] border-[0.5px] border-gv-line bg-gv-card px-4 py-3.5 shadow-gv-sm">
-            <span className="text-[12px] font-medium text-gv-fg2">{k}</span>
-            <span className="gv-display text-[28px] font-bold leading-none tabular-nums">{v}</span>
-            <span className="text-[11.5px] text-gv-fg3">{s}</span>
+            <span className="text-[13.5px] font-medium text-gv-fg2">{k}</span>
+            <span className="gv-display text-[30px] font-bold leading-none tabular-nums">{v}</span>
+            <span className="text-[13px] text-gv-fg3">{s}</span>
           </div>
         ))}
       </div>
@@ -154,7 +154,7 @@ function SowTab() {
       <Note tone="accent" className="mb-3">SOW version 1 · approved 4 Apr 2023. Changing a description, acceptance criteria or price creates version 2 and needs approval.</Note>
       <Panel pad={false}>
         <TableWrap>
-          <table className="w-full border-collapse text-[13px]">
+          <table className="w-full border-collapse text-[14.5px]">
             <thead><tr>{['Reference', 'Description', 'Type', 'Acceptance criteria', 'Due', 'Owner', 'Obligations'].map(h => <th key={h} className={th}>{h}</th>)}</tr></thead>
             <tbody>
               {lines.map(l => (
@@ -203,7 +203,7 @@ function SowLineEditor({ draft, onSave }: { draft: SowLine; onSave: () => void }
       </AnimatePresence>
       {!acc && (
         <AiCard label="Suggested criteria" className="!px-3.5 !py-3">
-          <p className="mb-0 mt-1.5 text-[12.5px]">"{SUGGESTED_CRITERIA}"</p>
+          <p className="mb-0 mt-1.5 text-[14px]">"{SUGGESTED_CRITERIA}"</p>
           <div className="mt-2 flex gap-1.5"><Btn size="sm" onClick={() => setAcc(SUGGESTED_CRITERIA)}>Use this</Btn></div>
         </AiCard>
       )}
@@ -230,7 +230,7 @@ function DeliveryTab() {
       <div className="grid grid-cols-[repeat(5,minmax(200px,1fr))] gap-3 overflow-x-auto pb-1.5">
         {Object.entries(WORK_BOARD).map(([col, items]) => (
           <div key={col} className="min-w-0 rounded-[14px] bg-gv-sunk p-2.5">
-            <h4 className="mx-1 mb-2.5 mt-0.5 flex items-center gap-1.5 text-[12px] font-semibold">{col}<span className="font-medium text-gv-fg3">{items.length}</span></h4>
+            <h4 className="mx-1 mb-2.5 mt-0.5 flex items-center gap-1.5 text-[13.5px] font-semibold">{col}<span className="font-medium text-gv-fg3">{items.length}</span></h4>
             {items.map((w, i) => (
               <motion.div
                 key={w.ref}
@@ -240,12 +240,12 @@ function DeliveryTab() {
                 drag
                 dragSnapToOrigin
                 whileDrag={{ scale: 1.04, rotate: -1.5, zIndex: 10, boxShadow: '0 20px 40px -12px rgba(0,0,0,0.35)' }}
-                className="gv-lift mb-2 cursor-grab rounded-[11px] border-[0.5px] border-gv-line bg-gv-card px-3 py-2.5 text-[12.5px] shadow-gv-sm active:cursor-grabbing"
+                className="gv-lift mb-2 cursor-grab rounded-[11px] border-[0.5px] border-gv-line bg-gv-card px-3 py-2.5 text-[14px] shadow-gv-sm active:cursor-grabbing"
               >
-                <div className="gv-mono text-[11px] text-gv-fg3">{w.ref} · {w.line}</div>
+                <div className="gv-mono text-[12.5px] text-gv-fg3">{w.ref} · {w.line}</div>
                 <div className="mb-1.5 mt-0.5 font-semibold">{w.title}</div>
-                {w.blockedReason && <div className="mb-1.5 rounded-lg bg-gv-bad-soft px-2 py-1.5 text-[11.5px] text-gv-bad">{w.blockedReason}</div>}
-                <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] text-gv-fg3">
+                {w.blockedReason && <div className="mb-1.5 rounded-lg bg-gv-bad-soft px-2 py-1.5 text-[13px] text-gv-bad">{w.blockedReason}</div>}
+                <div className="flex flex-wrap items-center gap-1.5 text-[13px] text-gv-fg3">
                   <Avatar initials={w.owner} size={20} />
                   {w.evidence && <Chip tone="warn" dot={false}>{w.evidence}</Chip>}
                   {w.completedNotAccepted && <Chip dot={false}>Completed, not accepted</Chip>}
@@ -340,8 +340,8 @@ function ServiceLevelsTab() {
       </div>
       <Panel className="mb-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-[14px] font-semibold">Service availability · last 12 months</h3>
-          <span className="flex gap-3 text-[11.5px] text-gv-fg2">
+          <h3 className="text-[15.5px] font-semibold">Service availability · last 12 months</h3>
+          <span className="flex gap-3 text-[13px] text-gv-fg2">
             <span className="flex items-center gap-1.5"><i className="block h-0.5 w-3.5 bg-gv-accent" />Attained</span>
             <span className="flex items-center gap-1.5"><i className="block h-0 w-3.5 border-t-[1.5px] border-dashed border-gv-bad" />Target 99.5%</span>
           </span>
@@ -350,7 +350,7 @@ function ServiceLevelsTab() {
       </Panel>
       <Panel pad={false}>
         <TableWrap>
-          <table className="w-full border-collapse text-[13px]">
+          <table className="w-full border-collapse text-[14.5px]">
             <thead><tr><th className={th}>Service level</th><th className={th}>Target</th><th className={th}>Attained</th><th className={th}>Result</th><th className={th}><span className="sr-only">Details</span></th></tr></thead>
             <tbody>
               {SLA_RESULTS.map(r => (
@@ -382,7 +382,7 @@ function ExceptionsTab() {
   return (
     <Panel pad={false}>
       <TableWrap>
-        <table className="w-full border-collapse text-[13px]">
+        <table className="w-full border-collapse text-[14.5px]">
           <thead><tr>{['Ref', 'Exception', 'Severity', 'Owner', 'Age', 'Escalation'].map(h => <th key={h} className={th}>{h}</th>)}</tr></thead>
           <tbody>
             {rows.map(r => (
@@ -406,7 +406,7 @@ function GovernanceTab() {
   const navigate = useNavigate();
   return (
     <Panel className="flex flex-wrap items-center justify-between gap-3">
-      <span><b>Monthly service review · 10 December</b><div className="text-[12px] text-gv-fg3">Pack drafted 3 Dec · 5 business days before the meeting</div></span>
+      <span><b>Monthly service review · 10 December</b><div className="text-[13.5px] text-gv-fg3">Pack drafted 3 Dec · 5 business days before the meeting</div></span>
       <Btn variant="primary" onClick={() => navigate(P.serviceReview)}>Open pack</Btn>
     </Panel>
   );
@@ -424,7 +424,7 @@ function DocumentsTab() {
       {docs.map(([n, m, h, k]) => (
         <div key={n} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b-[0.5px] border-gv-line px-3.5 py-3 last:border-b-0">
           <PdfIcon kind={k} />
-          <div className="min-w-0"><b className="block truncate">{n}</b><div className="text-[12px] text-gv-fg3">{m} · <span className="gv-mono">sha256 {h}</span></div></div>
+          <div className="min-w-0"><b className="block truncate">{n}</b><div className="text-[13.5px] text-gv-fg3">{m} · <span className="gv-mono">sha256 {h}</span></div></div>
           <Btn size="sm">Open</Btn>
         </div>
       ))}
