@@ -3,10 +3,11 @@ name: Staging
 # Applies database migrations to the staging Supabase project before they can
 # reach production. Runs on pushes to Claude's working branches and on demand.
 #
-# Setup (once): create a separate Supabase project for staging, then add its
-# project ref as the repository secret STAGING_SUPABASE_PROJECT_ID. The
-# existing SUPABASE_ACCESS_TOKEN is reused when both projects are in the same
-# Supabase account; otherwise add STAGING_SUPABASE_ACCESS_TOKEN.
+# Staging is the Supabase project "collabov-staging" (London, eu-west-2). Its
+# ref is not secret (it appears in the public API URL), so it is the default
+# here; the repository secret STAGING_SUPABASE_PROJECT_ID overrides it. The
+# existing SUPABASE_ACCESS_TOKEN is reused because both projects are in the
+# same Supabase organisation; STAGING_SUPABASE_ACCESS_TOKEN overrides it.
 
 on:
   push:
@@ -23,7 +24,7 @@ jobs:
     name: Apply migrations to staging
     runs-on: ubuntu-latest
     env:
-      STAGING_REF: ${{ secrets.STAGING_SUPABASE_PROJECT_ID }}
+      STAGING_REF: ${{ secrets.STAGING_SUPABASE_PROJECT_ID || 'xbiomurnctyasebqedtt' }}
       SUPABASE_ACCESS_TOKEN: ${{ secrets.STAGING_SUPABASE_ACCESS_TOKEN || secrets.SUPABASE_ACCESS_TOKEN }}
     steps:
       - name: Check staging is configured
