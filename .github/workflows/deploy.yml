@@ -31,7 +31,8 @@ jobs:
 
       - name: Push new database migrations
         # CLI 3.x targets the local stack by default; --remote pushes to the linked project.
-        run: supabase db push --remote
+        # --yes: CLI 3.x asks before applying migrations to a hosted project; CI can't answer.
+        run: supabase db push --remote --yes
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
 
