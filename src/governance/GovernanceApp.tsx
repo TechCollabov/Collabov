@@ -37,6 +37,8 @@ import { AiSettings, AskContracts, Connectors } from './live/Integrations';
 import Messages, { NewThread, ThreadView } from './live/Messages';
 import Reports from './live/Reports';
 import { Billing, Privacy, SupportDesk } from './live/Account';
+import { ChangeDetailPage, ChangesPage, CreditsPage } from './live/Change';
+import { DisputeDetailPage, DisputesPage, FinanceExportsPage, InvoiceDetailPage, InvoicesPage, SpendValuePage } from './live/Finance';
 
 /**
  * Governance workspace (Phase 1 and Phase 2 screens). Mounted at /app/* through
@@ -112,6 +114,15 @@ function LiveApp() {
         <Route path="messages/new" element={<NewThread />} />
         <Route path="messages/:id" element={<ThreadView />} />
         <Route path="reports" element={<Reports />} />
+        <Route path="changes" element={<ChangesPage />} />
+        <Route path="changes/:id" element={<ChangeDetailPage />} />
+        <Route path="credits" element={<CreditsPage />} />
+        <Route path="invoices" element={<InvoicesPage />} />
+        <Route path="invoices/:id" element={<InvoiceDetailPage />} />
+        <Route path="finance/exports" element={<FinanceExportsPage />} />
+        <Route path="spend" element={<SpendValuePage />} />
+        <Route path="disputes" element={<DisputesPage />} />
+        <Route path="disputes/:id" element={<DisputeDetailPage />} />
         <Route path="platform/support" element={<SupportDesk />} />
         <Route path="*" element={<Navigate to="/app" replace />} />
       </Route>

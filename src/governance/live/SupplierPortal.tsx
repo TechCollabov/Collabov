@@ -16,6 +16,8 @@ import {
   type ByocSections, type ByocSla, type ByocStatus, type ByocTeam,
 } from './supplierSideApi';
 import { ErrorLine, Loaded, ReasonForm, useAction } from './parts';
+import { ChangesTab, CommitmentsTab, CreditsTab } from './Change';
+import { InvoicesTab } from './Finance';
 
 const BYOC_TONE: Record<ByocStatus, 'neutral' | 'accent' | 'good' | 'warn' | 'bad'> = {
   draft: 'neutral', pending_approval: 'warn', sent: 'accent', accepted: 'good', declined: 'bad', withdrawn: 'neutral', expired: 'neutral',
@@ -316,7 +318,7 @@ function ListSection<T extends Record<string, string | undefined>>({ title, rows
 }
 
 /** A customer engagement as the supplier sees it. */
-type SupTab = 'overview' | 'work' | 'evidence' | 'acceptance' | 'service-levels' | 'team' | 'issues' | 'meetings';
+type SupTab = 'overview' | 'work' | 'evidence' | 'acceptance' | 'service-levels' | 'team' | 'issues' | 'meetings' | 'commitments' | 'changes' | 'credits' | 'invoices';
 
 export function SupplierEngagementView() {
   const { id = '', tab = 'overview' } = useParams();
@@ -346,7 +348,7 @@ export function SupplierEngagementView() {
                         </span>} />
             <div className="overflow-x-auto">
               <Tabs id="sup-eng-tab" value={tab as SupTab} onChange={t => navigate(`/app/customers/engagements/${id}${t === 'overview' ? '' : `/${t}`}`)}
-                    items={[['overview', 'Overview'], ['work', 'Work'], ['evidence', 'Evidence'], ['acceptance', 'Acceptance'], ['service-levels', 'Service levels'], ['team', 'Team & time'], ['issues', 'Issues'], ['meetings', 'Meetings']]} />
+                    items={[['overview', 'Overview'], ['work', 'Work'], ['commitments', 'Commitments'], ['evidence', 'Evidence'], ['acceptance', 'Acceptance'], ['service-levels', 'Service levels'], ['credits', 'Credits'], ['team', 'Team & time'], ['changes', 'Changes'], ['invoices', 'Invoices'], ['issues', 'Issues'], ['meetings', 'Meetings']]} />
             </div>
             {tab === 'overview' && (<>
               <Panel><KV rows={[['Type', ENGAGEMENT_TYPE[e.engagement_type] ?? e.engagement_type], ['Dates', `${fmtDate(e.start_date)} to ${fmtDate(e.end_date)}`], ['Go-live', fmtDate(e.go_live_date)]]} /></Panel>
@@ -391,6 +393,10 @@ export function SupplierEngagementView() {
                 {tab === 'team' && <TeamTab ctx={ctx} />}
                 {tab === 'issues' && <IssuesTab ctx={ctx} />}
                 {tab === 'meetings' && <SupplierMeetingsTab ctx={ctx} />}
+                {tab === 'commitments' && <CommitmentsTab ctx={ctx} />}
+                {tab === 'changes' && <ChangesTab ctx={ctx} />}
+                {tab === 'credits' && <CreditsTab ctx={ctx} />}
+                {tab === 'invoices' && <InvoicesTab ctx={ctx} />}
               </>);
             })()}
             <ErrorLine error={act.error} />

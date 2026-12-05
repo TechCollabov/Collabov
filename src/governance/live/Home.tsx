@@ -6,6 +6,7 @@ import { Chip, Note, PageHeader, Panel, Tabs } from '../ui';
 import { cx } from '../lib';
 import { fmtDate, money, useLoad } from './api';
 import { aiSummary, commandCentre, touchVisit, type CommandCentre } from './intakeApi';
+import { moneyAtRisk } from './moneyApi';
 import { Loaded } from './parts';
 
 /* P1.18 command centre: a fixed dashboard per role group, the attention
@@ -155,6 +156,30 @@ function Summary({ tenant }: { tenant: string }) {
   );
 }
 
+/* P2.4/P2.5: money at risk = open exception exposure + unclaimed credits +
+ * invoice lines on hold. Only shown to people who can see spend. */
+function MoneyAtRisk({ tenant }: { tenant: string }) {
+  const [m, setM] = useState<{ exceptions: number; unclaimed_credits: number; held_lines: number; total: number } | null>(null);
+  useEffect(() => {
+    let live = true;
+    moneyAtRisk(tenant).then(r => { if (live) setM(r); }).catch(() => {});
+    return () => { live = false; };
+  }, [tenant]);
+  if (!m || !m.total) return null;
+  return (
+    <Panel>
+      <h2 className="mb-2 text-[15.5px] font-semibold">Money at risk</h2>
+      <p className="text-[26px] font-semibold tabular-nums">{money(m.total)}</p>
+      <ul className="mt-2 flex flex-col gap-1 text-[14px] text-gv-fg2">
+        <li>Open exceptions: <span className="tabular-nums">{money(m.exceptions)}</span></li>
+        <li><Link to="/app/credits" className="hover:text-gv-accent hover:underline">Service credits not yet claimed: <span className="tabular-nums">{money(m.unclaimed_credits)}</span></Link></li>
+        <li><Link to="/app/invoices" className="hover:text-gv-accent hover:underline">Invoice lines on hold: <span className="tabular-nums">{money(m.held_lines)}</span></Link></li>
+      </ul>
+      <Link to="/app/spend" className="mt-2 inline-block text-[13.5px] text-gv-accent hover:underline">Spend and value</Link>
+    </Panel>
+  );
+}
+
 function FirstRun() {
   const steps: [string, string, typeof FileText][] = [
     ['/app/contracts/import', 'Import a contract you already signed', FileText],
@@ -200,6 +225,7 @@ export default function Home() {
             <div className="grid gap-3.5 lg:grid-cols-2">
               {fresh && <div className="lg:col-span-2"><FirstRun /></div>}
               {c.ai_summary_enabled && <div className="lg:col-span-2"><Summary tenant={tenant} /></div>}
+              {!fresh && (group === 'finance' || group === 'executive' || group === 'vmo') && <div className="lg:col-span-2"><MoneyAtRisk tenant={tenant} /></div>}
               {!fresh && widgets.map((w, i) => <div key={w} className={i === 0 ? 'lg:col-span-2' : ''}>{W[w](c)}</div>)}
               {fresh && <div className="lg:col-span-2"><Attention c={c} /></div>}
               {!fresh && c.attention.length === 0 && group !== 'executive' && (
