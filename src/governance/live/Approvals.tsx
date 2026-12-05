@@ -95,7 +95,8 @@ function ApprovalDetail({ id, onChanged }: { id: string; onChanged: () => void }
             ]} />
             <div className="rounded-xl bg-gv-sunk px-4 py-3.5">
               <div className="mb-2 text-[13px] font-semibold uppercase tracking-[0.04em] text-gv-fg3">Exact request</div>
-              <KV rows={Object.entries(a.payload ?? {}).map(([k, v]) => [k.replace(/_/g, ' '), typeof v === 'object' ? JSON.stringify(v) : String(v)])} />
+              <KV rows={Object.entries(a.payload ?? {}).filter(([k, v]) => !(k === 'lines' && Array.isArray(v))).map(([k, v]) => [k.replace(/_/g, ' '), k === 'total' && typeof v === 'number' ? money(v) : typeof v === 'object' ? JSON.stringify(v) : String(v)])} />
+              {Array.isArray((a.payload as { lines?: unknown }).lines) && <PayloadLines lines={(a.payload as { lines: PayloadLine[] }).lines} />}
             </div>
             {steps.length > 0 && (
               <div>
@@ -133,5 +134,26 @@ function ApprovalDetail({ id, onChanged }: { id: string; onChanged: () => void }
         );
       }}
     </Loaded>
+  );
+}
+
+interface PayloadLine { ref: string; type: string; title: string; basis: string; amount: number | null; rate: number | null; unit: string | null; quantity: number | null; acceptance: string | null }
+function PayloadLines({ lines }: { lines: PayloadLine[] }) {
+  return (
+    <div className="mt-2 overflow-x-auto">
+      <table className="w-full text-[13.5px]">
+        <thead><tr className="text-left text-gv-fg3"><th className="py-1 pr-2 font-semibold">Ref</th><th className="py-1 pr-2 font-semibold">Line</th><th className="py-1 pr-2 font-semibold">Acceptance</th><th className="py-1 font-semibold">Value</th></tr></thead>
+        <tbody>
+          {lines.map(l => (
+            <tr key={l.ref} className="border-t-[0.5px] border-gv-line align-top">
+              <td className="py-1.5 pr-2">{l.ref}</td>
+              <td className="py-1.5 pr-2">{l.title}<span className="block text-gv-fg3">{l.type}{l.basis !== 'fixed' ? ` · ${money(l.rate)} × ${l.quantity} ${l.unit ?? ''}` : ''}</span></td>
+              <td className="py-1.5 pr-2 text-gv-fg2">{l.acceptance ?? '—'}</td>
+              <td className="py-1.5 tabular-nums">{money(l.basis === 'fixed' ? l.amount : (l.rate ?? 0) * (l.quantity ?? 0))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

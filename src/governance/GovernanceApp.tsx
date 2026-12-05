@@ -25,6 +25,8 @@ import LiveKeyDates from './live/KeyDates';
 import LiveExceptions, { ExceptionDetail as LiveExceptionDetail } from './live/Exceptions';
 import People from './live/People';
 import OrgSettings from './live/OrgSettings';
+import LiveSuppliers, { AddSupplierLive, SupplierDetail } from './live/Suppliers';
+import LiveEngagements, { EngagementDetail, NewEngagement } from './live/Engagements';
 
 /**
  * Governance workspace (Phase 1 and Phase 2 screens). Mounted at /app/* through
@@ -51,6 +53,12 @@ function LiveApp() {
         <Route path="key-dates" element={<LiveKeyDates />} />
         <Route path="exceptions" element={<LiveExceptions />} />
         <Route path="exceptions/:id" element={<LiveExceptionDetail />} />
+        <Route path="suppliers" element={<LiveSuppliers />} />
+        <Route path="suppliers/new" element={<AddSupplierLive />} />
+        <Route path="suppliers/:id" element={<SupplierDetail />} />
+        <Route path="engagements" element={<LiveEngagements />} />
+        <Route path="engagements/new" element={<NewEngagement />} />
+        <Route path="engagements/:id/:tab?" element={<EngagementDetail />} />
         <Route path="settings/people" element={<People />} />
         <Route path="settings/organisation" element={<OrgSettings />} />
         <Route path="*" element={<Navigate to="/app" replace />} />
