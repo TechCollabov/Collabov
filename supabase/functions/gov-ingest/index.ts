@@ -74,7 +74,10 @@ async function setExtraction(id: string, status: string) {
 async function runExtraction(doc: Doc, bytes: Uint8Array) {
   const apiKey = Deno.env.get('ANTHROPIC_API_KEY')
   const off = (Deno.env.get('GOV_AI_EXTRACTION') ?? '').toLowerCase() === 'off'
-  const reason = off ? 'AI extraction is switched off'
+  // Kill switch and monthly AI budget kept in the database (spec P1.19).
+  const [gate] = await sql<{ state: string }[]>`select gov.ai_may_run(${doc.tenant_id}, ${SKILL}) as state`
+  const reason = off || gate?.state === 'kill_switch' ? 'AI extraction is switched off'
+    : gate && gate.state !== 'ok' ? 'The AI budget for this month is used up'
     : !apiKey ? 'AI extraction is not configured'
     : !canExtract(doc.mime_type) ? 'This file type is entered by hand'
     : null

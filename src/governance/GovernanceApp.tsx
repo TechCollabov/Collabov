@@ -31,6 +31,9 @@ import LiveRisks from './live/Risks';
 import { ByocEditor, Customers, SupplierEngagementView, SupplierHome as LiveSupplierHome } from './live/SupplierPortal';
 import Profile, { PlatformVerifications } from './live/Profile';
 import Directory from './live/Directory';
+import Demands, { DemandDetail, NewDemand } from './live/Demands';
+import CompassPage from './live/Compass';
+import { AiSettings, AskContracts, Connectors } from './live/Integrations';
 
 /**
  * Governance workspace (Phase 1 and Phase 2 screens). Mounted at /app/* through
@@ -85,9 +88,16 @@ function LiveApp() {
         <Route path="engagements/new" element={<NewEngagement />} />
         <Route path="engagements/:id/:tab?" element={<EngagementDetail />} />
         <Route path="directory" element={<Directory />} />
+        <Route path="demands" element={<Demands />} />
+        <Route path="demands/new" element={<NewDemand />} />
+        <Route path="demands/:id" element={<DemandDetail />} />
+        <Route path="compass" element={<CompassPage />} />
+        <Route path="ask" element={<AskContracts />} />
         <Route path="platform/verifications" element={<PlatformVerifications />} />
         <Route path="settings/people" element={<People />} />
         <Route path="settings/organisation" element={<OrgSettings />} />
+        <Route path="settings/connectors" element={<Connectors />} />
+        <Route path="settings/ai" element={<AiSettings />} />
         <Route path="*" element={<Navigate to="/app" replace />} />
       </Route>
     </Routes>

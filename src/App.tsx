@@ -28,6 +28,7 @@ import CookieConsent from './components/legal/CookieConsent';
 const GovernanceRoot = lazy(() => import('./governance/GovernanceRoot'));
 const JoinPage = lazy(() => import('./governance/live/Join'));
 const SupplierInviteLanding = lazy(() => import('./governance/live/Links').then(m => ({ default: m.SupplierInviteLanding })));
+const PublicCompass = lazy(() => import('./governance/live/Compass').then(m => ({ default: m.PublicCompass })));
 const ByocLanding = lazy(() => import('./governance/live/Links').then(m => ({ default: m.ByocLanding })));
 
 /** Pages that bring their own full-screen layout. */
@@ -106,6 +107,7 @@ function AppContent() {
           <Route path="/join/:token" element={<Suspense fallback={null}><JoinPage /></Suspense>} />
           <Route path="/supplier-invite/:token" element={<Suspense fallback={null}><SupplierInviteLanding /></Suspense>} />
           <Route path="/byoc/:token" element={<Suspense fallback={null}><ByocLanding /></Suspense>} />
+          <Route path="/compass" element={<Suspense fallback={null}><PublicCompass /></Suspense>} />
 
           {/* Governance workspace */}
           <Route path="/app/*" element={<Suspense fallback={null}><GovernanceRoot /></Suspense>} />

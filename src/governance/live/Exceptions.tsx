@@ -23,7 +23,19 @@ export default function Exceptions() {
   const [params] = useSearchParams();
   const [raising, setRaising] = useState(params.get('new') === '1');
   const canRaise = !ws.workspace.roles.every(r => r === 'viewer');
-  const sorted = [...(list.data ?? [])].sort((a, b) => SEV_ORDER.indexOf(a.severity) - SEV_ORDER.indexOf(b.severity) || a.created_at.localeCompare(b.created_at));
+  const sevFilter = params.get('severity');
+  const ageFilter = params.get('age');
+  const bizAge = (iso: string) => {
+    let n = 0;
+    for (let d = new Date(iso); d < new Date(); d.setDate(d.getDate() + 1)) if (d.getDay() % 6 !== 0) n++;
+    return Math.max(0, n - 1);
+  };
+  const inAge = (iso: string) => {
+    if (!ageFilter) return true;
+    const n = bizAge(iso);
+    return ageFilter === '0-5' ? n <= 5 : ageFilter === '6-15' ? n > 5 && n <= 15 : n > 15;
+  };
+  const sorted = [...(list.data ?? [])].filter(e => (!sevFilter || e.severity === sevFilter) && inAge(e.created_at)).sort((a, b) => SEV_ORDER.indexOf(a.severity) - SEV_ORDER.indexOf(b.severity) || a.created_at.localeCompare(b.created_at));
 
   return (
     <>
@@ -31,6 +43,7 @@ export default function Exceptions() {
                   aside={canRaise && <Btn variant="primary" icon={<Plus />} onClick={() => setRaising(r => !r)}>Raise exception</Btn>} />
       {raising && <RaiseForm tenant={tenant} onDone={() => { setRaising(false); void list.reload(); }} />}
       <div className="mb-3"><Tabs id="ex-view" value={view} onChange={setView} items={[['open', 'Open'], ['all', 'All']]} /></div>
+      {(sevFilter || ageFilter) && <p className="mb-2 text-[14px] text-gv-fg2">Showing {sevFilter ?? 'all'} exceptions{ageFilter ? `, ${ageFilter} business days old` : ''}. <Link className="text-gv-accent underline" to="/app/exceptions">Clear filter</Link></p>}
       <Loaded {...list} empty={l => l.length === 0 && (view === 'open' ? 'No open exceptions.' : 'No exceptions yet.')}>
         {() => (
           <Panel pad={false}>
