@@ -20,6 +20,7 @@ create table if not exists auth.users (
 );
 
 create or replace function auth.uid() returns uuid language sql stable as $$
-  select nullif(current_setting('request.jwt.claims', true)::json ->> 'sub', '')::uuid;
+  -- Same shape as Supabase's auth.uid(): empty claims mean no signed-in user.
+  select nullif(nullif(current_setting('request.jwt.claims', true), '')::json ->> 'sub', '')::uuid;
 $$;
 grant execute on function auth.uid() to anon, authenticated, service_role;

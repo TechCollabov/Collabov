@@ -10,6 +10,7 @@ set client_min_messages = notice;
 -- ---------------------------------------------------------------------------
 create schema test;
 grant usage on schema test to authenticated, anon;
+set search_path = test, public;
 
 -- Run SQL and require it to fail with a message matching pattern.
 create function test.expect_error(p_sql text, p_pattern text) returns void language plpgsql as $$
@@ -45,8 +46,9 @@ insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000c', 'carol@halden.example'),   -- vendor lead
   ('00000000-0000-0000-0000-00000000000d', 'mallory@elsewhere.example'); -- outsider
 
-create temp table ids (k text primary key, v text);
-grant all on ids to authenticated;
+-- Shared with later test files, which run in the same database.
+create table test.ids (k text primary key, v text);
+grant all on test.ids to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Organisations and membership
