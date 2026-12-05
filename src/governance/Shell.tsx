@@ -5,12 +5,13 @@ import {
   Home, LayoutGrid, Users, FileText, KanbanSquare, LineChart, AlertTriangle, CheckSquare, Calendar,
   Plus, Sparkles, Compass, Landmark, ArrowRight, Search, Bell, Menu, X, ChevronDown, ChevronRight, Send, Check,
   Sun, Moon, Monitor, Target, Receipt, BadgePercent, PieChart, GitPullRequestArrow, Scale, ShieldAlert,
-  ShieldCheck, KeyRound, RefreshCw, Gavel, Star, TrendingUp, Lock, Workflow, Upload, MoreHorizontal, CreditCard, Wallet,
+  ShieldCheck, KeyRound, RefreshCw, Gavel, Star, TrendingUp, Lock, Workflow, Upload, MoreHorizontal, CreditCard, Wallet, LogOut,
 } from 'lucide-react';
 import { ShellContext, type InspectorContent, type ShellApi } from './context';
 import { P, isSupplierPath } from './paths';
 import { SUPPLIER_CUSTOMERS } from './data';
 import { Avatar, Epi } from './ui';
+import { useWorkspace } from './workspace';
 import { cx, spring, softSpring } from './lib';
 import './theme.css';
 
@@ -186,6 +187,9 @@ export default function Shell() {
   const navigate = useNavigate();
   const outlet = useOutlet();
   const supplier = isSupplierPath(location.pathname);
+  const ws = useWorkspace();
+  const orgName = ws?.workspace.name ?? 'Halden Group';
+  const [accountOpen, setAccountOpen] = useState(false);
 
   const [toastMsg, setToastMsg] = useState<{ id: number; text: string } | null>(null);
   const [inspector, setInspector] = useState<InspectorContent | null>(null);
@@ -215,6 +219,7 @@ export default function Shell() {
     setBellOpen(false);
     setSwitcherOpen(false);
     setCreateOpen(false);
+    setAccountOpen(false);
     scrollRef.current?.scrollTo({ top: 0 });
   }, [location.pathname]);
 
@@ -286,10 +291,10 @@ export default function Shell() {
               className="flex w-full items-center gap-2.5 rounded-[10px] p-2 text-left hover:bg-gv-glass"
             >
               <span className={cx('grid h-8 w-8 place-items-center rounded-lg text-[14px] font-bold text-white', supplier ? 'bg-gradient-to-br from-[#d0705a] to-[#a2445a]' : 'bg-gradient-to-br from-[#1E3A5F] to-[#2E86AB]')}>
-                {supplier ? 'PF' : 'H'}
+                {supplier ? 'PF' : (orgName[0] ?? 'H').toUpperCase()}
               </span>
               <span className="min-w-0 flex-1">
-                <b className="block text-[15px]">{supplier ? 'Pixel Forge' : 'Halden Group'}</b>
+                <b className="block truncate text-[15px]">{supplier ? 'Pixel Forge' : orgName}</b>
                 <small className="block truncate text-[13px] text-gv-fg2">{supplier ? `Supplier · viewing ${supplierCustomer}` : 'Customer workspace'}</small>
               </span>
               <ChevronDown className="h-4 w-4 text-gv-fg3" aria-hidden />
@@ -360,7 +365,7 @@ export default function Shell() {
               </Link>
             )}
             <div className="flex items-center justify-between gap-2 px-1.5 text-gv-fg3">
-              <span>UI preview · example data</span>
+              <span>{ws ? 'Screens marked Example show sample data' : 'UI preview · example data'}</span>
               <button type="button" onClick={cycleTheme} className="grid h-8 w-8 place-items-center rounded-md hover:bg-gv-glass" aria-label={`Theme: ${theme}. Change theme`} title={`Theme: ${theme}`}>
                 {theme === 'light' ? <Sun className="h-4 w-4" /> : theme === 'dark' ? <Moon className="h-4 w-4" /> : <Monitor className="h-4 w-4" />}
               </button>
@@ -404,9 +409,42 @@ export default function Shell() {
               </ToolbarButton>
               <AnimatePresence>{bellOpen && <Notifications supplier={supplier} onClose={() => setBellOpen(false)} />}</AnimatePresence>
             </div>
-            <span className="max-sm:hidden" title={supplier ? 'Mia Rhodes, Supplier admin' : 'Priya Shah, Contract manager'}>
-              <Avatar initials={supplier ? 'MR' : 'PS'} size={32} />
-            </span>
+            {ws ? (
+              <div className="relative max-sm:hidden">
+                <button type="button" onClick={() => setAccountOpen(o => !o)} aria-haspopup="menu" aria-expanded={accountOpen} aria-label={`Account: ${ws.userName}`} className="rounded-full">
+                  <Avatar initials={ws.initials} size={32} />
+                </button>
+                <AnimatePresence>
+                  {accountOpen && (
+                    <motion.div
+                      role="menu"
+                      initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -6, scale: 0.97, transition: { duration: 0.12 } }}
+                      transition={softSpring}
+                      className="gv-glass-blur absolute right-0 top-11 z-40 w-[260px] rounded-xl border-[0.5px] border-gv-line bg-gv-glass-strong p-1.5 shadow-gv"
+                    >
+                      <div className="border-b-[0.5px] border-gv-line px-2.5 pb-2 pt-1.5">
+                        <b className="block truncate text-[14.5px]">{ws.userName}</b>
+                        <span className="block truncate text-[13px] text-gv-fg3">{ws.workspace.name} · {ws.workspace.roles.map(r => r.replace(/_/g, ' ')).join(', ')}</span>
+                      </div>
+                      {ws.workspaces.length > 1 && ws.workspaces.map(w => (
+                        <button key={w.id} type="button" role="menuitem" onClick={() => { ws.switchTo(w.id); setAccountOpen(false); navigate(P.home); }} className={cx('block w-full truncate rounded-lg px-2.5 py-2 text-left text-[14px] hover:bg-gv-glass', w.id === ws.workspace.id && 'font-semibold')}>
+                          {w.name}
+                        </button>
+                      ))}
+                      <button type="button" role="menuitem" onClick={async () => { setAccountOpen(false); await ws.signOut(); navigate('/'); }} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[14px] hover:bg-gv-glass">
+                        <LogOut className="h-4 w-4" aria-hidden />Sign out
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            ) : (
+              <span className="max-sm:hidden" title={supplier ? 'Mia Rhodes, Supplier admin' : 'Priya Shah, Contract manager'}>
+                <Avatar initials={supplier ? 'MR' : 'PS'} size={32} />
+              </span>
+            )}
           </header>
 
           <div className="relative flex min-h-0 flex-1">

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, useLocation, Navigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -12,7 +12,7 @@ export default function MfaChallengePage() {
 
   if (!user) return <Navigate to="/signin" replace />;
   if (!needsMfaChallenge) {
-    const dest = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname ?? '/';
+    const dest = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname ?? '/app';
     return <Navigate to={dest} replace />;
   }
 
@@ -21,7 +21,7 @@ export default function MfaChallengePage() {
     setBusy(true);
     try {
       await verifyMfaCode(code.trim());
-      const dest = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname ?? '/';
+      const dest = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname ?? '/app';
       navigate(dest, { replace: true });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Invalid code — try again');

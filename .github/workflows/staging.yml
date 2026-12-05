@@ -12,7 +12,7 @@ name: Staging
 on:
   push:
     branches: ['claude/**']
-    paths: ['supabase/**', '.github/workflows/staging.yml']
+    paths: ['supabase/**', '.github/workflows/staging.yml', 'scripts/supabase-project-setup.sh']
   workflow_dispatch:
 
 concurrency:
@@ -50,3 +50,6 @@ jobs:
 
       - name: Deploy Edge Functions to staging
         run: supabase functions deploy --no-verify-jwt --yes --project-ref "$STAGING_REF"
+
+      - name: Expose gov schema and remove retired functions
+        run: scripts/supabase-project-setup.sh "$STAGING_REF"

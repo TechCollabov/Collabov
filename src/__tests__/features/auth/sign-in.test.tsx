@@ -1,210 +1,120 @@
-/**
- * Feature: User Sign In
- *
- * Covers the /signin page: form rendering, validation, credential submission,
- * error display, and post-login redirect behaviour per role.
- */
-
-import React from 'react';
+/** Feature: sign in and sign up. */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Routes, Route } from 'react-router-dom';
-import SignInPage from '@/pages/SignInPage';
-import { renderWithRouter, createMockUser, createMockProfile, createMockAuthValue } from '../../test-utils';
+import { Route, Routes } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
+import SignInPage, { friendlyAuthError } from '@/pages/SignInPage';
+import SignUpPage from '@/pages/SignUpPage';
+import { renderWithRouter, createMockUser, createMockAuthValue } from '../../test-utils';
 
-// ── Mock AuthContext ──────────────────────────────────────────────────────────
-
-vi.mock('@/contexts/AuthContext', () => ({
-  useAuth: vi.fn(),
-}));
-
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: vi.fn() }));
 import { useAuth } from '@/contexts/AuthContext';
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
-function renderSignIn() {
-  return renderWithRouter(
-    <Routes>
-      <Route path="/signin"            element={<SignInPage />} />
-      <Route path="/buyer/dashboard" element={<div data-testid="buyer-dashboard" />} />
-      <Route path="/vendor/dashboard"   element={<div data-testid="vendor-dashboard" />} />
-      <Route path="/admin"              element={<div data-testid="admin-panel" />} />
-    </Routes>,
-    { routerProps: { initialEntries: ['/signin'] } }
+function renderAt(path: string, auth: Record<string, unknown> = {}, state?: unknown) {
+  const value = createMockAuthValue(auth);
+  vi.mocked(useAuth).mockReturnValue(value as never);
+  renderWithRouter(
+    <HelmetProvider>
+      <Routes>
+        <Route path="/signin" element={<SignInPage />} />
+        <Route path="/signup" element={<SignUpPage />} />
+        <Route path="/app/*" element={<p>workspace home</p>} />
+      </Routes>
+    </HelmetProvider>,
+    { routerProps: { initialEntries: [{ pathname: path, state }] } },
   );
+  return value;
 }
 
-// ── Tests ─────────────────────────────────────────────────────────────────────
+describe('Feature: Sign in', () => {
+  beforeEach(() => vi.clearAllMocks());
 
-describe('Feature: User Sign In', () => {
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-    vi.mocked(useAuth).mockReturnValue(
-      createMockAuthValue() as ReturnType<typeof useAuth>
-    );
+  it('renders the form with links to reset and sign up', () => {
+    renderAt('/signin');
+    expect(screen.getByPlaceholderText('Enter your email')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Enter your password')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /forgot password/i })).toHaveAttribute('href', '/forgot-password');
+    expect(screen.getByRole('link', { name: /^sign up$/i })).toHaveAttribute('href', '/signup');
   });
 
-  // ── Rendering ─────────────────────────────────────────────────────────────
-
-  describe('Scenario: Sign-in page renders the correct UI elements', () => {
-    it('should display email and password inputs', () => {
-      renderSignIn();
-      expect(screen.getByPlaceholderText(/enter your email/i)).toBeInTheDocument();
-      expect(screen.getByPlaceholderText(/enter your password/i)).toBeInTheDocument();
-    });
-
-    it('should display a "Sign In" submit button', () => {
-      renderSignIn();
-      expect(screen.getByRole('button', { name: /^sign in$/i })).toBeInTheDocument();
-    });
-
-    it('should display a "Forgot password?" link', () => {
-      renderSignIn();
-      expect(screen.getByRole('link', { name: /forgot password/i })).toBeInTheDocument();
-    });
-
-    it('should display a "Sign in as Admin" link to /admin/login', () => {
-      renderSignIn();
-      const adminLink = screen.getByRole('link', { name: /sign in as admin/i });
-      expect(adminLink).toHaveAttribute('href', '/admin/login');
-    });
-
-    it('should display a "Sign up" link to /user-type', () => {
-      renderSignIn();
-      const signUpLink = screen.getByRole('link', { name: /sign up/i });
-      expect(signUpLink).toHaveAttribute('href', '/user-type');
-    });
+  it('validates before calling sign in', async () => {
+    const auth = renderAt('/signin');
+    await userEvent.click(screen.getByRole('button', { name: /^sign in$/i }));
+    expect(await screen.findByText('Valid email is required')).toBeInTheDocument();
+    expect(screen.getByText('Password is required')).toBeInTheDocument();
+    expect(auth.signIn).not.toHaveBeenCalled();
   });
 
-  // ── Validation ────────────────────────────────────────────────────────────
-
-  describe('Scenario: Form validation prevents invalid submissions', () => {
-    it('should show validation error when email is empty on submit', async () => {
-      // NOTE: Uses empty email (not invalid-format email) because the input
-      // has type="email" and jsdom's HTML5 validation would block form
-      // submission for invalid format before react-hook-form can run.
-      // An empty required email also triggers the zod "Valid email is required" error.
-      const user = userEvent.setup();
-      renderSignIn();
-
-      // Leave email empty, type something in password to avoid password error
-      await user.type(screen.getByPlaceholderText(/enter your password/i), 'anypassword');
-      await user.click(screen.getByRole('button', { name: /^sign in$/i }));
-
-      await waitFor(() => {
-        expect(screen.getByText(/valid email is required/i)).toBeInTheDocument();
-      });
-    });
-
-    it('should show validation error when password is empty', async () => {
-      const user = userEvent.setup();
-      renderSignIn();
-
-      await user.type(screen.getByPlaceholderText(/enter your email/i), 'user@example.com');
-      // Leave password empty
-      await user.click(screen.getByRole('button', { name: /^sign in$/i }));
-
-      await waitFor(() => {
-        expect(screen.getByText(/password is required/i)).toBeInTheDocument();
-      });
-    });
+  it('submits the credentials', async () => {
+    const auth = renderAt('/signin');
+    await userEvent.type(screen.getByLabelText('Email address'), 'priya@halden.co.uk');
+    await userEvent.type(screen.getByLabelText('Password'), 'secret-pass-1');
+    await userEvent.click(screen.getByRole('button', { name: /^sign in$/i }));
+    await waitFor(() => expect(auth.signIn).toHaveBeenCalledWith('priya@halden.co.uk', 'secret-pass-1'));
   });
 
-  // ── Successful submission ─────────────────────────────────────────────────
+  it('shows a friendly message when sign in fails', async () => {
+    renderAt('/signin', { signIn: vi.fn().mockRejectedValue(new Error('Invalid login credentials')) });
+    await userEvent.type(screen.getByLabelText('Email address'), 'priya@halden.co.uk');
+    await userEvent.type(screen.getByLabelText('Password'), 'wrong');
+    await userEvent.click(screen.getByRole('button', { name: /^sign in$/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Incorrect email or password.');
+  });
 
-  describe('Scenario: User submits valid credentials', () => {
-    it('should call signIn with the provided email and password', async () => {
-      const mockSignIn = vi.fn().mockResolvedValue(undefined);
-      vi.mocked(useAuth).mockReturnValue(
-        createMockAuthValue({ signIn: mockSignIn }) as ReturnType<typeof useAuth>
-      );
+  it('sends a signed-in user to the workspace', async () => {
+    renderAt('/signin', { user: createMockUser() });
+    expect(await screen.findByText('workspace home')).toBeInTheDocument();
+  });
 
-      const user = userEvent.setup();
-      renderSignIn();
+  it('ignores a return path outside the workspace', async () => {
+    renderAt('/signin', { user: createMockUser() }, { from: { pathname: '/admin' } });
+    expect(await screen.findByText('workspace home')).toBeInTheDocument();
+  });
 
-      await user.type(screen.getByPlaceholderText(/enter your email/i), 'buyer@company.com');
-      await user.type(screen.getByPlaceholderText(/enter your password/i), 'SecurePass123!');
-      await user.click(screen.getByRole('button', { name: /^sign in$/i }));
+  it('maps auth errors to plain English', () => {
+    expect(friendlyAuthError('Email not confirmed')).toMatch(/confirm your email/i);
+    expect(friendlyAuthError('Too many requests')).toMatch(/too many attempts/i);
+    expect(friendlyAuthError('')).toBe('Sign-in failed. Try again.');
+  });
+});
 
-      await waitFor(() => {
-        expect(mockSignIn).toHaveBeenCalledOnce();
-        expect(mockSignIn).toHaveBeenCalledWith('buyer@company.com', 'SecurePass123!');
-      });
-    });
+describe('Feature: Sign up', () => {
+  beforeEach(() => vi.clearAllMocks());
 
-    it('should redirect a buyer to /buyer/dashboard after sign-in', async () => {
-      // First render shows the unauthenticated sign-in form;
-      // after signIn resolves the auth state updates and the component re-renders
-      // with an authenticated buyer profile → redirect triggers.
-      let callCount = 0;
-      vi.mocked(useAuth).mockImplementation(() => {
-        callCount++;
-        if (callCount > 2) {
-          return createMockAuthValue({
-            user: createMockUser(),
-            profile: createMockProfile('buyer'),
-          }) as ReturnType<typeof useAuth>;
-        }
-        return createMockAuthValue({
-          signIn: vi.fn().mockResolvedValue(undefined),
-        }) as ReturnType<typeof useAuth>;
-      });
+  async function fill(password = 'governance42') {
+    await userEvent.type(screen.getByLabelText('Your name'), 'Priya Shah');
+    await userEvent.type(screen.getByLabelText('Work email'), 'priya@halden.co.uk');
+    await userEvent.type(screen.getByLabelText('Organisation'), 'Halden Group');
+    await userEvent.type(screen.getByLabelText('Password'), password);
+    await userEvent.click(screen.getByRole('button', { name: /create account/i }));
+  }
 
-      const user = userEvent.setup();
-      renderSignIn();
+  it('rejects a weak password', async () => {
+    const auth = renderAt('/signup');
+    await fill('short');
+    expect(await screen.findByText('Use at least 10 characters')).toBeInTheDocument();
+    expect(auth.signUp).not.toHaveBeenCalled();
+  });
 
-      await user.type(screen.getByPlaceholderText(/enter your email/i), 'buyer@company.com');
-      await user.type(screen.getByPlaceholderText(/enter your password/i), 'SecurePass123!');
-      await user.click(screen.getByRole('button', { name: /^sign in$/i }));
-
-      await waitFor(() => {
-        expect(screen.getByTestId('buyer-dashboard')).toBeInTheDocument();
-      });
+  it('asks the user to confirm their email when no session is returned', async () => {
+    const auth = renderAt('/signup');
+    await fill();
+    expect(await screen.findByText('Check your email')).toBeInTheDocument();
+    expect(auth.signUp).toHaveBeenCalledWith({
+      fullName: 'Priya Shah', email: 'priya@halden.co.uk', organisation: 'Halden Group', password: 'governance42',
     });
   });
 
-  // ── Error handling ────────────────────────────────────────────────────────
-
-  describe('Scenario: Sign-in fails due to wrong credentials', () => {
-    it('should display a user-friendly error message on wrong credentials', async () => {
-      vi.mocked(useAuth).mockReturnValue(
-        createMockAuthValue({
-          signIn: vi.fn().mockRejectedValue(new Error('Invalid login credentials')),
-        }) as ReturnType<typeof useAuth>
-      );
-
-      const user = userEvent.setup();
-      renderSignIn();
-
-      await user.type(screen.getByPlaceholderText(/enter your email/i), 'wrong@example.com');
-      await user.type(screen.getByPlaceholderText(/enter your password/i), 'wrongpassword');
-      await user.click(screen.getByRole('button', { name: /^sign in$/i }));
-
-      await waitFor(() => {
-        expect(screen.getByText(/incorrect email or password/i)).toBeInTheDocument();
-      });
-    });
-
-    it('should re-enable the Sign In button after a failed attempt', async () => {
-      vi.mocked(useAuth).mockReturnValue(
-        createMockAuthValue({
-          signIn: vi.fn().mockRejectedValue(new Error('Auth error')),
-        }) as ReturnType<typeof useAuth>
-      );
-
-      const user = userEvent.setup();
-      renderSignIn();
-
-      await user.type(screen.getByPlaceholderText(/enter your email/i), 'x@x.com');
-      await user.type(screen.getByPlaceholderText(/enter your password/i), 'badpassword');
-      await user.click(screen.getByRole('button', { name: /^sign in$/i }));
-
-      await waitFor(() => {
-        expect(screen.getByRole('button', { name: /^sign in$/i })).not.toBeDisabled();
-      });
-    });
+  it('goes straight to the workspace when a session is returned', async () => {
+    renderAt('/signup', { signUp: vi.fn().mockResolvedValue({ hasSession: true }) });
+    await fill();
+    expect(await screen.findByText('workspace home')).toBeInTheDocument();
   });
 
+  it('explains an existing account', async () => {
+    renderAt('/signup', { signUp: vi.fn().mockRejectedValue(new Error('An account with this email already exists.')) });
+    await fill();
+    expect(await screen.findByRole('alert')).toHaveTextContent(/already exists/i);
+  });
 });

@@ -16,34 +16,17 @@ export const createMockUser = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
-export const createMockProfile = (
-  userType: 'buyer' | 'vendor' | 'admin' | 'contractor' = 'buyer',
-  overrides: Record<string, unknown> = {}
-) => ({
-  id: 'user-test-123',
-  email: 'test@collabov.com',
-  full_name: 'Test User',
-  user_type: userType,
-  profile_completed: false,
-  onboarding_step: 0,
-  verified: false,
-  profile_picture_url: null,
-  created_at: '2025-01-01T00:00:00Z',
-  updated_at: '2025-01-01T00:00:00Z',
-  ...overrides,
-});
-
 export const createMockAuthValue = (
   overrides: Record<string, unknown> = {}
 ) => ({
   user: null,
-  profile: null,
   session: null,
   loading: false,
-  signUp: vi.fn().mockResolvedValue(undefined),
+  needsMfaChallenge: false,
+  signUp: vi.fn().mockResolvedValue({ hasSession: false }),
   signIn: vi.fn().mockResolvedValue(undefined),
   signOut: vi.fn().mockResolvedValue(undefined),
-  updateProfile: vi.fn().mockResolvedValue(undefined),
+  verifyMfaCode: vi.fn().mockResolvedValue(undefined),
   ...overrides,
 });
 

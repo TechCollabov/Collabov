@@ -42,6 +42,11 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
 
+      - name: Expose gov schema and remove retired functions
+        run: scripts/supabase-project-setup.sh "${{ secrets.SUPABASE_PROJECT_ID }}"
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+
   # ── 2. Build frontend & trigger Render deploy ──────────────────────────────
   deploy-frontend:
     name: Frontend — Build & Deploy to Render
