@@ -203,7 +203,7 @@ set gov.deciding = 'on';
 update gov.extracted_items set status = 'active' where clause_type = 'renewal';
 set gov.deciding = 'off';
 select test.ok((gov.run_daily('2026-12-02') ->> 'exceptions')::int = 1, 'the daily run raises one exception');
-select test.ok((select severity = 'critical' and kind = 'key_date_unactioned' and status = 'open' from gov.exceptions),
+select test.ok((select severity = 'critical' and kind = 'key_date_unactioned' and status = 'detected' from gov.exceptions),
                'critical key_date_unactioned exception');
 select test.ok((gov.run_daily('2026-12-03') ->> 'exceptions')::int = 0, 'it is raised only once');
 select test.ok((select count(*) >= 1 from gov.notifications n join gov.memberships m on m.user_id = n.user_id and m.role = 'vendor_lead'

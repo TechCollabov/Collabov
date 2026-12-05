@@ -15,6 +15,9 @@ import {
 } from './suppliersApi';
 import { ErrorLine, Loaded, MemberSelect, useAction } from './parts';
 import { shareEngagement } from './supplierSideApi';
+import { AcceptanceTab, EvidenceTab, WorkTab, type EngCtx } from './Delivery';
+import { GovernanceTab, IssuesTab, ServiceLevelsTab, TeamTab } from './Service';
+import { HEALTH_LABEL, HEALTH_TONE, engagementHealth } from './deliveryApi';
 
 /** P1.8: engagements across suppliers. */
 export default function Engagements() {
@@ -128,7 +131,21 @@ export function NewEngagement() {
   );
 }
 
-type Tab = 'summary' | 'sow' | 'work-orders' | 'mobilisation' | 'access';
+type Tab = 'summary' | 'sow' | 'work-orders' | 'mobilisation' | 'access' | 'work' | 'evidence' | 'acceptance' | 'service-levels' | 'team' | 'governance' | 'issues';
+
+function engCtx(eng: Engagement): EngCtx {
+  return {
+    id: eng.id, tenant: eng.tenant_id, side: 'customer',
+    participating: eng.supplier?.participation === 'full_account' && eng.shared_with_supplier,
+    ownerUser: eng.owner_user, deemedDays: eng.deemed_acceptance_days ?? null, deemedConfirmedAt: eng.deemed_confirmed_at ?? null,
+  };
+}
+
+function HealthChip({ id }: { id: string }) {
+  const h = useLoad(() => engagementHealth(id), [id]);
+  if (!h.data) return null;
+  return <Chip tone={HEALTH_TONE[h.data]}>{HEALTH_LABEL[h.data]}</Chip>;
+}
 
 export function EngagementDetail() {
   const { id = '', tab = 'summary' } = useParams();
@@ -141,16 +158,24 @@ export function EngagementDetail() {
         {eng => (
           <>
             <PageHeader eyebrow={<Link to={`/app/suppliers/${eng.supplier_id}`} className="hover:underline">{eng.supplier?.name}</Link>} title={`${eng.ref} · ${eng.title}`}
-                        aside={<span className="flex gap-1.5">{eng.status !== 'active' && <Chip tone={STATUS_TONE[eng.readiness]}>{cap(eng.readiness)}</Chip>}<Chip tone={STATUS_TONE[eng.status]}>{cap(eng.status)}</Chip></span>} />
+                        aside={<span className="flex gap-1.5"><HealthChip id={eng.id} />{eng.status !== 'active' && <Chip tone={STATUS_TONE[eng.readiness]}>{cap(eng.readiness)}</Chip>}<Chip tone={STATUS_TONE[eng.status]}>{cap(eng.status)}</Chip></span>} />
             <div className="mb-3.5 overflow-x-auto">
               <Tabs id="eng-tab" value={tab as Tab} onChange={t => navigate(`/app/engagements/${id}/${t === 'summary' ? '' : t}`)}
-                    items={[['summary', 'Summary'], ['sow', 'Scope (SOW)'], ['work-orders', 'Work orders'], ['mobilisation', 'Mobilisation'], ['access', 'Access']]} />
+                    items={[['summary', 'Summary'], ['sow', 'Scope (SOW)'], ['work-orders', 'Work orders'], ['mobilisation', 'Mobilisation'], ['access', 'Access'],
+                           ['work', 'Work'], ['evidence', 'Evidence'], ['acceptance', 'Acceptance'], ['service-levels', 'Service levels'], ['team', 'Team & time'], ['governance', 'Governance'], ['issues', 'Exceptions']]} />
             </div>
             {tab === 'summary' && <Summary eng={eng} reload={e.reload} />}
             {tab === 'sow' && <SowTab eng={eng} />}
             {tab === 'work-orders' && <WorkOrdersTab eng={eng} />}
             {tab === 'mobilisation' && <MobilisationTab eng={eng} reload={e.reload} />}
             {tab === 'access' && <AccessTab eng={eng} />}
+            {tab === 'work' && <WorkTab ctx={engCtx(eng)} />}
+            {tab === 'evidence' && <EvidenceTab ctx={engCtx(eng)} />}
+            {tab === 'acceptance' && <AcceptanceTab ctx={engCtx(eng)} onChanged={e.reload} />}
+            {tab === 'service-levels' && <ServiceLevelsTab ctx={engCtx(eng)} />}
+            {tab === 'team' && <TeamTab ctx={engCtx(eng)} />}
+            {tab === 'governance' && <GovernanceTab ctx={engCtx(eng)} />}
+            {tab === 'issues' && <IssuesTab ctx={engCtx(eng)} />}
           </>
         )}
       </Loaded>

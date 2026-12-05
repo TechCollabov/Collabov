@@ -96,13 +96,13 @@ export interface Engagement {
   owner_user: string | null; status: 'draft' | 'mobilising' | 'active' | 'closed' | 'cancelled';
   readiness: 'not_started' | 'in_progress' | 'ready' | 'blocked'; readiness_reason: string | null; existing: boolean;
   no_contract_ack_at: string | null; start_date: string | null; end_date: string | null; go_live_date: string | null; currency: string;
-  created_at: string; shared_with_supplier: boolean; supplier?: { name: string; status: SupplierStatus; participation: string } | null;
+  created_at: string; shared_with_supplier: boolean; deemed_acceptance_days?: number | null; deemed_confirmed_at?: string | null; supplier?: { name: string; status: SupplierStatus; participation: string } | null;
 }
 export const ENGAGEMENT_TYPE: Record<string, string> = {
   managed_service: 'Managed service', project: 'Project', staff_augmentation: 'Staff augmentation', saas: 'Software subscription',
   consultancy: 'Consultancy', other: 'Other',
 };
-const ENG_COLS = 'id, tenant_id, ref, title, supplier_id, agreement_id, engagement_type, owner_user, status, readiness, readiness_reason, existing, no_contract_ack_at, start_date, end_date, go_live_date, currency, created_at, shared_with_supplier, supplier:suppliers(name, status, participation)';
+const ENG_COLS = 'id, tenant_id, ref, title, supplier_id, agreement_id, engagement_type, owner_user, status, readiness, readiness_reason, existing, no_contract_ack_at, start_date, end_date, go_live_date, currency, created_at, shared_with_supplier, deemed_acceptance_days, deemed_confirmed_at, supplier:suppliers(name, status, participation)';
 
 export async function listEngagements(tenant: string, supplier?: string): Promise<Engagement[]> {
   let q = gov.from('engagements').select(ENG_COLS).eq('tenant_id', tenant);
@@ -146,14 +146,14 @@ export type LineType = 'deliverable' | 'milestone' | 'service' | 'role' | 'capac
 export interface SowLine {
   id: string; sow_version_id: string; ref: string; line_type: LineType; title: string; description: string; price_basis: 'fixed' | 'rate_line' | 'unit';
   amount: number | null; rate: number | null; unit: string | null; quantity: number | null; acceptance_criteria: string | null;
-  planned_start: string | null; planned_end: string | null; depends_on: string[];
+  planned_start: string | null; planned_end: string | null; depends_on: string[]; allow_conditional?: boolean;
 }
 export const LINE_TYPE: Record<LineType, string> = { deliverable: 'Deliverable', milestone: 'Milestone', service: 'Service', role: 'Role', capacity: 'Capacity' };
 export const lineValue = (l: Pick<SowLine, 'price_basis' | 'amount' | 'rate' | 'quantity'>) =>
   l.price_basis === 'fixed' ? Number(l.amount ?? 0) : Number(l.rate ?? 0) * Number(l.quantity ?? 0);
 
 const SOW_COLS = 'id, engagement_id, version, status, objective, in_scope, out_of_scope, customer_responsibilities, supplier_responsibilities, acceptance_window_days, invoicing_cadence, cap_amount, executed, approval_request_id, approved_at, created_at';
-const LINE_COLS = 'id, sow_version_id, ref, line_type, title, description, price_basis, amount, rate, unit, quantity, acceptance_criteria, planned_start, planned_end, depends_on';
+const LINE_COLS = 'id, sow_version_id, ref, line_type, title, description, price_basis, amount, rate, unit, quantity, acceptance_criteria, planned_start, planned_end, depends_on, allow_conditional';
 
 export async function listSowVersions(engagement: string): Promise<SowVersion[]> {
   const { data, error } = await gov.from('sow_versions').select(SOW_COLS).eq('engagement_id', engagement).order('version', { ascending: false });

@@ -3,7 +3,9 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Briefcase, Copy, Plus, Send, ShieldCheck, Trash2 } from 'lucide-react';
 import { useWorkspace } from '../workspace';
 import { useShell } from '../context';
-import { Btn, Checkbox, Chip, Field, KV, Note, PageHeader, Panel } from '../ui';
+import { Btn, Checkbox, Chip, Field, KV, Note, PageHeader, Panel, Tabs } from '../ui';
+import { AcceptanceTab, EvidenceTab, WorkTab, type EngCtx } from './Delivery';
+import { IssuesTab, ServiceLevelsTab, SupplierMeetingsTab, TeamTab } from './Service';
 import { cx, inputClass, td, th } from '../lib';
 import { fmtDate, money, useLoad, useMembers } from './api';
 import { ENGAGEMENT_TYPE, LINE_TYPE, STATUS_TONE, cap, lineValue, listMobilisation, listSowLines, listSowVersions, listWorkOrders, type LineType } from './suppliersApi';
@@ -290,8 +292,11 @@ function ListSection<T extends Record<string, string | undefined>>({ title, rows
 }
 
 /** A customer engagement as the supplier sees it. */
+type SupTab = 'overview' | 'work' | 'evidence' | 'acceptance' | 'service-levels' | 'team' | 'issues' | 'meetings';
+
 export function SupplierEngagementView() {
-  const { id = '' } = useParams();
+  const { id = '', tab = 'overview' } = useParams();
+  const navigate = useNavigate();
   const ws = useWorkspace()!;
   const { toast } = useShell();
   const act = useAction(toast);
@@ -311,37 +316,55 @@ export function SupplierEngagementView() {
         {({ e, current, lines, orders, actions }) => (
           <div className="flex flex-col gap-3.5">
             <PageHeader eyebrow={e.customer} title={`${e.ref} · ${e.title}`} aside={<Chip tone={STATUS_TONE[e.status]}>{cap(e.status)}</Chip>} />
-            <Panel><KV rows={[['Type', ENGAGEMENT_TYPE[e.engagement_type] ?? e.engagement_type], ['Dates', `${fmtDate(e.start_date)} to ${fmtDate(e.end_date)}`], ['Go-live', fmtDate(e.go_live_date)]]} /></Panel>
-            <Panel pad={false}>
-              <h2 className="px-3.5 pt-3 text-[15.5px] font-semibold">Scope {current ? `(SOW v${current.version}, ${current.status})` : ''}</h2>
-              {lines.length === 0 ? <p className="px-3.5 pb-3.5 pt-1 text-gv-fg3">No agreed scope shared yet.</p> : lines.map(l => (
-                <div key={l.id} className="border-b-[0.5px] border-gv-line px-3.5 py-2.5 last:border-b-0">
-                  <b>{l.ref} · {l.title}</b> <span className="text-gv-fg3">· {LINE_TYPE[l.line_type]} · {money(lineValue(l))}</span>
-                  {l.acceptance_criteria && <span className="block text-[13.5px] text-gv-fg2">Acceptance: {l.acceptance_criteria}</span>}
-                </div>
-              ))}
-            </Panel>
-            <Panel pad={false}>
-              <h2 className="px-3.5 pt-3 text-[15.5px] font-semibold">Work orders</h2>
-              {orders.length === 0 && <p className="px-3.5 pb-3.5 pt-1 text-gv-fg3">None issued.</p>}
-              {orders.map(o => (
-                <div key={o.id} className="flex flex-wrap items-center gap-2 border-b-[0.5px] border-gv-line px-3.5 py-2.5 last:border-b-0">
-                  <span className="min-w-0 flex-1"><b>{o.ref} · {o.title}</b><span className="block text-[13.5px] text-gv-fg3">{money(o.value)}{o.start_date ? ` · starts ${fmtDate(o.start_date)}` : ''}</span></span>
-                  <Chip tone={o.status === 'issued' ? 'warn' : 'good'}>{cap(o.status)}</Chip>
-                  {o.status === 'issued' && <Btn size="sm" variant="primary" onClick={() => void act.run(() => supplierAcceptWorkOrder(o.id), 'Work order accepted').then(ok => { if (ok) void data.reload(); })}>Accept work order</Btn>}
-                </div>
-              ))}
-            </Panel>
-            <Panel pad={false}>
-              <h2 className="px-3.5 pt-3 text-[15.5px] font-semibold">Your mobilisation actions</h2>
-              {actions.length === 0 && <p className="px-3.5 pb-3.5 pt-1 text-gv-fg3">None assigned to you.</p>}
-              {actions.map(a => (
-                <div key={a.id} className="flex items-center gap-2 border-b-[0.5px] border-gv-line px-3.5 py-2.5 last:border-b-0">
-                  <span className="min-w-0 flex-1"><b className={cx(a.status === 'done' && 'text-gv-fg3 line-through')}>{a.title}</b><span className="block text-[13.5px] text-gv-fg3">due {fmtDate(a.due_date)}{a.mandatory ? ' · mandatory' : ''}</span></span>
-                  <Checkbox checked={a.status === 'done'} label={`Done: ${a.title}`} onChange={v => void act.run(() => supplierCompleteAction(a.id, v)).then(ok => { if (ok) void data.reload(); })} />
-                </div>
-              ))}
-            </Panel>
+            <div className="overflow-x-auto">
+              <Tabs id="sup-eng-tab" value={tab as SupTab} onChange={t => navigate(`/app/customers/engagements/${id}${t === 'overview' ? '' : `/${t}`}`)}
+                    items={[['overview', 'Overview'], ['work', 'Work'], ['evidence', 'Evidence'], ['acceptance', 'Acceptance'], ['service-levels', 'Service levels'], ['team', 'Team & time'], ['issues', 'Issues'], ['meetings', 'Meetings']]} />
+            </div>
+            {tab === 'overview' && (<>
+              <Panel><KV rows={[['Type', ENGAGEMENT_TYPE[e.engagement_type] ?? e.engagement_type], ['Dates', `${fmtDate(e.start_date)} to ${fmtDate(e.end_date)}`], ['Go-live', fmtDate(e.go_live_date)]]} /></Panel>
+              <Panel pad={false}>
+                <h2 className="px-3.5 pt-3 text-[15.5px] font-semibold">Scope {current ? `(SOW v${current.version}, ${current.status})` : ''}</h2>
+                {lines.length === 0 ? <p className="px-3.5 pb-3.5 pt-1 text-gv-fg3">No agreed scope shared yet.</p> : lines.map(l => (
+                  <div key={l.id} className="border-b-[0.5px] border-gv-line px-3.5 py-2.5 last:border-b-0">
+                    <b>{l.ref} · {l.title}</b> <span className="text-gv-fg3">· {LINE_TYPE[l.line_type]} · {money(lineValue(l))}</span>
+                    {l.acceptance_criteria && <span className="block text-[13.5px] text-gv-fg2">Acceptance: {l.acceptance_criteria}</span>}
+                  </div>
+                ))}
+              </Panel>
+              <Panel pad={false}>
+                <h2 className="px-3.5 pt-3 text-[15.5px] font-semibold">Work orders</h2>
+                {orders.length === 0 && <p className="px-3.5 pb-3.5 pt-1 text-gv-fg3">None issued.</p>}
+                {orders.map(o => (
+                  <div key={o.id} className="flex flex-wrap items-center gap-2 border-b-[0.5px] border-gv-line px-3.5 py-2.5 last:border-b-0">
+                    <span className="min-w-0 flex-1"><b>{o.ref} · {o.title}</b><span className="block text-[13.5px] text-gv-fg3">{money(o.value)}{o.start_date ? ` · starts ${fmtDate(o.start_date)}` : ''}</span></span>
+                    <Chip tone={o.status === 'issued' ? 'warn' : 'good'}>{cap(o.status)}</Chip>
+                    {o.status === 'issued' && <Btn size="sm" variant="primary" onClick={() => void act.run(() => supplierAcceptWorkOrder(o.id), 'Work order accepted').then(ok => { if (ok) void data.reload(); })}>Accept work order</Btn>}
+                  </div>
+                ))}
+              </Panel>
+              <Panel pad={false}>
+                <h2 className="px-3.5 pt-3 text-[15.5px] font-semibold">Your mobilisation actions</h2>
+                {actions.length === 0 && <p className="px-3.5 pb-3.5 pt-1 text-gv-fg3">None assigned to you.</p>}
+                {actions.map(a => (
+                  <div key={a.id} className="flex items-center gap-2 border-b-[0.5px] border-gv-line px-3.5 py-2.5 last:border-b-0">
+                    <span className="min-w-0 flex-1"><b className={cx(a.status === 'done' && 'text-gv-fg3 line-through')}>{a.title}</b><span className="block text-[13.5px] text-gv-fg3">due {fmtDate(a.due_date)}{a.mandatory ? ' · mandatory' : ''}</span></span>
+                    <Checkbox checked={a.status === 'done'} label={`Done: ${a.title}`} onChange={v => void act.run(() => supplierCompleteAction(a.id, v)).then(ok => { if (ok) void data.reload(); })} />
+                  </div>
+                ))}
+              </Panel>
+            </>)}
+            {tab !== 'overview' && (() => {
+              const ctx: EngCtx = { id: e.id, tenant: e.customer_tenant, side: 'supplier', participating: true };
+              return (<>
+                {tab === 'work' && <WorkTab ctx={ctx} />}
+                {tab === 'evidence' && <EvidenceTab ctx={ctx} />}
+                {tab === 'acceptance' && <AcceptanceTab ctx={ctx} />}
+                {tab === 'service-levels' && <ServiceLevelsTab ctx={ctx} />}
+                {tab === 'team' && <TeamTab ctx={ctx} />}
+                {tab === 'issues' && <IssuesTab ctx={ctx} />}
+                {tab === 'meetings' && <SupplierMeetingsTab ctx={ctx} />}
+              </>);
+            })()}
             <ErrorLine error={act.error} />
           </div>
         )}
