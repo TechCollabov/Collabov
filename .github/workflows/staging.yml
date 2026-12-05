@@ -51,5 +51,5 @@ jobs:
       - name: Deploy Edge Functions to staging
         run: supabase functions deploy --no-verify-jwt --yes --project-ref "$STAGING_REF"
 
-      - name: Expose gov schema and remove retired functions
+      - name: Project settings (gov schema, retired functions and buckets)
         run: scripts/supabase-project-setup.sh "$STAGING_REF"
