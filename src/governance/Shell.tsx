@@ -13,7 +13,9 @@ import { SUPPLIER_CUSTOMERS } from './data';
 import { Avatar, Epi } from './ui';
 import { gov, useWorkspace } from './workspace';
 import { cx, spring, softSpring } from './lib';
-import { CREATE_LIVE, CREATE_SUPPLIER_LIVE, LIVE_SCREENS, MORE_LIVE, MORE_SUPPLIER_LIVE, NAV_LIVE, NAV_SUPPLIER_LIVE, PLATFORM_LEAF, SUPPLIER_SCREENS } from './live/nav';
+import { CREATE_LIVE, CREATE_SUPPLIER_LIVE, LIVE_SCREENS, MORE_LIVE, MORE_SUPPLIER_LIVE, NAV_LIVE, NAV_SUPPLIER_LIVE, PLATFORM_LEAF, SUPPLIER_SCREENS, SUPPORT_LEAF } from './live/nav';
+import { BillingBanner } from './live/Account';
+import { platformRole, usageState, type Usage } from './live/opsApi';
 import { isPlatformAdmin } from './live/supplierSideApi';
 import { LiveNotifications } from './live/Notifications';
 import './theme.css';
@@ -194,9 +196,22 @@ export default function Shell() {
   const supplier = !ws && isSupplierPath(location.pathname);
   const liveSupplier = ws?.workspace.kind === 'supplier';
   const [platformStaff, setPlatformStaff] = useState(false);
-  useEffect(() => { if (ws) void isPlatformAdmin().then(setPlatformStaff).catch(() => {}); }, [ws]);
+  const [supportStaff, setSupportStaff] = useState(false);
+  useEffect(() => {
+    if (!ws) return;
+    void isPlatformAdmin().then(setPlatformStaff).catch(() => {});
+    void platformRole().then(r => setSupportStaff(r === 'support' || r === 'admin')).catch(() => {});
+  }, [ws]);
+  const [usage, setUsage] = useState<Usage | null>(null);
+  const usageTenant = ws?.workspace.id;
+  useEffect(() => {
+    if (!usageTenant) return;
+    let live = true;
+    usageState(usageTenant).then(u => { if (live) setUsage(u); }).catch(() => {});
+    return () => { live = false; };
+  }, [usageTenant]);
   const liveNav = liveSupplier ? NAV_SUPPLIER_LIVE : NAV_LIVE;
-  const liveMore = [...(liveSupplier ? MORE_SUPPLIER_LIVE : MORE_LIVE), ...(platformStaff ? [PLATFORM_LEAF] : [])];
+  const liveMore = [...(liveSupplier ? MORE_SUPPLIER_LIVE : MORE_LIVE), ...(platformStaff ? [PLATFORM_LEAF] : []), ...(supportStaff ? [SUPPORT_LEAF] : [])];
   const liveScreens = liveSupplier ? [...SUPPLIER_SCREENS, ...LIVE_SCREENS.filter(x => x.path.startsWith('/app/platform'))] : LIVE_SCREENS;
   const orgName = ws?.workspace.name ?? 'Halden Group';
   const [accountOpen, setAccountOpen] = useState(false);
@@ -495,6 +510,7 @@ export default function Shell() {
                   transition={softSpring}
                   className="mx-auto max-w-[1240px] px-4 pb-16 pt-5 md:px-8 md:pt-7"
                 >
+                  {ws && !location.pathname.startsWith('/app/settings/billing') && <BillingBanner usage={usage} />}
                   {outlet}
                 </motion.main>
               </AnimatePresence>
