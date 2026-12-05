@@ -5,7 +5,7 @@ import { useShell } from '../context';
 import { Btn, Checkbox, Chip, Field, Note, PageHeader, Panel, TableWrap } from '../ui';
 import { cx, inputClass, td, th } from '../lib';
 import {
-  ROLES, ROLE_LABEL, fmtDate, invite, joinLink, listInvitations, listMembers, membersCached, removeMember, revokeInvitation,
+  rolesFor, roleName, fmtDate, invite, joinLink, listInvitations, listMembers, membersCached, removeMember, revokeInvitation,
   setMemberRoles, useLoad, type Member,
 } from './api';
 import { ErrorLine, Loaded, useAction } from './parts';
@@ -13,6 +13,7 @@ import { ErrorLine, Loaded, useAction } from './parts';
 /** P1.1: members, roles and invitations (single-use link, 7 days, role ceiling). */
 export default function People() {
   const ws = useWorkspace()!;
+  const kind = ws.workspace.kind;
   const { toast } = useShell();
   const tenant = ws.workspace.id;
   const isAdmin = ws.hasRole('org_admin');
@@ -45,7 +46,7 @@ export default function People() {
                           ? <RoleEditor member={m} onCancel={() => setEditing(null)} onSave={async roles => {
                               if (await act.run(() => setMemberRoles(tenant, m.user_id, roles), 'Roles updated')) { setEditing(null); refresh(); }
                             }} />
-                          : <div className="flex flex-wrap gap-1">{m.roles.map(r => <Chip key={r} dot={false} tone={r === 'org_admin' ? 'accent' : 'neutral'}>{ROLE_LABEL[r]}</Chip>)}</div>}
+                          : <div className="flex flex-wrap gap-1">{m.roles.map(r => <Chip key={r} dot={false} tone={r === 'org_admin' ? 'accent' : 'neutral'}>{roleName(kind, r)}</Chip>)}</div>}
                       </td>
                       <td className={cx(td, 'whitespace-nowrap text-gv-fg3')}>{fmtDate(m.joined_at)}</td>
                       <td className={cx(td, 'whitespace-nowrap text-right')}>
@@ -53,7 +54,7 @@ export default function People() {
                           <div className="flex justify-end gap-1">
                             <Btn size="sm" variant="ghost" onClick={() => setEditing(m.user_id)}>Change roles</Btn>
                             <Btn size="sm" variant="ghost-danger" onClick={() => {
-                              if (window.confirm(`Remove ${m.full_name} from ${ws.workspace.name}?`)) void act.run(() => removeMember(tenant, m.user_id), 'Member removed').then(ok => ok && refresh());
+                              if (window.confirm(`Remove ${m.full_name} from ${ws.workspace.name}?`)) void act.run(() => removeMember(tenant, m.user_id), 'Member removed').then(ok => { if (ok) void refresh(); });
                             }}>Remove</Btn>
                           </div>
                         )}
@@ -76,10 +77,10 @@ export default function People() {
               const status = i.accepted_at ? ['Joined', 'good'] : i.revoked_at ? ['Withdrawn', 'neutral'] : new Date(i.expires_at) < new Date() ? ['Expired', 'warn'] : ['Waiting', 'accent'];
               return (
                 <div key={i.id} className="flex flex-wrap items-center justify-between gap-2 border-b-[0.5px] border-gv-line px-3.5 py-3 last:border-b-0">
-                  <div><b>{i.email}</b><div className="text-[13.5px] text-gv-fg3">{ROLE_LABEL[i.role]} · sent {fmtDate(i.created_at)} · expires {fmtDate(i.expires_at)}</div></div>
+                  <div><b>{i.email}</b><div className="text-[13.5px] text-gv-fg3">{roleName(kind, i.role)} · sent {fmtDate(i.created_at)} · expires {fmtDate(i.expires_at)}</div></div>
                   <div className="flex items-center gap-2">
                     <Chip tone={status[1] as 'good'}>{status[0]}</Chip>
-                    {status[0] === 'Waiting' && <Btn size="sm" variant="ghost-danger" onClick={() => void act.run(() => revokeInvitation(i.id), 'Invitation withdrawn').then(ok => ok && refresh())}>Withdraw</Btn>}
+                    {status[0] === 'Waiting' && <Btn size="sm" variant="ghost-danger" onClick={() => void act.run(() => revokeInvitation(i.id), 'Invitation withdrawn').then(ok => { if (ok) void refresh(); })}>Withdraw</Btn>}
                   </div>
                 </div>
               );
@@ -92,6 +93,7 @@ export default function People() {
 }
 
 function InviteForm({ tenant, grantable, onSent }: { tenant: string; grantable: (r: MemberRole) => boolean; onSent: () => void }) {
+  const kind = useWorkspace()!.workspace.kind;
   const { toast } = useShell();
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<MemberRole>('viewer');
@@ -114,7 +116,7 @@ function InviteForm({ tenant, grantable, onSent }: { tenant: string; grantable: 
         <Field label="Colleague's work email"><input type="email" className={inputClass} value={email} onChange={e => setEmail(e.target.value)} placeholder="name@company.co.uk" /></Field>
         <Field label="Role">
           <select className={inputClass} value={role} onChange={e => setRole(e.target.value as MemberRole)}>
-            {ROLES.filter(grantable).map(r => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
+            {rolesFor(kind).filter(grantable).map(r => <option key={r} value={r}>{roleName(kind, r)}</option>)}
           </select>
         </Field>
         <Btn type="submit" variant="primary" icon={<UserPlus />} disabled={act.busy}>{act.busy ? 'Inviting…' : 'Invite'}</Btn>
@@ -138,12 +140,13 @@ function InviteForm({ tenant, grantable, onSent }: { tenant: string; grantable: 
 }
 
 function RoleEditor({ member, onSave, onCancel }: { member: Member; onSave: (r: MemberRole[]) => void; onCancel: () => void }) {
+  const kind = useWorkspace()!.workspace.kind;
   const [roles, setRoles] = useState<MemberRole[]>(member.roles);
   return (
     <div className="flex flex-col gap-2">
       <div className="grid gap-1.5 sm:grid-cols-2">
-        {ROLES.map(r => (
-          <Checkbox key={r} showLabel label={ROLE_LABEL[r]} checked={roles.includes(r)} onChange={v => setRoles(x => (v ? [...x, r] : x.filter(y => y !== r)))} />
+        {rolesFor(kind).map(r => (
+          <Checkbox key={r} showLabel label={roleName(kind, r)} checked={roles.includes(r)} onChange={v => setRoles(x => (v ? [...x, r] : x.filter(y => y !== r)))} />
         ))}
       </div>
       <div className="flex gap-2"><Btn size="sm" variant="primary" disabled={!roles.length} onClick={() => onSave(roles)}>Save roles</Btn><Btn size="sm" onClick={onCancel}>Cancel</Btn></div>

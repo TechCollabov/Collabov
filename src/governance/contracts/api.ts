@@ -172,7 +172,7 @@ export const safeFileName = (name: string) =>
  */
 export async function importDocument(opts: {
   tenant: string;
-  agreementId: string;
+  agreementId: string | null;
   file: File;
   docType: DocType | null;
   signed: boolean;

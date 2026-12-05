@@ -104,7 +104,7 @@ function KeyDateDetail({ k, onChanged }: { k: KeyDate; onChanged: () => void }) 
             <Field label="Buffer (days)"><input type="number" min={0} max={365} className={inputClass} value={buffer} onChange={e => setBuffer(Number(e.target.value))} /></Field>
           </div>
           {(owner !== (k.owner_user ?? '') || buffer !== k.buffer_days) && (
-            <div className="flex justify-end"><Btn size="sm" variant="primary" disabled={!owner || act.busy} onClick={() => void act.run(() => setKeyDate(k.id, owner || null, buffer), 'Key date updated').then(ok => ok && onChanged())}>Save</Btn></div>
+            <div className="flex justify-end"><Btn size="sm" variant="primary" disabled={!owner || act.busy} onClick={() => void act.run(() => setKeyDate(k.id, owner || null, buffer), 'Key date updated').then(ok => { if (ok) void onChanged(); })}>Save</Btn></div>
           )}
           {deciding
             ? <ReasonForm label="What did you decide?" cta="Record decision" placeholder="e.g. Renew for 12 months at the current rate card" onCancel={() => setDeciding(false)}
@@ -123,7 +123,7 @@ function KeyDateDetail({ k, onChanged }: { k: KeyDate; onChanged: () => void }) 
             <div className="flex justify-end">
               <Btn size="sm" disabled={act.busy} onClick={() => void act.run(() => updateAgreementTerms(k.agreement_id!, {
                 contract_value: terms.value === '' ? null : Number(terms.value), auto_renew: terms.auto, notice_method: terms.method.trim() || null,
-              }), 'Renewal terms saved').then(ok => ok && onChanged())}>Save terms</Btn>
+              }), 'Renewal terms saved').then(ok => { if (ok) void onChanged(); })}>Save terms</Btn>
             </div>
           </div>
         </div>

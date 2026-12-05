@@ -1,0 +1,351 @@
+import { useState, type FormEvent } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Briefcase, Copy, Plus, Send, ShieldCheck, Trash2 } from 'lucide-react';
+import { useWorkspace } from '../workspace';
+import { useShell } from '../context';
+import { Btn, Checkbox, Chip, Field, KV, Note, PageHeader, Panel } from '../ui';
+import { cx, inputClass, td, th } from '../lib';
+import { fmtDate, money, useLoad, useMembers } from './api';
+import { ENGAGEMENT_TYPE, LINE_TYPE, STATUS_TONE, cap, lineValue, listMobilisation, listSowLines, listSowVersions, listWorkOrders, type LineType } from './suppliersApi';
+import {
+  EMPTY_SECTIONS, approveByoc, byocLink, deleteByoc, getByoc, listByoc, reopenByoc, saveByoc, sendBackByoc, submitByoc, supplierAcceptWorkOrder,
+  supplierCompleteAction, supplierEngagements, verificationBadge, withdrawByoc, type Byoc, type ByocContact, type ByocInput, type ByocLine,
+  type ByocSections, type ByocSla, type ByocStatus, type ByocTeam,
+} from './supplierSideApi';
+import { ErrorLine, Loaded, ReasonForm, useAction } from './parts';
+
+const BYOC_TONE: Record<ByocStatus, 'neutral' | 'accent' | 'good' | 'warn' | 'bad'> = {
+  draft: 'neutral', pending_approval: 'warn', sent: 'accent', accepted: 'good', declined: 'bad', withdrawn: 'neutral', expired: 'neutral',
+};
+const BYOC_LABEL: Record<ByocStatus, string> = {
+  draft: 'Draft', pending_approval: 'Waiting for admin approval', sent: 'Sent', accepted: 'Accepted', declined: 'Declined', withdrawn: 'Withdrawn', expired: 'Expired',
+};
+
+/** Supplier home: customers that work with you here, and what is waiting. */
+export function SupplierHome() {
+  const ws = useWorkspace()!;
+  const tenant = ws.workspace.id;
+  const data = useLoad(async () => {
+    const [engagements, byoc, badge] = await Promise.all([supplierEngagements(tenant), listByoc(tenant), verificationBadge(tenant)]);
+    return { engagements, byoc, badge };
+  }, [tenant]);
+  return (
+    <>
+      <PageHeader eyebrow={ws.workspace.name} title={`Hello, ${ws.userName.split(/[\s@]/)[0]}`} sub="Your customers on Collabov and what they have shared with you." size="xl" />
+      <Loaded {...data}>
+        {({ engagements, byoc, badge }) => {
+          const waiting = byoc.filter(b => b.status === 'pending_approval');
+          const open = byoc.filter(b => b.status === 'sent');
+          return (
+            <div className="flex flex-col gap-3.5">
+              {!badge && <Note tone="accent" icon="info">Complete your profile and send a verification document so customers can see who you are. <Link className="font-semibold underline" to="/app/profile">Profile and verification</Link></Note>}
+              {badge === 'Verification expired' && <Note tone="warn" icon="warn">Your verification has expired. <Link className="font-semibold underline" to="/app/profile">Send a current document</Link></Note>}
+              <div className="grid gap-3 sm:grid-cols-3">
+                {[
+                  { to: '/app/customers', label: 'Shared engagements', n: engagements.length, icon: Briefcase },
+                  { to: '/app/customers', label: 'Invitations waiting for approval', n: waiting.length, icon: ShieldCheck },
+                  { to: '/app/customers', label: 'Invitations with customers', n: open.length, icon: Send },
+                ].map(t => (
+                  <Link key={t.label} to={t.to} className="rounded-2xl border-[0.5px] border-gv-line bg-gv-card p-4 shadow-gv-sm hover:border-gv-accent">
+                    <t.icon className="h-5 w-5 text-gv-accent" aria-hidden />
+                    <div className="gv-display mt-2 text-[32px] font-[650] tabular-nums">{t.n}</div>
+                    <div className="text-[14px] text-gv-fg2">{t.label}</div>
+                  </Link>
+                ))}
+              </div>
+              <SharedList engagements={engagements} />
+            </div>
+          );
+        }}
+      </Loaded>
+    </>
+  );
+}
+
+function SharedList({ engagements }: { engagements: Awaited<ReturnType<typeof supplierEngagements>> }) {
+  return (
+    <Panel pad={false}>
+      <h2 className="px-3.5 pt-3 text-[15.5px] font-semibold">Shared with you</h2>
+      {engagements.length === 0 && <p className="px-3.5 pb-3.5 pt-1 text-gv-fg3">Nothing yet. A customer shares engagements when it invites you, or bring a customer yourself.</p>}
+      {engagements.map(e => (
+        <Link key={e.id} to={`/app/customers/engagements/${e.id}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b-[0.5px] border-gv-line px-3.5 py-3 last:border-b-0 hover:bg-gv-sunk">
+          <span className="min-w-0"><b className="block truncate">{e.customer} · {e.title}</b><span className="block text-[13.5px] text-gv-fg3">{e.ref} · {ENGAGEMENT_TYPE[e.engagement_type] ?? e.engagement_type}</span></span>
+          <Chip tone={STATUS_TONE[e.status]}>{cap(e.status)}</Chip>
+        </Link>
+      ))}
+    </Panel>
+  );
+}
+
+/** Customers: shared engagements and BYOC invitations. */
+export function Customers() {
+  const ws = useWorkspace()!;
+  const tenant = ws.workspace.id;
+  const navigate = useNavigate();
+  const shared = useLoad(() => supplierEngagements(tenant), [tenant]);
+  const byoc = useLoad(() => listByoc(tenant), [tenant]);
+  const canEdit = ws.hasRole('org_admin', 'engagement_owner');
+  return (
+    <>
+      <PageHeader title="Customers" sub="Engagements customers share with you, and customers you are bringing to Collabov."
+                  aside={canEdit && <Btn variant="primary" icon={<Plus />} onClick={() => navigate('/app/customers/byoc/new')}>Bring a customer</Btn>} />
+      <div className="flex flex-col gap-3.5">
+        <Loaded {...shared}>{l => <SharedList engagements={l} />}</Loaded>
+        <Panel pad={false}>
+          <h2 className="px-3.5 pt-3 text-[15.5px] font-semibold">Customers you are bringing</h2>
+          <Loaded {...byoc} empty={l => l.length === 0 && 'Prepare an engagement for an existing customer: scope, service levels, contacts and team. They review it section by section and only keep what they accept.'}>
+            {l => <>{l.map(b => (
+              <Link key={b.id} to={`/app/customers/byoc/${b.id}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b-[0.5px] border-gv-line px-3.5 py-3 last:border-b-0 hover:bg-gv-sunk">
+                <span className="min-w-0"><b className="block truncate">{b.customer_org_name} · {b.title}</b><span className="block text-[13.5px] text-gv-fg3">Contract {b.contract_ref} · {b.contact_email}{b.expires_at && b.status === 'sent' ? ` · open until ${fmtDate(b.expires_at)}` : ''}</span></span>
+                <Chip tone={BYOC_TONE[b.status]}>{BYOC_LABEL[b.status]}</Chip>
+              </Link>
+            ))}</>}
+          </Loaded>
+        </Panel>
+      </div>
+    </>
+  );
+}
+
+/** Create or edit a BYOC draft; submit, approve, send back, withdraw. */
+export function ByocEditor() {
+  const { id } = useParams();
+  const ws = useWorkspace()!;
+  const loaded = useLoad(async () => (id ? getByoc(id) : null), [id]);
+  return (
+    <>
+      <Link to="/app/customers" className="mb-2 inline-block text-[14px] text-gv-accent hover:underline">← Customers</Link>
+      {id ? <Loaded {...loaded}>{b => b && <ByocForm key={b.id + b.status} tenant={ws.workspace.id} initial={b} reload={loaded.reload} />}</Loaded>
+          : <ByocForm tenant={ws.workspace.id} initial={null} reload={() => {}} />}
+    </>
+  );
+}
+
+function ByocForm({ tenant, initial, reload }: { tenant: string; initial: Byoc | null; reload: () => void }) {
+  const ws = useWorkspace()!;
+  const { toast } = useShell();
+  const navigate = useNavigate();
+  const { name } = useMembers(tenant);
+  const act = useAction(toast);
+  const [f, setF] = useState<ByocInput>(initial ? {
+    customer_org_name: initial.customer_org_name, contact_email: initial.contact_email, contract_ref: initial.contract_ref, start_date: initial.start_date,
+    engagement_type: initial.engagement_type, title: initial.title, sections: { ...EMPTY_SECTIONS, ...initial.sections },
+  } : { customer_org_name: '', contact_email: '', contract_ref: '', start_date: '', engagement_type: 'managed_service', title: '', sections: EMPTY_SECTIONS });
+  const [link, setLink] = useState<string | null>(null);
+  const [soleConfirm, setSoleConfirm] = useState(false);
+  const [sendingBack, setSendingBack] = useState(false);
+  const status = initial?.status ?? 'draft';
+  const editable = status === 'draft' && ws.hasRole('org_admin', 'engagement_owner');
+  const isAdmin = ws.hasRole('org_admin');
+  const mine = initial?.submitted_by === ws.userId;
+  const setSec = <K extends keyof ByocSections>(k: K, v: ByocSections[K]) => setF(p => ({ ...p, sections: { ...p.sections, [k]: v } }));
+
+  const save = async (e?: FormEvent) => {
+    e?.preventDefault();
+    for (const [k, label] of [['customer_org_name', 'customer organisation'], ['contact_email', 'contact work email'], ['contract_ref', 'contract reference'], ['start_date', 'start date'], ['title', 'engagement title']] as const) {
+      if (!String(f[k]).trim()) { act.setError(`Enter the ${label}.`); return null; }
+    }
+    let saved: string | null = null;
+    await act.run(async () => { saved = await saveByoc(tenant, initial?.id ?? null, { ...f, contact_email: f.contact_email.trim() }); }, 'Draft saved');
+    if (saved && !initial) navigate(`/app/customers/byoc/${saved}`, { replace: true });
+    else if (saved) reload();
+    return saved;
+  };
+
+  return (
+    <div className="flex flex-col gap-3.5">
+      <PageHeader title={initial ? `${initial.customer_org_name} · ${initial.title}` : 'Bring a customer'}
+                  sub="Only for a customer you already work with. Everything here is marked supplier-provided until they accept it."
+                  aside={initial && <Chip tone={BYOC_TONE[status]}>{BYOC_LABEL[status]}</Chip>} />
+      {status === 'accepted' && <Note tone="good" icon="info">Accepted {fmtDate(initial?.accepted_at)}. Sections kept: {Object.entries(initial?.section_decisions ?? {}).filter(([, v]) => v).map(([k]) => k.replace('_', ' ')).join(', ') || 'none'}.</Note>}
+      {status === 'declined' && <Note tone="bad" icon="warn">Declined{initial?.decline_reason ? `: ${initial.decline_reason}` : ''}.</Note>}
+      {status === 'pending_approval' && <Note tone="warn" icon="info">Submitted by {name(initial?.submitted_by)} {fmtDate(initial?.submitted_at)}. A supplier admin approves it before it is sent.</Note>}
+      {status === 'sent' && <Note tone="accent" icon="info">Sent to {initial?.contact_email}. Open until {fmtDate(initial?.expires_at)}; one reminder goes at day 7.</Note>}
+      <Panel>
+        <form onSubmit={save} className="grid gap-3 md:grid-cols-2">
+          <Field label="Customer organisation"><input className={inputClass} disabled={!editable} value={f.customer_org_name} onChange={e => setF({ ...f, customer_org_name: e.target.value })} /></Field>
+          <Field label="Contact work email"><input type="email" className={inputClass} disabled={!editable} value={f.contact_email} onChange={e => setF({ ...f, contact_email: e.target.value })} /></Field>
+          <Field label="Engagement title"><input className={inputClass} disabled={!editable} value={f.title} onChange={e => setF({ ...f, title: e.target.value })} /></Field>
+          <Field label="Contract reference"><input className={inputClass} disabled={!editable} value={f.contract_ref} onChange={e => setF({ ...f, contract_ref: e.target.value })} /></Field>
+          <Field label="Working together since"><input type="date" className={inputClass} disabled={!editable} value={f.start_date} onChange={e => setF({ ...f, start_date: e.target.value })} /></Field>
+          <Field label="Engagement type">
+            <select className={inputClass} disabled={!editable} value={f.engagement_type} onChange={e => setF({ ...f, engagement_type: e.target.value })}>
+              {Object.entries(ENGAGEMENT_TYPE).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+            </select>
+          </Field>
+        </form>
+      </Panel>
+      <LinesSection lines={f.sections.sow_lines} editable={editable} onChange={v => setSec('sow_lines', v)} />
+      <ListSection<ByocSla> title="Service levels" rows={f.sections.slas} editable={editable} onChange={v => setSec('slas', v)}
+        fields={[['name', 'Measure'], ['target', 'Target'], ['measure', 'How it is measured']]} blank={{ name: '', target: '', measure: '' }} />
+      <ListSection<ByocContact> title="Customer contacts (business details only)" rows={f.sections.contacts} editable={editable} onChange={v => setSec('contacts', v)}
+        fields={[['name', 'Name'], ['email', 'Work email'], ['role', 'Role']]} blank={{ name: '', email: '', role: '' }} />
+      <ListSection<ByocTeam> title="Your team" rows={f.sections.team} editable={editable} onChange={v => setSec('team', v)}
+        fields={[['name', 'Name'], ['role', 'Role']]} blank={{ name: '', role: '' }} />
+
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {editable && initial && <Btn variant="ghost-danger" icon={<Trash2 />} onClick={() => void act.run(() => deleteByoc(initial.id), 'Draft deleted').then(ok => { if (ok) navigate('/app/customers'); })}>Delete draft</Btn>}
+        {editable && <Btn onClick={() => void save()} disabled={act.busy}>Save draft</Btn>}
+        {editable && <Btn variant="primary" disabled={act.busy} onClick={async () => { const s = await save(); if (s) await act.run(() => submitByoc(s), 'Sent to your admin for approval').then(ok => { if (ok) void reload(); }); }}>Submit for approval</Btn>}
+        {status === 'pending_approval' && isAdmin && (
+          <>
+            {mine && <Checkbox checked={soleConfirm} onChange={setSoleConfirm} label="I am the only admin and I approve my own invitation" showLabel />}
+            <Btn onClick={() => setSendingBack(true)}>Send back</Btn>
+            <Btn variant="primary" disabled={act.busy || (mine && !soleConfirm)} onClick={() => void act.run(async () => { setLink(await approveByoc(initial!.id, soleConfirm)); }, 'Approved and sent').then(ok => { if (ok) void reload(); })}>Approve and send</Btn>
+          </>
+        )}
+        {(status === 'pending_approval' || status === 'sent') && ws.hasRole('org_admin', 'engagement_owner') && <Btn variant="ghost-danger" onClick={() => void act.run(() => withdrawByoc(initial!.id), 'Withdrawn').then(ok => { if (ok) void reload(); })}>Withdraw</Btn>}
+        {status === 'sent' && <Btn icon={<Copy />} onClick={() => void act.run(async () => { const l = await byocLink(initial!.id); setLink(l); if (l) await navigator.clipboard?.writeText(l).catch(() => {}); }, 'Link copied')}>Copy link</Btn>}
+        {(status === 'withdrawn' || status === 'expired') && <Btn onClick={() => void act.run(() => reopenByoc(initial!.id), 'Back to draft').then(ok => { if (ok) void reload(); })}>Reopen as draft</Btn>}
+      </div>
+      {link && <Field label="Link for your customer"><input readOnly className={inputClass} value={link} onFocus={e => e.target.select()} /></Field>}
+      {sendingBack && <ReasonForm label="What needs to change?" cta="Send back" onCancel={() => setSendingBack(false)} onSubmit={async note => { await sendBackByoc(initial!.id, note); setSendingBack(false); toast('Sent back'); reload(); }} />}
+      <ErrorLine error={act.error} />
+    </div>
+  );
+}
+
+function LinesSection({ lines, editable, onChange }: { lines: ByocLine[]; editable: boolean; onChange: (v: ByocLine[]) => void }) {
+  const blank: ByocLine = { ref: `L${lines.length + 1}`, line_type: 'service', title: '', price_basis: 'fixed', amount: null, acceptance_criteria: '' };
+  const [draft, setDraft] = useState<ByocLine>(blank);
+  const [err, setErr] = useState('');
+  const add = () => {
+    if (!draft.title.trim()) { setErr('Give the line a title.'); return; }
+    if ((draft.line_type === 'deliverable' || draft.line_type === 'milestone') && !draft.acceptance_criteria?.trim()) { setErr('Deliverables and milestones need acceptance criteria.'); return; }
+    if (lines.some(l => l.ref === draft.ref)) { setErr(`There is already a line ${draft.ref}.`); return; }
+    onChange([...lines, { ...draft, title: draft.title.trim() }]); setDraft({ ...blank, ref: `L${lines.length + 2}` }); setErr('');
+  };
+  const total = lines.reduce((n, l) => n + lineValue({ price_basis: l.price_basis === 'unit' ? 'unit' : 'fixed', amount: l.amount ?? null, rate: l.rate ?? null, quantity: l.quantity ?? null }), 0);
+  return (
+    <Panel pad={false}>
+      <div className="flex items-center justify-between px-3.5 py-3"><h2 className="text-[15.5px] font-semibold">Scope lines</h2><span className="text-[14px] text-gv-fg2">Total <b>{money(total)}</b></span></div>
+      {lines.length > 0 && (
+        <div className="overflow-x-auto">
+          <table className="w-full text-[14px]">
+            <thead><tr><th className={th}>Ref</th><th className={th}>Line</th><th className={th}>Acceptance</th><th className={th}>Value</th>{editable && <th className={th}><span className="sr-only">Remove</span></th>}</tr></thead>
+            <tbody>{lines.map((l, i) => (
+              <tr key={l.ref}>
+                <td className={td}>{l.ref}</td>
+                <td className={td}><b>{l.title}</b><span className="block text-[13px] text-gv-fg3">{LINE_TYPE[l.line_type as LineType] ?? l.line_type}{l.price_basis === 'unit' ? ` · ${money(l.rate)} × ${l.quantity} ${l.unit ?? ''}` : ''}</span></td>
+                <td className={cx(td, 'text-gv-fg2')}>{l.acceptance_criteria || '—'}</td>
+                <td className={td}>{money(l.price_basis === 'unit' ? (l.rate ?? 0) * (l.quantity ?? 0) : l.amount ?? 0)}</td>
+                {editable && <td className={td}><button type="button" aria-label={`Remove ${l.ref}`} className="text-gv-fg3 hover:text-gv-bad" onClick={() => onChange(lines.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></button></td>}
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+      )}
+      {editable && (
+        <div className="grid gap-2.5 border-t-[0.5px] border-gv-line p-3.5 md:grid-cols-4">
+          <Field label="Ref"><input className={inputClass} value={draft.ref} onChange={e => setDraft({ ...draft, ref: e.target.value })} /></Field>
+          <Field label="Line type">
+            <select className={inputClass} value={draft.line_type} onChange={e => setDraft({ ...draft, line_type: e.target.value })}>
+              {Object.entries(LINE_TYPE).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+            </select>
+          </Field>
+          <div className="md:col-span-2"><Field label="Line title"><input className={inputClass} value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })} /></Field></div>
+          <Field label="Pricing">
+            <select className={inputClass} value={draft.price_basis} onChange={e => setDraft({ ...draft, price_basis: e.target.value as 'fixed' | 'unit' })}>
+              <option value="fixed">Fixed price</option><option value="unit">Rate × quantity</option>
+            </select>
+          </Field>
+          {draft.price_basis === 'fixed'
+            ? <Field label="Amount (£)"><input type="number" min={0} className={inputClass} value={draft.amount ?? ''} onChange={e => setDraft({ ...draft, amount: e.target.value === '' ? null : Number(e.target.value) })} /></Field>
+            : <>
+                <Field label="Rate (£)"><input type="number" min={0} className={inputClass} value={draft.rate ?? ''} onChange={e => setDraft({ ...draft, rate: e.target.value === '' ? null : Number(e.target.value) })} /></Field>
+                <Field label="Quantity"><input type="number" min={0} className={inputClass} value={draft.quantity ?? ''} onChange={e => setDraft({ ...draft, quantity: e.target.value === '' ? null : Number(e.target.value) })} /></Field>
+                <Field label="Unit"><input className={inputClass} value={draft.unit ?? ''} onChange={e => setDraft({ ...draft, unit: e.target.value })} /></Field>
+              </>}
+          <div className="md:col-span-4"><Field label="Acceptance criteria"><input className={inputClass} value={draft.acceptance_criteria ?? ''} onChange={e => setDraft({ ...draft, acceptance_criteria: e.target.value })} /></Field></div>
+          {err && <p role="alert" className="text-[14px] text-gv-bad md:col-span-4">{err}</p>}
+          <div className="flex justify-end md:col-span-4"><Btn icon={<Plus />} onClick={add}>Add line</Btn></div>
+        </div>
+      )}
+    </Panel>
+  );
+}
+
+function ListSection<T extends Record<string, string | undefined>>({ title, rows, editable, onChange, fields, blank }: {
+  title: string; rows: T[]; editable: boolean; onChange: (v: T[]) => void; fields: [keyof T & string, string][]; blank: T;
+}) {
+  const [draft, setDraft] = useState<T>(blank);
+  return (
+    <Panel>
+      <h2 className="mb-2 text-[15.5px] font-semibold">{title}</h2>
+      {rows.length === 0 && !editable && <p className="text-gv-fg3">None.</p>}
+      {rows.map((r, i) => (
+        <div key={i} className="flex items-center gap-2 border-b-[0.5px] border-gv-line py-1.5 text-[14px] last:border-b-0">
+          <span className="min-w-0 flex-1">{fields.map(([k]) => r[k]).filter(Boolean).join(' · ')}</span>
+          {editable && <button type="button" aria-label={`Remove ${r[fields[0][0]]}`} className="text-gv-fg3 hover:text-gv-bad" onClick={() => onChange(rows.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></button>}
+        </div>
+      ))}
+      {editable && (
+        <div className={cx('mt-2 grid gap-2 md:items-end', fields.length === 3 ? 'md:grid-cols-[1fr_1fr_1fr_auto]' : 'md:grid-cols-[1fr_1fr_auto]')}>
+          {fields.map(([k, label]) => <Field key={k} label={`${title.split(' (')[0]}: ${label}`}><input className={inputClass} value={draft[k] ?? ''} onChange={e => setDraft({ ...draft, [k]: e.target.value })} /></Field>)}
+          <Btn icon={<Plus />} onClick={() => { if (!String(draft[fields[0][0]] ?? '').trim()) return; onChange([...rows, draft]); setDraft(blank); }}>Add</Btn>
+        </div>
+      )}
+    </Panel>
+  );
+}
+
+/** A customer engagement as the supplier sees it. */
+export function SupplierEngagementView() {
+  const { id = '' } = useParams();
+  const ws = useWorkspace()!;
+  const { toast } = useShell();
+  const act = useAction(toast);
+  const data = useLoad(async () => {
+    const list = await supplierEngagements(ws.workspace.id);
+    const e = list.find(x => x.id === id);
+    if (!e) throw new Error('This engagement is not shared with you.');
+    const [versions, orders, actions] = await Promise.all([listSowVersions(id), listWorkOrders(id), listMobilisation(id)]);
+    const current = versions.find(v => v.status === 'approved') ?? versions[0] ?? null;
+    const lines = current ? await listSowLines(current.id) : [];
+    return { e, current, lines, orders, actions };
+  }, [id, ws.workspace.id]);
+  return (
+    <>
+      <Link to="/app/customers" className="mb-2 inline-block text-[14px] text-gv-accent hover:underline">← Customers</Link>
+      <Loaded {...data}>
+        {({ e, current, lines, orders, actions }) => (
+          <div className="flex flex-col gap-3.5">
+            <PageHeader eyebrow={e.customer} title={`${e.ref} · ${e.title}`} aside={<Chip tone={STATUS_TONE[e.status]}>{cap(e.status)}</Chip>} />
+            <Panel><KV rows={[['Type', ENGAGEMENT_TYPE[e.engagement_type] ?? e.engagement_type], ['Dates', `${fmtDate(e.start_date)} to ${fmtDate(e.end_date)}`], ['Go-live', fmtDate(e.go_live_date)]]} /></Panel>
+            <Panel pad={false}>
+              <h2 className="px-3.5 pt-3 text-[15.5px] font-semibold">Scope {current ? `(SOW v${current.version}, ${current.status})` : ''}</h2>
+              {lines.length === 0 ? <p className="px-3.5 pb-3.5 pt-1 text-gv-fg3">No agreed scope shared yet.</p> : lines.map(l => (
+                <div key={l.id} className="border-b-[0.5px] border-gv-line px-3.5 py-2.5 last:border-b-0">
+                  <b>{l.ref} · {l.title}</b> <span className="text-gv-fg3">· {LINE_TYPE[l.line_type]} · {money(lineValue(l))}</span>
+                  {l.acceptance_criteria && <span className="block text-[13.5px] text-gv-fg2">Acceptance: {l.acceptance_criteria}</span>}
+                </div>
+              ))}
+            </Panel>
+            <Panel pad={false}>
+              <h2 className="px-3.5 pt-3 text-[15.5px] font-semibold">Work orders</h2>
+              {orders.length === 0 && <p className="px-3.5 pb-3.5 pt-1 text-gv-fg3">None issued.</p>}
+              {orders.map(o => (
+                <div key={o.id} className="flex flex-wrap items-center gap-2 border-b-[0.5px] border-gv-line px-3.5 py-2.5 last:border-b-0">
+                  <span className="min-w-0 flex-1"><b>{o.ref} · {o.title}</b><span className="block text-[13.5px] text-gv-fg3">{money(o.value)}{o.start_date ? ` · starts ${fmtDate(o.start_date)}` : ''}</span></span>
+                  <Chip tone={o.status === 'issued' ? 'warn' : 'good'}>{cap(o.status)}</Chip>
+                  {o.status === 'issued' && <Btn size="sm" variant="primary" onClick={() => void act.run(() => supplierAcceptWorkOrder(o.id), 'Work order accepted').then(ok => { if (ok) void data.reload(); })}>Accept work order</Btn>}
+                </div>
+              ))}
+            </Panel>
+            <Panel pad={false}>
+              <h2 className="px-3.5 pt-3 text-[15.5px] font-semibold">Your mobilisation actions</h2>
+              {actions.length === 0 && <p className="px-3.5 pb-3.5 pt-1 text-gv-fg3">None assigned to you.</p>}
+              {actions.map(a => (
+                <div key={a.id} className="flex items-center gap-2 border-b-[0.5px] border-gv-line px-3.5 py-2.5 last:border-b-0">
+                  <span className="min-w-0 flex-1"><b className={cx(a.status === 'done' && 'text-gv-fg3 line-through')}>{a.title}</b><span className="block text-[13.5px] text-gv-fg3">due {fmtDate(a.due_date)}{a.mandatory ? ' · mandatory' : ''}</span></span>
+                  <Checkbox checked={a.status === 'done'} label={`Done: ${a.title}`} onChange={v => void act.run(() => supplierCompleteAction(a.id, v)).then(ok => { if (ok) void data.reload(); })} />
+                </div>
+              ))}
+            </Panel>
+            <ErrorLine error={act.error} />
+          </div>
+        )}
+      </Loaded>
+    </>
+  );
+}

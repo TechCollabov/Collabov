@@ -13,7 +13,8 @@ import { SUPPLIER_CUSTOMERS } from './data';
 import { Avatar, Epi } from './ui';
 import { gov, useWorkspace } from './workspace';
 import { cx, spring, softSpring } from './lib';
-import { CREATE_LIVE, LIVE_SCREENS, MORE_LIVE, NAV_LIVE } from './live/nav';
+import { CREATE_LIVE, CREATE_SUPPLIER_LIVE, LIVE_SCREENS, MORE_LIVE, MORE_SUPPLIER_LIVE, NAV_LIVE, NAV_SUPPLIER_LIVE, PLATFORM_LEAF, SUPPLIER_SCREENS } from './live/nav';
+import { isPlatformAdmin } from './live/supplierSideApi';
 import { LiveNotifications } from './live/Notifications';
 import './theme.css';
 
@@ -188,8 +189,15 @@ export default function Shell() {
   const location = useLocation();
   const navigate = useNavigate();
   const outlet = useOutlet();
-  const supplier = isSupplierPath(location.pathname);
   const ws = useWorkspace();
+  // In the preview, /app/supplier/* shows the example supplier view.
+  const supplier = !ws && isSupplierPath(location.pathname);
+  const liveSupplier = ws?.workspace.kind === 'supplier';
+  const [platformStaff, setPlatformStaff] = useState(false);
+  useEffect(() => { if (ws) void isPlatformAdmin().then(setPlatformStaff).catch(() => {}); }, [ws]);
+  const liveNav = liveSupplier ? NAV_SUPPLIER_LIVE : NAV_LIVE;
+  const liveMore = [...(liveSupplier ? MORE_SUPPLIER_LIVE : MORE_LIVE), ...(platformStaff ? [PLATFORM_LEAF] : [])];
+  const liveScreens = liveSupplier ? [...SUPPLIER_SCREENS, ...LIVE_SCREENS.filter(x => x.path.startsWith('/app/platform'))] : LIVE_SCREENS;
   const orgName = ws?.workspace.name ?? 'Halden Group';
   const [accountOpen, setAccountOpen] = useState(false);
 
@@ -281,11 +289,11 @@ export default function Shell() {
     [toast, approvalsWaiting, supplierCustomer],
   );
 
-  const screen = screenFor(location.pathname, sample ? SCREENS : LIVE_SCREENS);
+  const screen = screenFor(location.pathname, sample ? SCREENS : liveScreens);
   const title = supplier && location.pathname === P.supplierHome ? `Home · ${supplierCustomer}` : screen.title;
   // Tabbed screens change the URL but should not re-animate the whole screen.
   const transitionKey = Object.keys(TAB_ROOTS).find(p => location.pathname.startsWith(p)) ?? location.pathname;
-  const createActions = supplier ? CREATE_SUPPLIER : sample ? CREATE_CUSTOMER : CREATE_LIVE;
+  const createActions = supplier ? CREATE_SUPPLIER : sample ? CREATE_CUSTOMER : liveSupplier ? CREATE_SUPPLIER_LIVE : CREATE_LIVE;
 
   const ask = (q: string) => {
     setCommandOpen(false);
@@ -375,9 +383,9 @@ export default function Shell() {
           </div>
 
           <SideNav
-            key={supplier ? 'supplier' : 'customer'}
-            entries={supplier ? NAV_SUPPLIER : sample ? NAV_CUSTOMER : NAV_LIVE}
-            more={supplier ? MORE_SUPPLIER : sample ? MORE_CUSTOMER : MORE_LIVE}
+            key={supplier || liveSupplier ? 'supplier' : 'customer'}
+            entries={supplier ? NAV_SUPPLIER : sample ? NAV_CUSTOMER : liveNav}
+            more={supplier ? MORE_SUPPLIER : sample ? MORE_CUSTOMER : liveMore}
             pathname={location.pathname}
             approvalsWaiting={approvalsWaiting}
             sample={sample}
@@ -522,7 +530,7 @@ export default function Shell() {
         <AnimatePresence>
           {commandOpen && (
             <CommandBar
-              screens={sample ? SCREENS : LIVE_SCREENS}
+              screens={sample ? SCREENS : liveScreens}
               actions={createActions}
               onClose={() => setCommandOpen(false)}
               onGo={p => { setCommandOpen(false); navigate(p); }}

@@ -1,11 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { Building2, LogOut } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { cx, inputClass, softSpring } from './lib';
-import { Btn, Field, Note } from './ui';
+import { Btn, Field, Note, OptionCard } from './ui';
 import { AcceptInvitation, pendingJoin } from './live/Join';
+import { AcceptSupplierInvite, ReviewByoc, pendingLink, type PendingLink } from './live/Links';
 
 /** The gov schema (organisations, approvals, contracts) behind row-level security. */
 export const gov = supabase.schema('gov');
@@ -74,9 +76,11 @@ type LoadState =
  */
 export function WorkspaceGate({ children }: { children: ReactNode }) {
   const { user, signOut } = useAuth();
+  const navigate = useNavigate();
   const [state, setState] = useState<LoadState>({ status: 'loading' });
   const [currentId, setCurrentId] = useState<string | null>(readCurrent);
   const [joinToken, setJoinToken] = useState<string | null>(pendingJoin.get);
+  const [pending, setPending] = useState<PendingLink | null>(pendingLink.get);
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -151,6 +155,22 @@ export function WorkspaceGate({ children }: { children: ReactNode }) {
       </FirstRunFrame>
     );
   }
+  if (pending) {
+    const finish = (t: string | null, path?: string) => {
+      setPending(null);
+      if (path) navigate(path, { replace: true });
+      if (t) { switchTo(t); setState({ status: 'loading' }); load(); }
+    };
+    return pending.kind === 'supplier' ? (
+      <FirstRunFrame title="A customer invited you" onSignOut={signOut}>
+        <AcceptSupplierInvite token={pending.token} workspaces={state.workspaces} onDone={finish} />
+      </FirstRunFrame>
+    ) : (
+      <FirstRunFrame title="Review the engagement your supplier prepared" onSignOut={signOut} wide>
+        <ReviewByoc token={pending.token} workspaces={state.workspaces} onDone={finish} />
+      </FirstRunFrame>
+    );
+  }
   if (!api) {
     return (
       <CreateWorkspace
@@ -163,10 +183,10 @@ export function WorkspaceGate({ children }: { children: ReactNode }) {
   return <WorkspaceContext.Provider value={api}>{children}</WorkspaceContext.Provider>;
 }
 
-function FirstRunFrame({ title, sub, children, onSignOut }: { title: string; sub?: string; children: ReactNode; onSignOut: () => Promise<void> }) {
+function FirstRunFrame({ title, sub, children, onSignOut, wide }: { title: string; sub?: string; children: ReactNode; onSignOut: () => Promise<void>; wide?: boolean }) {
   return (
     <div className="gv fixed inset-0 overflow-y-auto bg-gv-win">
-      <div className="mx-auto flex min-h-full max-w-[520px] flex-col justify-center px-4 py-10">
+      <div className={cx('mx-auto flex min-h-full flex-col justify-center px-4 py-10', wide ? 'max-w-[720px]' : 'max-w-[520px]')}>
         <motion.div
           initial={{ opacity: 0, y: 14, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -190,6 +210,7 @@ function FirstRunFrame({ title, sub, children, onSignOut }: { title: string; sub
 
 function CreateWorkspace({ suggested, onCreated, onSignOut }: { suggested: string; onCreated: (id: string) => void; onSignOut: () => Promise<void> }) {
   const [name, setName] = useState(suggested);
+  const [kind, setKind] = useState<'customer' | 'supplier'>('customer');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -198,7 +219,7 @@ function CreateWorkspace({ suggested, onCreated, onSignOut }: { suggested: strin
     if (!name.trim()) return;
     setBusy(true);
     setError(null);
-    const { data, error: rpcError } = await gov.rpc('create_tenant', { p_name: name.trim() });
+    const { data, error: rpcError } = await gov.rpc('create_tenant', { p_name: name.trim(), p_kind: kind });
     setBusy(false);
     if (rpcError) setError(explain(rpcError));
     else onCreated(data as string);
@@ -211,6 +232,10 @@ function CreateWorkspace({ suggested, onCreated, onSignOut }: { suggested: strin
       onSignOut={onSignOut}
     >
       <form onSubmit={submit} className="flex flex-col gap-4">
+        <div className="grid gap-2 sm:grid-cols-2" role="group" aria-label="Organisation type">
+          <OptionCard selected={kind === 'customer'} onSelect={() => setKind('customer')} title="We buy IT services" description="Govern your suppliers and contracts" />
+          <OptionCard selected={kind === 'supplier'} onSelect={() => setKind('supplier')} title="We are a supplier" description="Work with your customers on Collabov" />
+        </div>
         <Field label="Organisation name">
           <input className={cx(inputClass)} value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Halden Group" autoFocus maxLength={120} required />
         </Field>

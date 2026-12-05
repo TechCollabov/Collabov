@@ -92,13 +92,14 @@ export function PageHeader({ eyebrow, title, sub, size = 'l', aside }: { eyebrow
   );
 }
 
-type NoteTone = 'neutral' | 'warn' | 'bad' | 'ai' | 'accent';
+type NoteTone = 'neutral' | 'warn' | 'bad' | 'ai' | 'accent' | 'good';
 const noteTone: Record<NoteTone, string> = {
   neutral: 'bg-gv-sunk text-gv-fg2',
   warn: 'bg-gv-warn-soft text-gv-warn',
   bad: 'bg-gv-bad-soft text-gv-bad',
   ai: 'bg-gv-ai-soft text-gv-ai',
   accent: 'bg-gv-accent-soft text-gv-accent',
+  good: 'bg-gv-good-soft text-gv-good',
 };
 const noteIcon = { info: Info, warn: AlertTriangle, shield: ShieldCheck, mail: Mail, clock: Clock };
 export function Note({ tone = 'neutral', icon = 'info', children, className }: { tone?: NoteTone; icon?: keyof typeof noteIcon; children: ReactNode; className?: string }) {

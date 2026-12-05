@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Plus, Search } from 'lucide-react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Copy, Plus, Search } from 'lucide-react';
 import { useWorkspace } from '../workspace';
 import { useShell } from '../context';
 import { Btn, Checkbox, Chip, Field, KV, Note, PageHeader, Panel, Tabs } from '../ui';
@@ -11,6 +11,8 @@ import {
   listEngagements, listSuppliers, recordScreening, updateOnboardingItem, type OnboardingItem, type Screening, type Supplier,
 } from './suppliersApi';
 import { ErrorLine, Loaded, MemberSelect, ReasonForm, useAction } from './parts';
+import { inviteSupplier, latestSupplierInvitation, revokeSupplierInvitation, supplierInvitationLink } from './supplierSideApi';
+import type { Engagement } from './suppliersApi';
 
 const TIER_TONE = { low: 'neutral', medium: 'warn', high: 'bad', critical: 'bad' } as const;
 
@@ -72,9 +74,10 @@ export function AddSupplierLive() {
   const navigate = useNavigate();
   const { members } = useMembers(tenant);
   const act = useAction(toast);
+  const [params] = useSearchParams();
   const [existing, setExisting] = useState(true);
   const [f, setF] = useState({
-    name: '', company_number: '', vat_number: '', domain: '', supplier_type: 'msp', risk_tier: 'medium', personal_data: false,
+    name: params.get('name') ?? '', company_number: '', vat_number: '', domain: '', supplier_type: 'msp', risk_tier: 'medium', personal_data: false,
     relationship_since: '', contact_name: '', contact_email: '', owner_user: ws.userId ?? '',
   });
   const [dupes, setDupes] = useState<{ id: string; name: string; matched_on: string }[]>([]);
@@ -219,7 +222,7 @@ export function SupplierDetail() {
                           </>
                         ) : (
                           <>
-                            <Btn size="sm" onClick={() => void act.run(() => recordScreening(s.id, 'clear'), 'Screening recorded as clear').then(ok => ok && reload())}>Record clear</Btn>
+                            <Btn size="sm" onClick={() => void act.run(() => recordScreening(s.id, 'clear'), 'Screening recorded as clear').then(ok => { if (ok) void reload(); })}>Record clear</Btn>
                             <Btn size="sm" onClick={() => setScreening('possible_match')}>Record possible match</Btn>
                           </>
                         )}
@@ -251,7 +254,7 @@ export function SupplierDetail() {
                     {openMandatory.length ? `${openMandatory.length} mandatory item${openMandatory.length === 1 ? '' : 's'} still open. Approve with conditions to give each a due date.` : 'Every mandatory item is complete.'}
                   </p>
                   <div className="flex flex-wrap gap-2">
-                    <Btn variant="primary" disabled={openMandatory.length > 0} onClick={() => void act.run(() => decideOnboarding(s.id, 'approved'), 'Supplier approved').then(ok => ok && reload())}>Approve</Btn>
+                    <Btn variant="primary" disabled={openMandatory.length > 0} onClick={() => void act.run(() => decideOnboarding(s.id, 'approved'), 'Supplier approved').then(ok => { if (ok) void reload(); })}>Approve</Btn>
                     <Btn onClick={() => setDeciding('conditional')}>Approve with conditions</Btn>
                     <Btn variant="danger" onClick={() => setDeciding('rejected')}>Reject</Btn>
                   </div>
@@ -264,6 +267,7 @@ export function SupplierDetail() {
                   )}
                 </Panel>
               )}
+              {s.status !== 'rejected' && <InvitePanel supplier={s} engagements={engagements.data ?? []} canInvite={canEdit} />}
               <Panel>
                 <h2 className="mb-2 flex items-center justify-between text-[15.5px] font-semibold">
                   Engagements
@@ -291,7 +295,7 @@ function ChecklistRow({ item, canEdit, onChanged }: { item: OnboardingItem; canE
   const act = useAction(toast);
   const [expiry, setExpiry] = useState(item.expires_on ?? '');
   const overdue = item.due_date && !['accepted', 'waived'].includes(item.status) && item.due_date < new Date().toISOString().slice(0, 10);
-  const save = (p: Parameters<typeof updateOnboardingItem>[1], msg: string) => void act.run(() => updateOnboardingItem(item.id, p), msg).then(ok => ok && onChanged());
+  const save = (p: Parameters<typeof updateOnboardingItem>[1], msg: string) => void act.run(() => updateOnboardingItem(item.id, p), msg).then(ok => { if (ok) void onChanged(); });
   return (
     <div className="border-b-[0.5px] border-gv-line py-2.5 last:border-b-0">
       <div className="flex flex-wrap items-center gap-2">
@@ -336,3 +340,59 @@ function AddItem({ onSave, onCancel }: { onSave: (title: string, mandatory: bool
   );
 }
 
+
+const INVITE_TEXT: Record<string, string> = {
+  pending_approval: 'Waiting for a vendor lead to approve sending it.', sent: 'Sent. They see only the engagements you shared, after signing in with the invited email.',
+  accepted: 'They accepted and work with you on Collabov.', declined: 'They declined. You keep governing the engagement yourself.',
+  revoked: 'Withdrawn.', expired: 'Expired before they accepted.', rejected: 'Not approved, so it was never sent.',
+};
+
+/** M01-R05: invite the supplier to take part (optional, needs approval). */
+function InvitePanel({ supplier, engagements, canInvite }: { supplier: Supplier; engagements: Engagement[]; canInvite: boolean }) {
+  const { toast } = useShell();
+  const navigate = useNavigate();
+  const inv = useLoad(() => latestSupplierInvitation(supplier.id), [supplier.id]);
+  const act = useAction(toast);
+  const live = engagements.filter(e => !['closed', 'cancelled'].includes(e.status));
+  const [open, setOpen] = useState(false);
+  const [f, setF] = useState({ email: supplier.contact_email ?? '', share: live.map(e => e.id), message: '' });
+  const [link, setLink] = useState<string | null>(null);
+  const current = inv.data;
+  const pending = current && (current.status === 'pending_approval' || current.status === 'sent');
+  return (
+    <Panel>
+      <h2 className="mb-1 text-[15.5px] font-semibold">Supplier on Collabov</h2>
+      <p className="mb-2 text-[14px] text-gv-fg3">
+        {supplier.participation === 'full_account' ? 'This supplier works with you in its own Collabov workspace.'
+          : current ? INVITE_TEXT[current.status] : 'Optional. Without it you govern everything yourself and the supplier receives nothing.'}
+      </p>
+      {current && pending && (
+        <div className="flex flex-wrap gap-2">
+          {current.status === 'pending_approval' && current.approval_request_id && <Btn size="sm" onClick={() => navigate(`/app/approvals/${current.approval_request_id}`)}>Open approval</Btn>}
+          {current.status === 'sent' && <Btn size="sm" icon={<Copy />} onClick={() => void act.run(async () => { const l = await supplierInvitationLink(current.id); setLink(l); if (l) await navigator.clipboard?.writeText(l).catch(() => {}); }, 'Link copied')}>Copy link</Btn>}
+          {canInvite && <Btn size="sm" variant="ghost-danger" onClick={() => void act.run(() => revokeSupplierInvitation(current.id), 'Invitation withdrawn').then(ok => { if (ok) void inv.reload(); })}>Withdraw</Btn>}
+        </div>
+      )}
+      {link && <input readOnly aria-label="Invitation link" className={cx(inputClass, 'mt-2')} value={link} onFocus={e => e.target.select()} />}
+      {canInvite && !pending && supplier.participation !== 'full_account' && (open ? (
+        <form className="mt-2 flex flex-col gap-2.5" onSubmit={e => {
+          e.preventDefault();
+          if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())) { act.setError('Enter the supplier contact\'s work email.'); return; }
+          void act.run(() => inviteSupplier(supplier.id, f.email.trim(), f.share, f.message.trim()), 'Invitation sent for approval').then(ok => { if (ok) { setOpen(false); void inv.reload(); } });
+        }}>
+          <Field label="Supplier contact email"><input type="email" className={inputClass} value={f.email} onChange={e => setF({ ...f, email: e.target.value })} /></Field>
+          {live.length > 0 && (
+            <fieldset className="flex flex-col gap-1">
+              <legend className="mb-1 text-[13.5px] font-medium text-gv-fg2">Share these engagements</legend>
+              {live.map(e => <Checkbox key={e.id} checked={f.share.includes(e.id)} label={`${e.ref} · ${e.title}`} showLabel
+                                       onChange={v => setF({ ...f, share: v ? [...f.share, e.id] : f.share.filter(x => x !== e.id) })} />)}
+            </fieldset>
+          )}
+          <Field label="Message (optional)"><input className={inputClass} value={f.message} onChange={e => setF({ ...f, message: e.target.value })} /></Field>
+          <div className="flex justify-end gap-2"><Btn onClick={() => setOpen(false)}>Cancel</Btn><Btn type="submit" variant="primary" disabled={act.busy}>Request approval to invite</Btn></div>
+        </form>
+      ) : <Btn size="sm" onClick={() => setOpen(true)}>Invite to Collabov</Btn>)}
+      <ErrorLine error={act.error} />
+    </Panel>
+  );
+}
