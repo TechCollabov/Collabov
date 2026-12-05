@@ -41,7 +41,7 @@ const DOC_ID = '22222222-2222-4222-8222-222222222222';
 function workspace(roles: MemberRole[] = ['org_admin']): WorkspaceApi {
   const w = { id: TENANT, name: 'Acme Ltd', kind: 'customer', roles };
   return {
-    workspace: w, workspaces: [w], switchTo: () => {}, userName: 'Priya Shah', initials: 'PS', signOut: async () => {},
+    workspace: w, workspaces: [w], switchTo: () => {}, userId: 'u-priya', userName: 'Priya Shah', initials: 'PS', signOut: async () => {},
     hasRole: (...r: MemberRole[]) => r.some(x => roles.includes(x)),
   };
 }

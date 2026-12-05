@@ -307,8 +307,14 @@ export async function addManualItem(p: {
   page?: number | null;
   keyDate?: string | null;
   noticeDays?: number | null;
+  noticeMonths?: number | null;
+  dateType?: string | null;
 }) {
+  const value: Record<string, unknown> = {};
+  if (p.noticeMonths != null) value.notice_months = p.noticeMonths;
+  if (p.dateType) value.date_type = p.dateType;
   const { error } = await gov.from('extracted_items').insert({
+    value,
     tenant_id: p.tenant,
     document_id: p.document,
     kind: p.kind,

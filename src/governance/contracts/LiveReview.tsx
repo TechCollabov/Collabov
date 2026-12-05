@@ -7,6 +7,7 @@ import { useShell } from '../context';
 import { AiCard, Btn, Checkbox, Chip, DrawnCheck, Field, Note, OptionCard, PageHeader, Panel, ProgressBar, Tabs } from '../ui';
 import { cx, inputClass, textareaClass } from '../lib';
 import { P } from '../paths';
+import { DATE_TYPE_LABEL } from '../live/api';
 import {
   DOC_TYPES, KIND_LABEL, KIND_ORDER, activateItems, addManualItem, bulkConfirm, bulkEligible, chooseLatest, confidenceBand, docTypeLabel,
   getDocument, isPending, listDocuments, listFlags, listItems, resolveFlag, reviewItem, signedFileUrl, updateDocument,
@@ -214,7 +215,7 @@ function ReviewDocument({ id }: { id: string }) {
   };
 
   const addItem = () => {
-    const f = { kind: 'obligation' as ItemKind, label: '', value: '', page: '', date: '', notice: '' };
+    const f = { kind: 'obligation' as ItemKind, label: '', value: '', page: '', date: '', notice: '', unit: 'days', dateType: 'renewal' };
     openInspector({
       title: 'Add an item',
       subtitle: doc.title,
@@ -223,7 +224,10 @@ function ReviewDocument({ id }: { id: string }) {
           e.preventDefault();
           void act(() => addManualItem({
             tenant: doc.tenant_id, document: doc.id, kind: f.kind, label: f.label, valueText: f.value,
-            page: f.page ? Number(f.page) : null, keyDate: f.date || null, noticeDays: f.notice === '' ? null : Number(f.notice),
+            page: f.page ? Number(f.page) : null, keyDate: f.date || null,
+            noticeDays: f.notice === '' || f.unit === 'months' ? null : Number(f.notice),
+            noticeMonths: f.notice !== '' && f.unit === 'months' ? Number(f.notice) : null,
+            dateType: f.kind === 'key_date' ? f.dateType : null,
           }), 'Item added for review');
         }}>
           <Field label="Type">
@@ -236,7 +240,20 @@ function ReviewDocument({ id }: { id: string }) {
           <div className="grid grid-cols-3 gap-2.5">
             <Field label="Page"><input type="number" min={1} className={inputClass} onChange={e => (f.page = e.target.value)} /></Field>
             <Field label="Date"><input type="date" className={inputClass} onChange={e => (f.date = e.target.value)} /></Field>
-            <Field label="Notice (days)"><input type="number" min={0} className={inputClass} onChange={e => (f.notice = e.target.value)} /></Field>
+            <Field label="Notice"><input type="number" min={0} className={inputClass} onChange={e => (f.notice = e.target.value)} /></Field>
+          </div>
+          <div className="grid grid-cols-2 gap-2.5">
+            <Field label="Notice in">
+              <select className={inputClass} defaultValue="days" onChange={e => (f.unit = e.target.value)}>
+                <option value="days">Days</option>
+                <option value="months">Calendar months</option>
+              </select>
+            </Field>
+            <Field label="Kind of date">
+              <select className={inputClass} defaultValue="renewal" onChange={e => (f.dateType = e.target.value)}>
+                {Object.entries(DATE_TYPE_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+              </select>
+            </Field>
           </div>
           <Note>Items you add go to review like any other, so a second look is recorded.</Note>
           <div className="flex justify-end gap-2">

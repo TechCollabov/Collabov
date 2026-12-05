@@ -119,8 +119,9 @@ select test.ok((select band_code = 'A' and approver_role = 'vendor_lead' from go
 -- The same amount flagged retrospective routes one band higher (spec P2.3).
 insert into gov.approval_requests (tenant_id, action_type, title, payload, amount, escalate_one_level)
 select v::uuid, 'change_request', 'CR-008 retrospective', '{"days":15}', 9750, true from ids where k = 'tenant';
-select test.ok((select band_code = 'B' and approver_role = 'finance' from gov.approval_requests where title = 'CR-008 retrospective'),
-               'retrospective change routes one band higher (B, finance)');
+select test.ok((select band_code = 'B' and approver_role = 'vendor_lead' and levels = array['vendor_lead', 'finance']::gov.member_role[]
+                from gov.approval_requests where title = 'CR-008 retrospective'),
+               'retrospective change routes one band higher (B: vendor lead, then finance)');
 
 -- Bob cannot approve his own request, by function or by editing status.
 select test.expect_error(format($q$select gov.decide_approval(%L, 'approved', %L)$q$,
@@ -147,17 +148,26 @@ select gov.decide_approval((select v::uuid from ids where k = 'cr'), 'approved',
 select test.ok((select status = 'approved' and decided_by = '00000000-0000-0000-0000-00000000000c'
                 from gov.approval_requests where title like 'CR-007%'), 'vendor lead approves band A request');
 
--- Bob (finance) cannot decide the band-B request? He raised it, so no. Carol lacks the role.
+-- Carol approves level 1 of the band-B request; level 2 needs finance, which
+-- Carol lacks and Bob cannot use because he raised it.
+select gov.decide_approval((select id from gov.approval_requests where title = 'CR-008 retrospective'), 'approved',
+  (select payload_hash from gov.approval_requests where title = 'CR-008 retrospective'));
+-- Bob is the only finance member and raised it, so level 2 routes to the org admin with a flag.
+select test.ok((select status = 'pending' and level = 2 and approver_role = 'org_admin' and routed_to_admin
+                from gov.approval_requests where title = 'CR-008 retrospective'),
+               'level 1 approval moves to level 2; vacant finance routes to the org admin with a flag');
 select test.expect_error(format($q$select gov.decide_approval(%L, 'approved', %L)$q$,
   (select id from gov.approval_requests where title = 'CR-008 retrospective'),
   (select payload_hash from gov.approval_requests where title = 'CR-008 retrospective')),
-  'needs a finance');
+  'needs a decision from an org admin');
 
 -- Changing an approved request voids the approval (spec: payload hash binding).
 select test.login('00000000-0000-0000-0000-00000000000b');
 update gov.approval_requests set payload = '{"days":20,"rate":650}' where title like 'CR-007%';
-select test.ok((select status = 'invalidated' from gov.approval_requests where title like 'CR-007%'),
+select test.ok((select status = 'invalidated' from gov.approval_requests where id = (select v::uuid from ids where k = 'cr')),
                'editing an approved request invalidates it');
+select test.ok((select count(*) = 1 from gov.approval_requests where title like 'CR-007%' and status = 'pending' and payload ->> 'days' = '20'),
+               'an invalidated request is raised again with the new details');
 
 -- Requester may withdraw a pending request.
 update gov.approval_requests set status = 'withdrawn' where title = 'CR-008 retrospective';

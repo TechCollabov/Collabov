@@ -18,13 +18,49 @@ import { ReviewSupplier, SupplierImprove, SupplierInvoices } from './screens/pha
 import PrivacySettings from './screens/PrivacySettings';
 import Architecture from './screens/Architecture';
 import PlanUsage from './screens/PlanUsage';
+import { useWorkspace } from './workspace';
+import LiveHome from './live/Home';
+import LiveApprovals from './live/Approvals';
+import LiveKeyDates from './live/KeyDates';
+import LiveExceptions, { ExceptionDetail as LiveExceptionDetail } from './live/Exceptions';
+import People from './live/People';
+import OrgSettings from './live/OrgSettings';
 
 /**
  * Governance workspace (Phase 1 and Phase 2 screens). Mounted at /app/* through
- * GovernanceRoot, which requires sign-in and an organisation. Screens not yet
- * connected to the backend show example data from ./data.
+ * GovernanceRoot, which requires sign-in and an organisation. In a workspace
+ * only live screens are routed; without one (tests, previews) the example
+ * screens with data from ./data are shown.
  */
 export default function GovernanceApp() {
+  return useWorkspace() ? <LiveApp /> : <PreviewApp />;
+}
+
+/** A real workspace: only screens backed by the database. */
+function LiveApp() {
+  return (
+    <Routes>
+      <Route element={<Shell />}>
+        <Route index element={<LiveHome />} />
+        <Route path="contracts" element={<Navigate to="import" replace />} />
+        <Route path="contracts/import" element={<ImportContracts />} />
+        <Route path="contracts/review" element={<ContractReview />} />
+        <Route path="contracts/review/:documentId" element={<ContractReview />} />
+        <Route path="approvals" element={<LiveApprovals />} />
+        <Route path="approvals/:id" element={<LiveApprovals />} />
+        <Route path="key-dates" element={<LiveKeyDates />} />
+        <Route path="exceptions" element={<LiveExceptions />} />
+        <Route path="exceptions/:id" element={<LiveExceptionDetail />} />
+        <Route path="settings/people" element={<People />} />
+        <Route path="settings/organisation" element={<OrgSettings />} />
+        <Route path="*" element={<Navigate to="/app" replace />} />
+      </Route>
+    </Routes>
+  );
+}
+
+/** The clickable UI preview with example data (no workspace). */
+function PreviewApp() {
   return (
     <Routes>
       <Route element={<Shell />}>
