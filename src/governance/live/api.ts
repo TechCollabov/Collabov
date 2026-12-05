@@ -262,43 +262,69 @@ export async function updateAgreementTerms(id: string, p: { contract_value?: num
 /* ----------------------------- Exceptions ----------------------------- */
 
 export type Severity = 'low' | 'medium' | 'high' | 'critical';
+export type ExceptionStatus = 'detected' | 'triaged' | 'raised' | 'responded' | 'resolved' | 'closed' | 'waived';
+export const EXCEPTION_STATUS: Record<ExceptionStatus, string> = {
+  detected: 'Detected', triaged: 'Triaged', raised: 'Raised to supplier', responded: 'Supplier responded', resolved: 'Resolved', closed: 'Closed', waived: 'Waived',
+};
+export const OPEN_EXCEPTION: ExceptionStatus[] = ['detected', 'triaged', 'raised', 'responded', 'resolved'];
 export interface ExceptionRow {
   id: string; ref: string; kind: string; severity: Severity; title: string; detail: string; owner_user: string | null;
-  entity: string | null; entity_id: string | null; status: 'open' | 'in_progress' | 'closed' | 'waived'; due_at: string | null;
+  entity: string | null; entity_id: string | null; status: ExceptionStatus; due_at: string | null;
   created_at: string; closed_at: string | null; close_note: string | null; created_by: string | null;
+  engagement_id: string | null; supplier_id: string | null; shared_with_supplier: boolean; escalation_level: number; raised_at: string | null;
+  response_due: string | null; supplier_response: string | null; responded_at: string | null; resolution: string | null; resolved_at: string | null;
+  impact_amount: number | null; waiver_reason: string | null; waiver_request_id: string | null; notice_request_id: string | null; triaged_at: string | null;
 }
 export const EXCEPTION_KIND: Record<string, string> = {
   key_date_unactioned: 'Key date not actioned', obligation_overdue: 'Obligation overdue', sla_breach: 'Service level breach',
+  evidence_missing: 'Evidence missing', access_stale: 'Access needs review', issue: 'Issue',
   evidence_overdue: 'Evidence overdue', evidence_rejected: 'Evidence rejected', acceptance_overdue: 'Acceptance overdue',
   mobilisation_overdue: 'Mobilisation overdue', screening_match: 'Screening match', timesheet_variance: 'Timesheet variance',
   budget_variance: 'Budget variance', invoice_mismatch: 'Invoice mismatch', risk_threshold: 'Risk above appetite', other: 'Other',
 };
-const EX_COLS = 'id, ref, kind, severity, title, detail, owner_user, entity, entity_id, status, due_at, created_at, closed_at, close_note, created_by';
+const EX_COLS = 'id, ref, kind, severity, title, detail, owner_user, entity, entity_id, status, due_at, created_at, closed_at, close_note, created_by, '
+  + 'engagement_id, supplier_id, shared_with_supplier, escalation_level, raised_at, response_due, supplier_response, responded_at, resolution, resolved_at, '
+  + 'impact_amount, waiver_reason, waiver_request_id, notice_request_id, triaged_at';
 export async function listExceptions(tenant: string, open = true): Promise<ExceptionRow[]> {
   let q = gov.from('exceptions').select(EX_COLS).eq('tenant_id', tenant).order('created_at', { ascending: false }).limit(300);
-  if (open) q = q.in('status', ['open', 'in_progress']);
+  if (open) q = q.in('status', OPEN_EXCEPTION);
   const { data, error } = await q;
   if (error) fail(error);
-  return (data ?? []) as ExceptionRow[];
+  return (data ?? []) as unknown as ExceptionRow[];
+}
+export async function listEngagementExceptions(engagement: string): Promise<ExceptionRow[]> {
+  const { data, error } = await gov.from('exceptions').select(EX_COLS).eq('engagement_id', engagement).order('created_at', { ascending: false }).limit(200);
+  if (error) fail(error);
+  return (data ?? []) as unknown as ExceptionRow[];
 }
 export async function getException(id: string): Promise<ExceptionRow> {
   const { data, error } = await gov.from('exceptions').select(EX_COLS).eq('id', id).maybeSingle();
   if (error) fail(error);
   if (!data) throw new LiveError('This exception was not found.');
-  return data as ExceptionRow;
+  return data as unknown as ExceptionRow;
 }
-export async function raiseException(tenant: string, p: { kind: string; severity: Severity; title: string; detail?: string; owner?: string | null; due?: string | null; entity?: string; entityId?: string }) {
+export async function raiseException(tenant: string, p: { kind: string; severity: Severity; title: string; detail?: string; owner?: string | null; due?: string | null; entity?: string; entityId?: string; engagementId?: string | null; supplierId?: string | null; impact?: number | null }) {
   const { data, error } = await gov.from('exceptions').insert({
     tenant_id: tenant, kind: p.kind, severity: p.severity, title: p.title, detail: p.detail ?? '', owner_user: p.owner ?? null,
-    due_at: p.due ?? null, entity: p.entity ?? null, entity_id: p.entityId ?? null,
+    due_at: p.due ?? null, entity: p.entity ?? null, entity_id: p.entityId ?? null, engagement_id: p.engagementId ?? null,
+    supplier_id: p.supplierId ?? null, impact_amount: p.impact ?? null,
   }).select(EX_COLS).single();
   if (error) fail(error);
-  return data as ExceptionRow;
+  return data as unknown as ExceptionRow;
 }
-export async function updateException(id: string, p: Partial<Pick<ExceptionRow, 'status' | 'owner_user' | 'severity' | 'close_note' | 'due_at'>>) {
+export async function updateException(id: string, p: Partial<Pick<ExceptionRow, 'owner_user' | 'severity' | 'due_at' | 'impact_amount' | 'engagement_id' | 'detail'>>) {
   const { error } = await gov.from('exceptions').update(p).eq('id', id);
   if (error) fail(error);
 }
+const exRpc = async <T,>(fn: string, args: Record<string, unknown>) => {
+  const { data, error } = await gov.rpc(fn, args);
+  if (error) fail(error);
+  return data as T;
+};
+export const moveException = (id: string, to: 'triaged' | 'resolved' | 'closed', note?: string | null) => exRpc('move_exception', { p_exception: id, p_to: to, p_note: note ?? null });
+export const raiseToSupplier = (id: string, message: string | null) => exRpc<'raised' | 'pending_approval'>('raise_exception_to_supplier', { p_exception: id, p_message: message });
+export const respondException = (id: string, response: string) => exRpc('respond_exception', { p_exception: id, p_response: response });
+export const waiveException = (id: string, reason: string, impact: number | null) => exRpc<'waived' | 'pending_approval'>('waive_exception', { p_exception: id, p_reason: reason, p_impact: impact });
 
 /* --------------------------- Notifications --------------------------- */
 
