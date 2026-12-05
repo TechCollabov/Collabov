@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { cloneElement, isValidElement, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Sparkles, Info, AlertTriangle, ShieldCheck, Mail, Clock } from 'lucide-react';
 import type { FactKind, Rag, Tone } from './data';
@@ -174,7 +174,15 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
   );
 }
 
-export function Checkbox({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+export function Checkbox({ checked, onChange, label, showLabel }: { checked: boolean; onChange: (v: boolean) => void; label: string; showLabel?: boolean }) {
+  if (showLabel) {
+    return (
+      <label className="inline-flex cursor-pointer items-center gap-2 text-[14.5px]">
+        <Checkbox checked={checked} onChange={onChange} label={label} />
+        <span>{label}</span>
+      </label>
+    );
+  }
   return (
     <button
       type="button"
@@ -252,6 +260,18 @@ export function OptionCard({ selected, onSelect, title, description, leading }: 
 }
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
+  // Link the label to a single control by id, so its accessible name is just the label
+  // (wrapping a select in its label would also read out the selected option).
+  const id = useId();
+  if (isValidElement<{ id?: string }>(children) && typeof children.type === 'string') {
+    const controlId = children.props.id ?? id;
+    return (
+      <div className="flex flex-col gap-1.5 text-[13.5px] font-medium text-gv-fg2">
+        <label htmlFor={controlId}>{label}</label>
+        {cloneElement(children, { id: controlId })}
+      </div>
+    );
+  }
   return (
     <label className="flex flex-col gap-1.5 text-[13.5px] font-medium text-gv-fg2">
       {label}
