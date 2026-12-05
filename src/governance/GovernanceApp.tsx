@@ -27,6 +27,7 @@ import People from './live/People';
 import OrgSettings from './live/OrgSettings';
 import LiveSuppliers, { AddSupplierLive, SupplierDetail } from './live/Suppliers';
 import LiveEngagements, { EngagementDetail, NewEngagement } from './live/Engagements';
+import LiveRisks from './live/Risks';
 import { ByocEditor, Customers, SupplierEngagementView, SupplierHome as LiveSupplierHome } from './live/SupplierPortal';
 import Profile, { PlatformVerifications } from './live/Profile';
 import Directory from './live/Directory';
@@ -51,7 +52,7 @@ function SupplierApp() {
         <Route path="customers" element={<Customers />} />
         <Route path="customers/byoc/new" element={<ByocEditor />} />
         <Route path="customers/byoc/:id" element={<ByocEditor />} />
-        <Route path="customers/engagements/:id" element={<SupplierEngagementView />} />
+        <Route path="customers/engagements/:id/:tab?" element={<SupplierEngagementView />} />
         <Route path="profile" element={<Profile />} />
         <Route path="settings/people" element={<People />} />
         <Route path="platform/verifications" element={<PlatformVerifications />} />
@@ -76,6 +77,7 @@ function LiveApp() {
         <Route path="key-dates" element={<LiveKeyDates />} />
         <Route path="exceptions" element={<LiveExceptions />} />
         <Route path="exceptions/:id" element={<LiveExceptionDetail />} />
+        <Route path="risks" element={<LiveRisks />} />
         <Route path="suppliers" element={<LiveSuppliers />} />
         <Route path="suppliers/new" element={<AddSupplierLive />} />
         <Route path="suppliers/:id" element={<SupplierDetail />} />

@@ -1,5 +1,5 @@
 import {
-  Home, FileText, Building2, Briefcase, Search, ShieldCheck, Send, BadgeCheck, CheckSquare, Calendar, AlertTriangle, ShieldAlert, Users, Settings, Upload, UserPlus,
+  Home, FileText, Building2, Briefcase, Search, ShieldCheck, Send, BadgeCheck, CheckSquare, Calendar, AlertTriangle, ShieldAlert, Users, Settings, Upload, UserPlus, Gauge,
 } from 'lucide-react';
 
 /* Navigation for a real workspace. It lists only screens backed by the
@@ -17,6 +17,7 @@ export const NAV_LIVE: LiveEntry[] = [
   {
     to: '/app/exceptions', label: 'Risk', icon: ShieldAlert, children: [
       { to: '/app/exceptions', label: 'Exceptions', icon: AlertTriangle, match: '/app/exceptions' },
+      { to: '/app/risks', label: 'Risks', icon: Gauge, match: '/app/risks' },
       { to: '/app/key-dates', label: 'Key dates', icon: Calendar },
     ],
   },
@@ -50,6 +51,7 @@ export const LIVE_SCREENS: { path: string; title: string; crumb?: string; hint?:
   { path: '/app/approvals', title: 'Approvals' },
   { path: '/app/exceptions', title: 'Exceptions', crumb: 'Risk' },
   { path: '/app/key-dates', title: 'Key dates and renewals', crumb: 'Risk' },
+  { path: '/app/risks', title: 'Risks', crumb: 'Risk' },
   { path: '/app/settings/people', title: 'People and roles', crumb: 'Settings' },
   { path: '/app/settings/organisation', title: 'Organisation and approvals', crumb: 'Settings' },
 ];

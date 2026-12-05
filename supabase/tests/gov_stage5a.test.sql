@@ -53,7 +53,7 @@ select test.expect_error(format($q$select gov.record_screening(%L, 'clear')$q$, 
 select test.login('00000000-0000-0000-0000-0000000000a1');
 select gov.record_screening((select v::uuid from s5 where k = 'nb'), 'possible_match', 'Director name similar to a sanctions entry');
 select test.ok((select status = 'onboarding' from gov.suppliers where id = (select v::uuid from s5 where k = 'nb')), 'a possible match blocks the fast-track');
-select test.ok((select count(*) = 1 from gov.exceptions where kind = 'screening_match' and status = 'open'), 'a screening exception is raised');
+select test.ok((select count(*) = 1 from gov.exceptions where kind = 'screening_match' and status = 'detected'), 'a screening exception is raised');
 select test.login('00000000-0000-0000-0000-00000000000c');
 select test.expect_error(format($q$select gov.decide_onboarding(%L, 'conditional', 'ok')$q$, (select v from s5 where k = 'nb')), 'Screening must be clear');
 select test.login('00000000-0000-0000-0000-0000000000a1');
