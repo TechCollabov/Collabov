@@ -47,3 +47,6 @@ jobs:
 
       - name: Apply migrations to staging
         run: supabase db push --remote --yes
+
+      - name: Deploy Edge Functions to staging
+        run: supabase functions deploy --no-verify-jwt --yes --project-ref "$STAGING_REF"
