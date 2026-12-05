@@ -47,7 +47,7 @@ export default function OrgSettings() {
             <div className="mt-3"><KV rows={[['Data residency', s.data_residency === 'uk' ? 'United Kingdom (fixed)' : 'European Union (fixed)'], ['Currency', s.currency]]} /></div>
             {isAdmin && (
               <div className="mt-3 flex justify-end">
-                <Btn variant="primary" disabled={act.busy} onClick={() => void act.run(() => saveSettings(tenant, { name: orgName.trim(), key_date_buffer_days: buffer, approval_sla_days: sla }), 'Settings saved').then(ok => ok && settings.reload())}>Save</Btn>
+                <Btn variant="primary" disabled={act.busy} onClick={() => void act.run(() => saveSettings(tenant, { name: orgName.trim(), key_date_buffer_days: buffer, approval_sla_days: sla }), 'Settings saved').then(ok => { if (ok) void settings.reload(); })}>Save</Btn>
               </div>
             )}
             <p className="mt-2 text-[13.5px] text-gv-fg3">The buffer is how long before a notice deadline you want to decide. It applies to key dates added from now on; change a single date on the Key dates page.</p>
@@ -72,7 +72,7 @@ export default function OrgSettings() {
               {list.map(x => (
                 <div key={x.id} className="flex flex-wrap items-center justify-between gap-2 border-b-[0.5px] border-gv-line py-2.5 last:border-b-0">
                   <span><b>{name(x.from_user)}</b> → <b>{name(x.to_user)}</b> as {ROLE_LABEL[x.role]} · {fmtDate(x.starts_at)} to {fmtDate(x.ends_at)}</span>
-                  {isAdmin && <Btn size="sm" variant="ghost-danger" onClick={() => void act.run(() => endDelegation(x.id), 'Delegation ended').then(ok => ok && delegations.reload())}>End</Btn>}
+                  {isAdmin && <Btn size="sm" variant="ghost-danger" onClick={() => void act.run(() => endDelegation(x.id), 'Delegation ended').then(ok => { if (ok) void delegations.reload(); })}>End</Btn>}
                 </div>
               ))}
               {isAdmin && (
@@ -89,7 +89,7 @@ export default function OrgSettings() {
                   <div className="md:col-span-5 flex justify-end">
                     <Btn variant="primary" disabled={!d.from || !d.to || !d.ends || act.busy} onClick={() => void act.run(() => addDelegation(tenant, {
                       ...d, starts: new Date(`${d.starts}T00:00:00`).toISOString(), ends: new Date(`${d.ends}T23:59:59`).toISOString(),
-                    }), 'Delegation added').then(ok => ok && delegations.reload())}>Add delegation</Btn>
+                    }), 'Delegation added').then(ok => { if (ok) void delegations.reload(); })}>Add delegation</Btn>
                   </div>
                 </div>
               )}
@@ -127,7 +127,7 @@ function BandRow({ band, nextId, editable, onSaved }: { band: Band; nextId?: str
         {editable && band.max_amount != null && (
           <Field label="Upper limit (£)"><input type="number" min={0} className={inputClass} value={max} onChange={e => setMax(e.target.value)} /></Field>
         )}
-        {editable && dirty && <Btn size="sm" variant="primary" disabled={act.busy} onClick={() => void act.run(() => saveBand(band.id, levels, max === '' ? null : Number(max), nextId)).then(ok => ok && onSaved())}>Save band</Btn>}
+        {editable && dirty && <Btn size="sm" variant="primary" disabled={act.busy} onClick={() => void act.run(() => saveBand(band.id, levels, max === '' ? null : Number(max), nextId)).then(ok => { if (ok) void onSaved(); })}>Save band</Btn>}
       </div>
       <ErrorLine error={act.error} />
     </div>

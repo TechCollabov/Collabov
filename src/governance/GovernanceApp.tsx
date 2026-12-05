@@ -27,6 +27,9 @@ import People from './live/People';
 import OrgSettings from './live/OrgSettings';
 import LiveSuppliers, { AddSupplierLive, SupplierDetail } from './live/Suppliers';
 import LiveEngagements, { EngagementDetail, NewEngagement } from './live/Engagements';
+import { ByocEditor, Customers, SupplierEngagementView, SupplierHome as LiveSupplierHome } from './live/SupplierPortal';
+import Profile, { PlatformVerifications } from './live/Profile';
+import Directory from './live/Directory';
 
 /**
  * Governance workspace (Phase 1 and Phase 2 screens). Mounted at /app/* through
@@ -35,7 +38,27 @@ import LiveEngagements, { EngagementDetail, NewEngagement } from './live/Engagem
  * screens with data from ./data are shown.
  */
 export default function GovernanceApp() {
-  return useWorkspace() ? <LiveApp /> : <PreviewApp />;
+  const ws = useWorkspace();
+  return ws ? (ws.workspace.kind === 'supplier' ? <SupplierApp /> : <LiveApp />) : <PreviewApp />;
+}
+
+/** A supplier organisation's workspace. */
+function SupplierApp() {
+  return (
+    <Routes>
+      <Route element={<Shell />}>
+        <Route index element={<LiveSupplierHome />} />
+        <Route path="customers" element={<Customers />} />
+        <Route path="customers/byoc/new" element={<ByocEditor />} />
+        <Route path="customers/byoc/:id" element={<ByocEditor />} />
+        <Route path="customers/engagements/:id" element={<SupplierEngagementView />} />
+        <Route path="profile" element={<Profile />} />
+        <Route path="settings/people" element={<People />} />
+        <Route path="platform/verifications" element={<PlatformVerifications />} />
+        <Route path="*" element={<Navigate to="/app" replace />} />
+      </Route>
+    </Routes>
+  );
 }
 
 /** A real workspace: only screens backed by the database. */
@@ -59,6 +82,8 @@ function LiveApp() {
         <Route path="engagements" element={<LiveEngagements />} />
         <Route path="engagements/new" element={<NewEngagement />} />
         <Route path="engagements/:id/:tab?" element={<EngagementDetail />} />
+        <Route path="directory" element={<Directory />} />
+        <Route path="platform/verifications" element={<PlatformVerifications />} />
         <Route path="settings/people" element={<People />} />
         <Route path="settings/organisation" element={<OrgSettings />} />
         <Route path="*" element={<Navigate to="/app" replace />} />

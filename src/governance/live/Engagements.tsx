@@ -14,6 +14,7 @@ import {
   type Engagement, type LineInput, type LineType, type SowLine, type SowVersion,
 } from './suppliersApi';
 import { ErrorLine, Loaded, MemberSelect, useAction } from './parts';
+import { shareEngagement } from './supplierSideApi';
 
 /** P1.8: engagements across suppliers. */
 export default function Engagements() {
@@ -169,7 +170,7 @@ function Summary({ eng, reload }: { eng: Engagement; reload: () => void }) {
         <KV rows={[
           ['Type', ENGAGEMENT_TYPE[eng.engagement_type]],
           ['Owner', canManage
-            ? <MemberSelect key="o" label="Engagement owner" members={members} value={eng.owner_user ?? ''} allowNone="Unassigned" onChange={v => void act.run(() => updateEngagement(eng.id, { owner_user: v || null }), 'Owner updated').then(ok => ok && reload())} />
+            ? <MemberSelect key="o" label="Engagement owner" members={members} value={eng.owner_user ?? ''} allowNone="Unassigned" onChange={v => void act.run(() => updateEngagement(eng.id, { owner_user: v || null }), 'Owner updated').then(ok => { if (ok) void reload(); })} />
             : name(eng.owner_user)],
           ['Dates', `${fmtDate(eng.start_date)} to ${fmtDate(eng.end_date)}`],
           ['Go-live', fmtDate(eng.go_live_date)],
@@ -184,11 +185,19 @@ function Summary({ eng, reload }: { eng: Engagement; reload: () => void }) {
           <Note tone="warn" icon="warn">
             No contract is linked. Import the contract, or if this is an informal arrangement a contract manager can acknowledge it.
             {ws.hasRole('contract_manager', 'legal', 'org_admin') && (
-              <> <button type="button" className="font-semibold underline" onClick={() => void act.run(() => acknowledgeNoContract(eng.id), 'Acknowledged').then(ok => ok && reload())}>Acknowledge no contract</button></>
+              <> <button type="button" className="font-semibold underline" onClick={() => void act.run(() => acknowledgeNoContract(eng.id), 'Acknowledged').then(ok => { if (ok) void reload(); })}>Acknowledge no contract</button></>
             )}
           </Note>
         )}
         {eng.existing && <Note tone="good" icon="info">Recorded as an existing engagement already in delivery.</Note>}
+        {eng.supplier?.participation === 'full_account' && canManage && (
+          <Note tone={eng.shared_with_supplier ? 'accent' : 'neutral'} icon="info">
+            {eng.shared_with_supplier ? 'Shared with the supplier: they see its agreed scope, issued work orders and their own actions.' : 'Not shared with the supplier.'}{' '}
+            <button type="button" className="font-semibold underline" onClick={() => void act.run(() => shareEngagement(eng.id, !eng.shared_with_supplier), eng.shared_with_supplier ? 'No longer shared' : 'Shared with the supplier').then(ok => { if (ok) void reload(); })}>
+              {eng.shared_with_supplier ? 'Stop sharing' : 'Share with the supplier'}
+            </button>
+          </Note>
+        )}
       </div>
     </div>
   );
@@ -253,7 +262,7 @@ function SowEditor({ tenant, sow, editable, onChanged }: { tenant: string; sow: 
         <Field label="Acceptance window (days)"><input type="number" min={1} max={90} className={inputClass} value={text.acceptance_window_days} disabled={!editable} onChange={e => setText({ ...text, acceptance_window_days: Number(e.target.value) })} /></Field>
         <Field label="In scope"><textarea className={textareaClass} rows={3} value={text.in_scope} disabled={!editable} onChange={e => setText({ ...text, in_scope: e.target.value })} /></Field>
         <Field label="Out of scope"><textarea className={textareaClass} rows={3} value={text.out_of_scope} disabled={!editable} onChange={e => setText({ ...text, out_of_scope: e.target.value })} /></Field>
-        {editable && dirty && <div className="flex justify-end md:col-span-2"><Btn variant="primary" onClick={() => void act.run(() => updateSow(sow.id, text), 'Saved').then(ok => ok && onChanged())}>Save</Btn></div>}
+        {editable && dirty && <div className="flex justify-end md:col-span-2"><Btn variant="primary" onClick={() => void act.run(() => updateSow(sow.id, text), 'Saved').then(ok => { if (ok) void onChanged(); })}>Save</Btn></div>}
       </Panel>
       <Panel pad={false}>
         <div className="flex items-center justify-between px-3.5 py-3">
@@ -272,7 +281,7 @@ function SowEditor({ tenant, sow, editable, onChanged }: { tenant: string; sow: 
                       <td className={td}><b>{x.title}</b><span className="block text-[13px] text-gv-fg3">{LINE_TYPE[x.line_type]}{x.price_basis !== 'fixed' ? ` · ${money(x.rate)} × ${x.quantity} ${x.unit ?? ''}` : ''}{x.depends_on.length ? ` · after ${x.depends_on.map(d => l.find(o => o.id === d)?.ref ?? '?').join(', ')}` : ''}</span></td>
                       <td className={cx(td, 'max-w-[280px] text-gv-fg2')}>{x.acceptance_criteria || '—'}</td>
                       <td className={cx(td, 'tabular-nums')}>{money(lineValue(x))}</td>
-                      {editable && <td className={td}><button type="button" aria-label={`Remove ${x.ref}`} className="text-gv-fg3 hover:text-gv-bad" onClick={() => void act.run(() => deleteSowLine(x.id), 'Line removed').then(ok => ok && lines.reload())}><Trash2 className="h-4 w-4" /></button></td>}
+                      {editable && <td className={td}><button type="button" aria-label={`Remove ${x.ref}`} className="text-gv-fg3 hover:text-gv-bad" onClick={() => void act.run(() => deleteSowLine(x.id), 'Line removed').then(ok => { if (ok) void lines.reload(); })}><Trash2 className="h-4 w-4" /></button></td>}
                     </tr>
                   ))}
                 </tbody>
@@ -387,10 +396,10 @@ function WorkOrdersTab({ eng }: { eng: Engagement }) {
                 <div key={o.id} className="flex flex-wrap items-center gap-2 border-b-[0.5px] border-gv-line px-3.5 py-3 last:border-b-0">
                   <span className="min-w-0 flex-1"><b>{o.ref} · {o.title}</b><span className="block text-[13.5px] text-gv-fg3">{money(o.value)}{o.start_date ? ` · starts ${fmtDate(o.start_date)}` : ''}{o.supplier_accepted_at ? ` · accepted ${fmtDate(o.supplier_accepted_at)}` : ''}</span></span>
                   <Chip tone={o.status === 'started' || o.status === 'completed' ? 'good' : o.status === 'cancelled' ? 'bad' : 'accent'}>{cap(o.status)}</Chip>
-                  {canEdit && o.status === 'draft' && <Btn size="sm" onClick={() => void act.run(() => setWorkOrderStatus(o.id, 'issued'), 'Issued').then(ok => ok && data.reload())}>Issue</Btn>}
-                  {canEdit && o.status === 'issued' && <Btn size="sm" onClick={() => void act.run(() => setWorkOrderStatus(o.id, 'accepted'), 'Supplier acceptance recorded').then(ok => ok && data.reload())}>Record supplier acceptance</Btn>}
-                  {canEdit && o.status === 'accepted' && <Btn size="sm" variant="primary" onClick={() => void act.run(() => setWorkOrderStatus(o.id, 'started'), 'Started').then(ok => ok && data.reload())}>Start</Btn>}
-                  {canEdit && ['draft', 'issued'].includes(o.status) && <Btn size="sm" variant="ghost-danger" onClick={() => void act.run(() => setWorkOrderStatus(o.id, 'cancelled'), 'Cancelled').then(ok => ok && data.reload())}>Cancel</Btn>}
+                  {canEdit && o.status === 'draft' && <Btn size="sm" onClick={() => void act.run(() => setWorkOrderStatus(o.id, 'issued'), 'Issued').then(ok => { if (ok) void data.reload(); })}>Issue</Btn>}
+                  {canEdit && o.status === 'issued' && <Btn size="sm" onClick={() => void act.run(() => setWorkOrderStatus(o.id, 'accepted'), 'Supplier acceptance recorded').then(ok => { if (ok) void data.reload(); })}>Record supplier acceptance</Btn>}
+                  {canEdit && o.status === 'accepted' && <Btn size="sm" variant="primary" onClick={() => void act.run(() => setWorkOrderStatus(o.id, 'started'), 'Started').then(ok => { if (ok) void data.reload(); })}>Start</Btn>}
+                  {canEdit && ['draft', 'issued'].includes(o.status) && <Btn size="sm" variant="ghost-danger" onClick={() => void act.run(() => setWorkOrderStatus(o.id, 'cancelled'), 'Cancelled').then(ok => { if (ok) void data.reload(); })}>Cancel</Btn>}
                 </div>
               ))}
             </Panel>
@@ -446,7 +455,7 @@ function MobilisationTab({ eng, reload }: { eng: Engagement; reload: () => void 
                     <span className="block text-[13.5px] text-gv-fg3">{name(a.owner_user)} · due {fmtDate(a.due_date)}{a.mandatory ? ' · mandatory' : ''}{a.for_supplier ? ' · supplier' : ''}</span>
                   </span>
                   {late > 0 && <Chip tone="bad">{late} d overdue</Chip>}
-                  {canEdit && <Checkbox checked={a.status === 'done'} label={`Done: ${a.title}`} onChange={v => void act.run(() => setMobilisationStatus(a.id, v ? 'done' : 'open')).then(ok => ok && refresh())} />}
+                  {canEdit && <Checkbox checked={a.status === 'done'} label={`Done: ${a.title}`} onChange={v => void act.run(() => setMobilisationStatus(a.id, v ? 'done' : 'open')).then(ok => { if (ok) void refresh(); })} />}
                 </div>
               );
             })}
@@ -492,7 +501,7 @@ function AccessTab({ eng }: { eng: Engagement }) {
   const act = useAction(toast);
   const [f, setF] = useState({ person_name: '', person_email: '', system_name: '', system_owner: '', existing: eng.existing, provisioned_on: '' });
   const canAdd = ws.hasRole('org_admin', 'vendor_lead', 'procurement', 'contract_manager', 'engagement_owner');
-  const move = (id: string, status: string, msg: string) => void act.run(() => setAccessStatus(id, status), msg).then(ok => ok && grants.reload());
+  const move = (id: string, status: string, msg: string) => void act.run(() => setAccessStatus(id, status), msg).then(ok => { if (ok) void grants.reload(); });
   return (
     <div className="flex flex-col gap-3.5">
       <Loaded {...grants} empty={l => l.length === 0 && 'No supplier access recorded. Each grant names the system owner, who approves and confirms it; access is reviewed every 90 days.'}>

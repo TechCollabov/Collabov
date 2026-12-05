@@ -15,7 +15,7 @@ export const pendingJoin = {
 
 type Preview = Awaited<ReturnType<typeof invitationPreview>>;
 
-const STATUS_TEXT = {
+const STATUS_TEXT: Record<string, string> = {
   used: 'This invitation has already been used. Ask the person who invited you for a new link.',
   revoked: 'This invitation was withdrawn. Ask the person who invited you for a new link.',
   expired: 'This invitation has expired. Ask the person who invited you for a new link.',
@@ -68,7 +68,7 @@ export default function JoinPage() {
 
 /** Shown by the workspace gate when an invitation is waiting to be accepted. */
 export function AcceptInvitation({ token, onDone }: { token: string; onDone: (tenant: string | null) => void }) {
-  const [preview, setPreview] = useState<Preview | undefined>(undefined);
+  const [preview, setPreview] = useState<Preview | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   useEffect(() => {

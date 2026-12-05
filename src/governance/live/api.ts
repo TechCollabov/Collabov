@@ -53,6 +53,10 @@ export const ROLE_LABEL: Record<MemberRole, string> = {
   viewer: 'Viewer',
 };
 export const ROLES = Object.keys(ROLE_LABEL) as MemberRole[];
+/** In a supplier organisation org admin is the supplier admin and engagement owner the delivery lead. */
+export const SUPPLIER_ROLE_LABEL: Partial<Record<MemberRole, string>> = { org_admin: 'Supplier admin', engagement_owner: 'Delivery lead', viewer: 'Viewer' };
+export const rolesFor = (kind: string): MemberRole[] => (kind === 'supplier' ? ['org_admin', 'engagement_owner', 'viewer'] : ROLES);
+export const roleName = (kind: string, r: MemberRole) => (kind === 'supplier' ? SUPPLIER_ROLE_LABEL[r] : undefined) ?? ROLE_LABEL[r];
 export const roleLabel = (r: string) => ROLE_LABEL[r as MemberRole] ?? r.replace(/_/g, ' ');
 
 export const fmtDate = (d: string | null | undefined) =>

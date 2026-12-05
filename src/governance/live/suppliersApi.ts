@@ -96,13 +96,13 @@ export interface Engagement {
   owner_user: string | null; status: 'draft' | 'mobilising' | 'active' | 'closed' | 'cancelled';
   readiness: 'not_started' | 'in_progress' | 'ready' | 'blocked'; readiness_reason: string | null; existing: boolean;
   no_contract_ack_at: string | null; start_date: string | null; end_date: string | null; go_live_date: string | null; currency: string;
-  created_at: string; supplier?: { name: string; status: SupplierStatus } | null;
+  created_at: string; shared_with_supplier: boolean; supplier?: { name: string; status: SupplierStatus; participation: string } | null;
 }
 export const ENGAGEMENT_TYPE: Record<string, string> = {
   managed_service: 'Managed service', project: 'Project', staff_augmentation: 'Staff augmentation', saas: 'Software subscription',
   consultancy: 'Consultancy', other: 'Other',
 };
-const ENG_COLS = 'id, tenant_id, ref, title, supplier_id, agreement_id, engagement_type, owner_user, status, readiness, readiness_reason, existing, no_contract_ack_at, start_date, end_date, go_live_date, currency, created_at, supplier:suppliers(name, status)';
+const ENG_COLS = 'id, tenant_id, ref, title, supplier_id, agreement_id, engagement_type, owner_user, status, readiness, readiness_reason, existing, no_contract_ack_at, start_date, end_date, go_live_date, currency, created_at, shared_with_supplier, supplier:suppliers(name, status, participation)';
 
 export async function listEngagements(tenant: string, supplier?: string): Promise<Engagement[]> {
   let q = gov.from('engagements').select(ENG_COLS).eq('tenant_id', tenant);

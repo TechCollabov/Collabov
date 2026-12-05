@@ -1,5 +1,5 @@
 import {
-  Home, FileText, Building2, Briefcase, CheckSquare, Calendar, AlertTriangle, ShieldAlert, Users, Settings, Upload, UserPlus,
+  Home, FileText, Building2, Briefcase, Search, ShieldCheck, Send, BadgeCheck, CheckSquare, Calendar, AlertTriangle, ShieldAlert, Users, Settings, Upload, UserPlus,
 } from 'lucide-react';
 
 /* Navigation for a real workspace. It lists only screens backed by the
@@ -23,6 +23,7 @@ export const NAV_LIVE: LiveEntry[] = [
 ];
 
 export const MORE_LIVE: LiveLeaf[] = [
+  { to: '/app/directory', label: 'Supplier directory', icon: Search },
   { to: '/app/settings/people', label: 'People and roles', icon: Users },
   { to: '/app/settings/organisation', label: 'Organisation and approvals', icon: Settings },
 ];
@@ -39,6 +40,8 @@ export const CREATE_LIVE: { to: string; label: string; hint: string; icon: typeo
 export const LIVE_SCREENS: { path: string; title: string; crumb?: string; hint?: string }[] = [
   { path: '/app', title: 'Home' },
   { path: '/app/suppliers', title: 'Suppliers' },
+  { path: '/app/directory', title: 'Supplier directory', crumb: 'Suppliers' },
+  { path: '/app/platform/verifications', title: 'Supplier verifications', crumb: 'Collabov staff' },
   { path: '/app/suppliers/new', title: 'Add a supplier', crumb: 'Suppliers' },
   { path: '/app/engagements', title: 'Engagements' },
   { path: '/app/engagements/new', title: 'New engagement', crumb: 'Engagements' },
@@ -50,3 +53,27 @@ export const LIVE_SCREENS: { path: string; title: string; crumb?: string; hint?:
   { path: '/app/settings/people', title: 'People and roles', crumb: 'Settings' },
   { path: '/app/settings/organisation', title: 'Organisation and approvals', crumb: 'Settings' },
 ];
+
+/* A supplier organisation's workspace. */
+export const NAV_SUPPLIER_LIVE: LiveEntry[] = [
+  { to: '/app', label: 'Home', icon: Home },
+  { to: '/app/customers', label: 'Customers', icon: Briefcase, match: '/app/customers' },
+  { to: '/app/profile', label: 'Profile and verification', icon: BadgeCheck },
+];
+export const MORE_SUPPLIER_LIVE: LiveLeaf[] = [
+  { to: '/app/settings/people', label: 'People and roles', icon: Users },
+];
+export const CREATE_SUPPLIER_LIVE: { to: string; label: string; hint: string; icon: typeof Home }[] = [
+  { to: '/app/customers/byoc/new', label: 'Bring a customer', hint: 'Prepare the engagement; they accept section by section', icon: Send },
+  { to: '/app/settings/people', label: 'Invite a colleague', hint: 'Single-use link, 7 days', icon: UserPlus },
+];
+export const SUPPLIER_SCREENS: { path: string; title: string; crumb?: string; hint?: string }[] = [
+  { path: '/app', title: 'Home' },
+  { path: '/app/customers', title: 'Customers' },
+  { path: '/app/customers/byoc/new', title: 'Bring a customer', crumb: 'Customers' },
+  { path: '/app/profile', title: 'Profile and verification' },
+  { path: '/app/settings/people', title: 'People and roles', crumb: 'Settings' },
+];
+
+/** Collabov staff only. */
+export const PLATFORM_LEAF: LiveLeaf = { to: '/app/platform/verifications', label: 'Verifications (Collabov staff)', icon: ShieldCheck };

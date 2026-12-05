@@ -117,9 +117,9 @@ export function ExceptionDetail() {
               ]} />
               {open && (
                 <div className={cx('grid gap-2 md:grid-cols-[minmax(0,1fr)_auto] md:items-end')}>
-                  <Field label="Owner"><MemberSelect members={members} value={e.owner_user ?? ''} allowNone="Unassigned" onChange={v => void act.run(() => updateException(e.id, { owner_user: v || null }), 'Owner updated').then(ok => ok && ex.reload())} /></Field>
+                  <Field label="Owner"><MemberSelect members={members} value={e.owner_user ?? ''} allowNone="Unassigned" onChange={v => void act.run(() => updateException(e.id, { owner_user: v || null }), 'Owner updated').then(ok => { if (ok) void ex.reload(); })} /></Field>
                   <div className="flex flex-wrap gap-2">
-                    {e.status === 'open' && <Btn onClick={() => void act.run(() => updateException(e.id, { status: 'in_progress' }), 'Marked in progress').then(ok => ok && ex.reload())}>Start working on it</Btn>}
+                    {e.status === 'open' && <Btn onClick={() => void act.run(() => updateException(e.id, { status: 'in_progress' }), 'Marked in progress').then(ok => { if (ok) void ex.reload(); })}>Start working on it</Btn>}
                     <Btn variant="primary" onClick={() => setClosing('closed')}>Close</Btn>
                     <Btn variant="ghost" onClick={() => setClosing('waived')}>Waive</Btn>
                   </div>
