@@ -1,5 +1,5 @@
 import {
-  Home, FileText, Building2, Briefcase, Search, ShieldCheck, Send, BadgeCheck, CheckSquare, Calendar, AlertTriangle, ShieldAlert, Users, Settings, Upload, UserPlus, Gauge, Lightbulb, Compass, MessageSquareText, Plug, Sparkles, MessagesSquare, FileBarChart, CreditCard, Lock, LifeBuoy,
+  Home, FileText, Building2, Briefcase, Search, ShieldCheck, Send, BadgeCheck, CheckSquare, Calendar, AlertTriangle, ShieldAlert, Users, Settings, Upload, UserPlus, Gauge, Lightbulb, Compass, MessageSquareText, Plug, Sparkles, MessagesSquare, FileBarChart, CreditCard, Lock, LifeBuoy, Receipt, GitPullRequestArrow, PiggyBank, Scale, FileSpreadsheet, BadgePercent, Wallet,
 } from 'lucide-react';
 
 /* Navigation for a real workspace. It lists only screens backed by the
@@ -17,6 +17,16 @@ export const NAV_LIVE: LiveEntry[] = [
   { to: '/app/ask', label: 'Ask your contracts', icon: MessageSquareText },
   { to: '/app/approvals', label: 'Approvals', icon: CheckSquare, match: '/app/approvals' },
   { to: '/app/messages', label: 'Messages', icon: MessagesSquare, match: '/app/messages' },
+  { to: '/app/changes', label: 'Changes', icon: GitPullRequestArrow, match: '/app/changes' },
+  {
+    to: '/app/invoices', label: 'Money', icon: Wallet, children: [
+      { to: '/app/invoices', label: 'Invoices', icon: Receipt, match: '/app/invoices' },
+      { to: '/app/credits', label: 'Service credits', icon: BadgePercent },
+      { to: '/app/finance/exports', label: 'Finance handoff', icon: FileSpreadsheet },
+      { to: '/app/spend', label: 'Spend and value', icon: PiggyBank },
+      { to: '/app/disputes', label: 'Disputes', icon: Scale, match: '/app/disputes' },
+    ],
+  },
   {
     to: '/app/exceptions', label: 'Risk', icon: ShieldAlert, children: [
       { to: '/app/exceptions', label: 'Exceptions', icon: AlertTriangle, match: '/app/exceptions' },
@@ -43,6 +53,7 @@ export const CREATE_LIVE: { to: string; label: string; hint: string; icon: typeo
   { to: '/app/suppliers/new', label: 'Add a supplier', hint: 'Existing suppliers go straight to active', icon: Building2 },
   { to: '/app/engagements/new', label: 'New engagement', hint: 'Scope, work orders and go-live', icon: Briefcase },
   { to: '/app/contracts/import', label: 'Import a contract', hint: 'Upload what you signed; confirm what Collabov finds', icon: Upload },
+  { to: '/app/invoices?new=1', label: 'Add an invoice', hint: 'Checked line by line against the contract', icon: Receipt },
   { to: '/app/exceptions?new=1', label: 'Raise an exception', hint: 'Something slipped; give it an owner', icon: AlertTriangle },
   { to: '/app/settings/people', label: 'Invite a colleague', hint: 'Single-use link, 7 days', icon: UserPlus },
 ];
@@ -76,6 +87,12 @@ export const LIVE_SCREENS: { path: string; title: string; crumb?: string; hint?:
   { path: '/app/settings/billing', title: 'Plan and billing', crumb: 'Settings' },
   { path: '/app/settings/privacy', title: 'Privacy and support access', crumb: 'Settings' },
   { path: '/app/platform/support', title: 'Support sessions', crumb: 'Collabov staff' },
+  { path: '/app/changes', title: 'Changes' },
+  { path: '/app/invoices', title: 'Invoices', crumb: 'Money' },
+  { path: '/app/credits', title: 'Service credits', crumb: 'Money' },
+  { path: '/app/finance/exports', title: 'Finance handoff', crumb: 'Money' },
+  { path: '/app/spend', title: 'Spend and value', crumb: 'Money' },
+  { path: '/app/disputes', title: 'Disputes', crumb: 'Money' },
 ];
 
 /* A supplier organisation's workspace. */
