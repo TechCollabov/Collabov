@@ -26,6 +26,19 @@ const FLAG_TITLE: Record<Flag['kind'], string> = {
   non_english: 'Not in English',
   default_precedence: 'Order of precedence not stated',
 };
+/** Conflict fields are "notice:<clause>" or "rate:<role>:<unit>" (gov.detect_conflicts). */
+function conflictSubject(field: string): string {
+  const [kind, a, unit] = field.split(':');
+  if (kind === 'rate') return `rates for ${a}${unit ? ` (per ${unit})` : ''}`;
+  return a && a !== 'notice' ? `notice periods for ${a.replace(/_/g, ' ')}` : 'notice periods';
+}
+function conflictValue(field: string, v: string | null): string {
+  if (v == null) return '—';
+  const [kind, , unit] = field.split(':');
+  const n = Number(v);
+  if (kind === 'rate') return `${Number.isFinite(n) ? `£${n.toLocaleString('en-GB')}` : v} per ${unit || 'day'}`;
+  return Number.isFinite(n) ? `${n} days` : v;
+}
 const LEGAL_FLAGS: Flag['kind'][] = ['conflict', 'default_precedence'];
 const msg = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong. Try again.');
 const fmtDate = (d: string | null) => (d ? new Date(`${d}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
@@ -236,8 +249,17 @@ function ReviewDocument({ id }: { id: string }) {
   };
 
   const activate = () => void act(async () => {
-    const n = await activateItems(doc.id);
-    toast(n === 1 ? '1 item is now live' : `${n} items are now live`);
+    try {
+      const n = await activateItems(doc.id);
+      toast(n === 1 ? '1 item is now live' : `${n} items are now live`);
+    } catch (e) {
+      // The database names the blocking flag kinds; say them in words and show the flags.
+      const m = msg(e).match(/Resolve or acknowledge these first: (.+)$/);
+      if (!m) throw e;
+      const names = m[1].split(',').map(k => FLAG_TITLE[k.trim() as Flag['kind']] ?? k.trim());
+      setTab('flags');
+      throw new Error(`Clear these flags first: ${names.join(', ')}`);
+    }
   });
 
   return (
@@ -272,7 +294,7 @@ function ReviewDocument({ id }: { id: string }) {
                 </select>
               </Field>
               <div className="flex items-end pb-2">
-                <Checkbox checked={doc.signed} onChange={v => canManage && !doc.executed && void act(() => updateDocument(doc.id, { signed: v }), v ? 'Marked as signed' : 'Marked as not signed')} label="Signed version" />
+                <Checkbox checked={doc.signed} onChange={v => canManage && !doc.executed && void act(() => updateDocument(doc.id, { signed: v }), v ? 'Marked as signed' : 'Marked as not signed')} label="Signed version" showLabel />
               </div>
             </div>
           </Panel>
@@ -366,7 +388,7 @@ function ReviewDocument({ id }: { id: string }) {
 
 function OwnerToggle({ initial, onChange }: { initial: boolean; onChange: (v: boolean) => void }) {
   const [v, setV] = useState(initial);
-  return <Checkbox checked={v} onChange={x => { setV(x); onChange(x); }} label="I'll own this date" />;
+  return <Checkbox checked={v} onChange={x => { setV(x); onChange(x); }} label="I'll own this date" showLabel />;
 }
 
 function ItemCard({ item, canManage, busy, selected, onSelect, onConfirm, onEdit, onReject }: {
@@ -442,14 +464,14 @@ function FlagCard({ flag, items, canManage, isLegal, busy, onResolve, onChoose }
         <h3 className="text-[15.5px] font-semibold">{FLAG_TITLE[flag.kind]}</h3>
         <Chip tone={needsLegal ? 'warn' : 'neutral'}>{needsLegal ? 'Needs legal review' : 'Open'}</Chip>
       </div>
-      <p className="text-[14px] text-gv-fg2">{flag.kind === 'conflict' ? `Documents in this agreement give different values for ${flag.detail.replace(/^(rate|notice):/, '').replace(/:/g, ' · ')}.` : flag.detail}</p>
+      <p className="text-[14px] text-gv-fg2">{flag.kind === 'conflict' ? `Documents in this agreement give different ${conflictSubject(flag.detail)}. Choose the one that applies.` : flag.detail}</p>
 
       {conflictCandidates.length > 0 && (
         <>
           <div className="grid gap-2.5 sm:grid-cols-2">
             {conflictCandidates.map(c => (
               <OptionCard key={c.item_id} selected={winner === c.item_id} onSelect={() => setWinner(c.item_id)}
-                title={c.value ?? '—'} description={`${docTypeLabel(c.doc_type as DocType)}${itemLabel(c.item_id) ? ` · ${itemLabel(c.item_id)}` : ''}`} />
+                title={conflictValue(flag.detail, c.value)} description={`${docTypeLabel(c.doc_type as DocType)}${itemLabel(c.item_id) ? ` · ${itemLabel(c.item_id)}` : ''}`} />
             ))}
           </div>
           {flag.data.prevailing_item && (

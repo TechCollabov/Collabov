@@ -97,9 +97,9 @@ const ResetPasswordPage: React.FC = () => {
           <Globe className="h-10 w-10 text-[#0070F3]" />
           <span className="text-2xl font-bold text-[#0B2D59]">Collabov</span>
         </Link>
-        <h2 className="text-center text-3xl font-bold text-[#0B2D59] mb-2">
+        <h1 className="text-center !text-3xl font-bold text-[#0B2D59] !mb-2">
           Set new password
-        </h2>
+        </h1>
         <p className="text-center text-gray-600 mb-8">
           Choose a strong password for your account
         </p>

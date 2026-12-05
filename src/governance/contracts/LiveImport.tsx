@@ -165,7 +165,7 @@ export default function LiveImport() {
             </>
           )}
         </div>
-        <div className="mt-3"><Checkbox checked={signed} onChange={setSigned} label="These are the signed versions" /></div>
+        <div className="mt-3"><Checkbox checked={signed} onChange={setSigned} label="These are the signed versions" showLabel /></div>
         {formError && <p role="alert" className="mt-2 text-[14px] text-gv-bad">{formError}</p>}
       </Panel>
 

@@ -11,7 +11,7 @@ import { ShellContext, type InspectorContent, type ShellApi } from './context';
 import { P, isSupplierPath } from './paths';
 import { SUPPLIER_CUSTOMERS } from './data';
 import { Avatar, Epi } from './ui';
-import { useWorkspace } from './workspace';
+import { gov, useWorkspace } from './workspace';
 import { cx, spring, softSpring } from './lib';
 import './theme.css';
 
@@ -193,7 +193,17 @@ export default function Shell() {
 
   const [toastMsg, setToastMsg] = useState<{ id: number; text: string } | null>(null);
   const [inspector, setInspector] = useState<InspectorContent | null>(null);
-  const [approvalsWaiting, setApprovalsWaiting] = useState(3);
+  // Real workspace: counts come from the database; the badges in the nav data are sample data.
+  const sample = !ws;
+  const [approvalsWaiting, setApprovalsWaiting] = useState(sample ? 3 : 0);
+  const tenantId = ws?.workspace.id;
+  useEffect(() => {
+    if (!tenantId) return;
+    let cancelled = false;
+    gov.from('approval_requests').select('id', { count: 'exact', head: true }).eq('tenant_id', tenantId).eq('status', 'pending')
+      .then(({ count }) => { if (!cancelled && count != null) setApprovalsWaiting(count); });
+    return () => { cancelled = true; };
+  }, [tenantId, location.pathname]);
   const [supplierCustomer, setSupplierCustomer] = useState('Marlow & Finch');
   const [askOpen, setAskOpen] = useState(false);
   const [askQuestion, setAskQuestion] = useState<{ id: number; q: string } | null>(null);
@@ -354,10 +364,11 @@ export default function Shell() {
             more={supplier ? MORE_SUPPLIER : MORE_CUSTOMER}
             pathname={location.pathname}
             approvalsWaiting={approvalsWaiting}
+            sample={sample}
           />
 
           <div className="mt-auto flex flex-col gap-2.5 border-t-[0.5px] border-gv-line px-2 pb-1 pt-3 text-[13px]">
-            {!supplier && (
+            {!supplier && sample && (
               <Link to={P.plan} className="group flex flex-col gap-1.5 rounded-lg p-1.5 hover:bg-gv-glass">
                 <span className="flex items-center justify-between"><span className="text-gv-fg2">Suppliers governed</span><b className="tabular-nums">4 / 10</b></span>
                 <span className="h-1.5 overflow-hidden rounded-full bg-gv-sunk"><span className="block h-full w-[40%] rounded-full bg-gv-accent" /></span>
@@ -399,13 +410,13 @@ export default function Shell() {
             {!supplier && (
               <ToolbarButton label={`${approvalsWaiting} approvals waiting`} onClick={() => navigate(P.approvals)}>
                 <CheckSquare />
-                <span className="hidden tabular-nums md:inline">{approvalsWaiting}</span>
+                {approvalsWaiting > 0 && <span className="hidden tabular-nums md:inline">{approvalsWaiting}</span>}
               </ToolbarButton>
             )}
             <div className="relative">
               <ToolbarButton label="Notifications" onClick={() => setBellOpen(o => !o)} aria-expanded={bellOpen}>
                 <Bell />
-                <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-gv-bad shadow-[0_0_0_2px_var(--gv-win)]" />
+                {sample && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-gv-bad shadow-[0_0_0_2px_var(--gv-win)]" />}
               </ToolbarButton>
               <AnimatePresence>{bellOpen && <Notifications supplier={supplier} onClose={() => setBellOpen(false)} />}</AnimatePresence>
             </div>
@@ -528,7 +539,7 @@ function Phase2Tag() {
   return <span className="relative rounded px-1 py-px text-[10.5px] font-semibold uppercase tracking-[0.04em] text-gv-fg3 ring-1 ring-gv-line2">P2</span>;
 }
 
-function SideNav({ entries, more, pathname, approvalsWaiting }: { entries: NavEntry[]; more: NavLeaf[]; pathname: string; approvalsWaiting: number }) {
+function SideNav({ entries, more, pathname, approvalsWaiting, sample }: { entries: NavEntry[]; more: NavLeaf[]; pathname: string; approvalsWaiting: number; sample: boolean }) {
   const activeGroup = entries.find(e => e.children?.some(c => isActive(c, pathname)))?.label;
   const moreActive = more.some(m => isActive(m, pathname));
   const [open, setOpen] = useState<Set<string>>(() => new Set([activeGroup, moreActive ? 'More' : undefined].filter(Boolean) as string[]));
@@ -565,14 +576,14 @@ function SideNav({ entries, more, pathname, approvalsWaiting }: { entries: NavEn
           <Icon className="h-[18px] w-[18px] flex-none opacity-85" aria-hidden />
           <span className="flex-1">{label}</span>
           {opts.phase2 && <Phase2Tag />}
-          {opts.hot && !isOpen && <span className="h-2 w-2 rounded-full bg-gv-bad" aria-label="Needs attention" />}
+          {sample && opts.hot && !isOpen && <span className="h-2 w-2 rounded-full bg-gv-bad" aria-label="Needs attention" />}
           <motion.span animate={{ rotate: isOpen ? 90 : 0 }} transition={spring} className="text-gv-fg3"><ChevronRight className="h-4 w-4" aria-hidden /></motion.span>
         </button>
         <AnimatePresence initial={false}>
           {isOpen && (
             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={softSpring} className="overflow-hidden">
               <div className="ml-[19px] flex flex-col border-l-[1.5px] border-gv-line py-0.5 pl-2">
-                {children.map(c => <NavLink key={c.label} item={c} pathname={pathname} child />)}
+                {children.map(c => <NavLink key={c.label} item={c} pathname={pathname} sample={sample} child />)}
               </div>
             </motion.div>
           )}
@@ -586,7 +597,7 @@ function SideNav({ entries, more, pathname, approvalsWaiting }: { entries: NavEn
       <nav className="flex flex-col gap-0.5" aria-label="Main">
         {entries.map(e =>
           e.children ? group(e.label, e.icon, e.children, { phase2: e.phase2, hot: e.hot }) : (
-            <NavLink key={e.label} item={e} pathname={pathname} badge={e.label === 'Approvals' ? approvalsWaiting : e.badge} />
+            <NavLink key={e.label} item={e} pathname={pathname} sample={sample} badge={e.label === 'Approvals' ? approvalsWaiting : undefined} />
           ),
         )}
       </nav>
@@ -595,10 +606,10 @@ function SideNav({ entries, more, pathname, approvalsWaiting }: { entries: NavEn
   );
 }
 
-function NavLink({ item, pathname, badge, child }: { item: NavLeaf; pathname: string; badge?: number; child?: boolean }) {
+function NavLink({ item, pathname, badge, child, sample }: { item: NavLeaf; pathname: string; badge?: number; child?: boolean; sample: boolean }) {
   const Icon = item.icon;
   const active = isActive(item, pathname);
-  const count = badge ?? item.badge;
+  const count = badge ?? (sample ? item.badge : undefined);
   return (
     <Link
       to={item.to}
@@ -613,7 +624,7 @@ function NavLink({ item, pathname, badge, child }: { item: NavLeaf; pathname: st
       {!child && <Icon className="relative h-[18px] w-[18px] flex-none opacity-85" aria-hidden />}
       <span className="relative flex-1">{item.label}</span>
       {item.phase2 && <Phase2Tag />}
-      {count ? <span className={cx('relative rounded-full px-2 text-[12.5px] font-semibold', item.hot ? 'bg-gv-bad text-white' : 'bg-gv-line text-gv-fg2')}>{count}</span> : null}
+      {count ? <span className={cx('relative rounded-full px-2 text-[12.5px] font-semibold', item.hot && sample ? 'bg-gv-bad text-white' : 'bg-gv-line text-gv-fg2')}>{count}</span> : null}
     </Link>
   );
 }
