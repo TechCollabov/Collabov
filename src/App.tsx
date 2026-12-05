@@ -26,6 +26,7 @@ import CookieConsent from './components/legal/CookieConsent';
 
 // Governance workspace: sign-in, organisation and all workspace screens. Lazy so the public site stays light.
 const GovernanceRoot = lazy(() => import('./governance/GovernanceRoot'));
+const JoinPage = lazy(() => import('./governance/live/Join'));
 
 /** Pages that bring their own full-screen layout. */
 const hideNavbarFooterPaths = ['/app', '/signin', '/signup', '/mfa-challenge', '/forgot-password', '/reset-password', '/oauth/consent'];
@@ -100,6 +101,7 @@ function AppContent() {
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/oauth/consent" element={<OAuthConsentPage />} />
+          <Route path="/join/:token" element={<Suspense fallback={null}><JoinPage /></Suspense>} />
 
           {/* Governance workspace */}
           <Route path="/app/*" element={<Suspense fallback={null}><GovernanceRoot /></Suspense>} />

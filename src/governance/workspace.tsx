@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { cx, inputClass, softSpring } from './lib';
 import { Btn, Field, Note } from './ui';
+import { AcceptInvitation, pendingJoin } from './live/Join';
 
 /** The gov schema (organisations, approvals, contracts) behind row-level security. */
 export const gov = supabase.schema('gov');
@@ -25,6 +26,7 @@ export interface WorkspaceApi {
   workspaces: Workspace[];
   switchTo: (id: string) => void;
   hasRole: (...roles: MemberRole[]) => boolean;
+  userId: string;
   userName: string;
   initials: string;
   signOut: () => Promise<void>;
@@ -74,6 +76,7 @@ export function WorkspaceGate({ children }: { children: ReactNode }) {
   const { user, signOut } = useAuth();
   const [state, setState] = useState<LoadState>({ status: 'loading' });
   const [currentId, setCurrentId] = useState<string | null>(readCurrent);
+  const [joinToken, setJoinToken] = useState<string | null>(pendingJoin.get);
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -119,11 +122,12 @@ export function WorkspaceGate({ children }: { children: ReactNode }) {
       workspaces: state.workspaces,
       switchTo,
       hasRole: (...roles) => roles.some(r => workspace.roles.includes(r)),
+      userId: user?.id ?? '',
       userName,
       initials: initialsOf(userName),
       signOut,
     };
-  }, [state, currentId, switchTo, userName, signOut]);
+  }, [state, currentId, switchTo, userName, signOut, user]);
 
   if (state.status === 'loading') {
     return (
@@ -137,6 +141,13 @@ export function WorkspaceGate({ children }: { children: ReactNode }) {
       <FirstRunFrame title="We couldn't open your workspace" onSignOut={signOut}>
         <Note tone="warn" icon="warn">{state.message}</Note>
         <div className="mt-4 flex justify-end"><Btn variant="primary" onClick={() => { setState({ status: 'loading' }); load(); }}>Try again</Btn></div>
+      </FirstRunFrame>
+    );
+  }
+  if (joinToken) {
+    return (
+      <FirstRunFrame title="You've been invited" onSignOut={signOut}>
+        <AcceptInvitation token={joinToken} onDone={t => { setJoinToken(null); if (t) { switchTo(t); setState({ status: 'loading' }); load(); } }} />
       </FirstRunFrame>
     );
   }

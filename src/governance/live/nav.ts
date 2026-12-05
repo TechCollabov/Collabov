@@ -1,0 +1,44 @@
+import {
+  Home, FileText, CheckSquare, Calendar, AlertTriangle, ShieldAlert, Users, Settings, Upload, UserPlus,
+} from 'lucide-react';
+
+/* Navigation for a real workspace. It lists only screens backed by the
+ * database; the example screens stay in the UI preview. */
+
+export interface LiveLeaf { to: string; label: string; icon: typeof Home; match?: string; phase2?: boolean }
+export interface LiveEntry extends LiveLeaf { children?: LiveLeaf[] }
+
+export const NAV_LIVE: LiveEntry[] = [
+  { to: '/app', label: 'Home', icon: Home },
+  { to: '/app/contracts/import', label: 'Contracts', icon: FileText, match: '/app/contracts' },
+  { to: '/app/approvals', label: 'Approvals', icon: CheckSquare, match: '/app/approvals' },
+  {
+    to: '/app/exceptions', label: 'Risk', icon: ShieldAlert, children: [
+      { to: '/app/exceptions', label: 'Exceptions', icon: AlertTriangle, match: '/app/exceptions' },
+      { to: '/app/key-dates', label: 'Key dates', icon: Calendar },
+    ],
+  },
+];
+
+export const MORE_LIVE: LiveLeaf[] = [
+  { to: '/app/settings/people', label: 'People and roles', icon: Users },
+  { to: '/app/settings/organisation', label: 'Organisation and approvals', icon: Settings },
+];
+
+export const CREATE_LIVE: { to: string; label: string; hint: string; icon: typeof Home }[] = [
+  { to: '/app/contracts/import', label: 'Import a contract', hint: 'Upload what you signed; confirm what Collabov finds', icon: Upload },
+  { to: '/app/exceptions?new=1', label: 'Raise an exception', hint: 'Something slipped; give it an owner', icon: AlertTriangle },
+  { to: '/app/settings/people', label: 'Invite a colleague', hint: 'Single-use link, 7 days', icon: UserPlus },
+];
+
+/** Titles for the toolbar and the command bar in a real workspace. */
+export const LIVE_SCREENS: { path: string; title: string; crumb?: string; hint?: string }[] = [
+  { path: '/app', title: 'Home' },
+  { path: '/app/contracts/import', title: 'Import contracts', crumb: 'Contracts' },
+  { path: '/app/contracts/review', title: 'Review extracted items', crumb: 'Contracts' },
+  { path: '/app/approvals', title: 'Approvals' },
+  { path: '/app/exceptions', title: 'Exceptions', crumb: 'Risk' },
+  { path: '/app/key-dates', title: 'Key dates and renewals', crumb: 'Risk' },
+  { path: '/app/settings/people', title: 'People and roles', crumb: 'Settings' },
+  { path: '/app/settings/organisation', title: 'Organisation and approvals', crumb: 'Settings' },
+];

@@ -13,6 +13,8 @@ import { SUPPLIER_CUSTOMERS } from './data';
 import { Avatar, Epi } from './ui';
 import { gov, useWorkspace } from './workspace';
 import { cx, spring, softSpring } from './lib';
+import { CREATE_LIVE, LIVE_SCREENS, MORE_LIVE, NAV_LIVE } from './live/nav';
+import { LiveNotifications } from './live/Notifications';
 import './theme.css';
 
 /* ---------- navigation model ---------- */
@@ -144,8 +146,8 @@ const SCREENS: { path: string; title: string; crumb?: string; hint?: string }[] 
   { path: '/app/settings/privacy', title: 'Privacy and data', crumb: 'Settings' },
   { path: '/app/reference/architecture', title: 'Workflows and architecture', crumb: 'Reference' },
 ];
-const screenFor = (pathname: string) =>
-  SCREENS.find(s => s.path === pathname) ?? SCREENS.find(s => s.path !== P.home && pathname.startsWith(s.path)) ?? SCREENS[0];
+const screenFor = (pathname: string, list = SCREENS) =>
+  list.find(s => s.path === pathname) ?? list.find(s => s.path !== P.home && pathname.startsWith(s.path)) ?? list[0];
 /** Screens with tabs are listed once by their base path; open them on their first tab. */
 const TAB_ROOTS: Record<string, string> = {
   '/app/engagements/northbridge': P.engagement('summary'),
@@ -200,8 +202,22 @@ export default function Shell() {
   useEffect(() => {
     if (!tenantId) return;
     let cancelled = false;
-    gov.from('approval_requests').select('id', { count: 'exact', head: true }).eq('tenant_id', tenantId).eq('status', 'pending')
-      .then(({ count }) => { if (!cancelled && count != null) setApprovalsWaiting(count); });
+    // Waiting for me: pending, my role (or org admin), not my own request.
+    gov.from('approval_requests').select('approver_role, requested_by').eq('tenant_id', tenantId).eq('status', 'pending')
+      .then(({ data }) => {
+        if (cancelled || !data || !ws) return;
+        const mine = (data as { approver_role: string; requested_by: string }[])
+          .filter(r => r.requested_by !== ws.userId && (ws.workspace.roles.includes(r.approver_role as never) || ws.workspace.roles.includes('org_admin')));
+        setApprovalsWaiting(mine.length);
+      });
+    return () => { cancelled = true; };
+  }, [tenantId, location.pathname]);
+  const [unread, setUnread] = useState(0);
+  useEffect(() => {
+    if (!tenantId) return;
+    let cancelled = false;
+    gov.from('notifications').select('id', { count: 'exact', head: true }).eq('tenant_id', tenantId).is('read_at', null)
+      .then(({ count }) => { if (!cancelled && count != null) setUnread(count); });
     return () => { cancelled = true; };
   }, [tenantId, location.pathname]);
   const [supplierCustomer, setSupplierCustomer] = useState('Marlow & Finch');
@@ -265,11 +281,11 @@ export default function Shell() {
     [toast, approvalsWaiting, supplierCustomer],
   );
 
-  const screen = screenFor(location.pathname);
+  const screen = screenFor(location.pathname, sample ? SCREENS : LIVE_SCREENS);
   const title = supplier && location.pathname === P.supplierHome ? `Home · ${supplierCustomer}` : screen.title;
   // Tabbed screens change the URL but should not re-animate the whole screen.
   const transitionKey = Object.keys(TAB_ROOTS).find(p => location.pathname.startsWith(p)) ?? location.pathname;
-  const createActions = supplier ? CREATE_SUPPLIER : CREATE_CUSTOMER;
+  const createActions = supplier ? CREATE_SUPPLIER : sample ? CREATE_CUSTOMER : CREATE_LIVE;
 
   const ask = (q: string) => {
     setCommandOpen(false);
@@ -323,8 +339,8 @@ export default function Shell() {
             </AnimatePresence>
           </div>
 
-          {/* Customer / Supplier view switch */}
-          <div className="relative mx-1 mb-1 mt-1 grid grid-cols-2 rounded-[10px] bg-gv-sunk p-0.5" role="group" aria-label="View as">
+          {/* Customer / Supplier view switch (UI preview only) */}
+          {sample && <div className="relative mx-1 mb-1 mt-1 grid grid-cols-2 rounded-[10px] bg-gv-sunk p-0.5" role="group" aria-label="View as">
             {(['customer', 'supplier'] as const).map(m => {
               const active = (m === 'supplier') === supplier;
               return (
@@ -340,7 +356,7 @@ export default function Shell() {
                 </button>
               );
             })}
-          </div>
+          </div>}
 
           {/* Create */}
           <div className="relative mx-1 mb-2 mt-1">
@@ -360,8 +376,8 @@ export default function Shell() {
 
           <SideNav
             key={supplier ? 'supplier' : 'customer'}
-            entries={supplier ? NAV_SUPPLIER : NAV_CUSTOMER}
-            more={supplier ? MORE_SUPPLIER : MORE_CUSTOMER}
+            entries={supplier ? NAV_SUPPLIER : sample ? NAV_CUSTOMER : NAV_LIVE}
+            more={supplier ? MORE_SUPPLIER : sample ? MORE_CUSTOMER : MORE_LIVE}
             pathname={location.pathname}
             approvalsWaiting={approvalsWaiting}
             sample={sample}
@@ -376,7 +392,7 @@ export default function Shell() {
               </Link>
             )}
             <div className="flex items-center justify-between gap-2 px-1.5 text-gv-fg3">
-              <span>{ws ? 'Screens marked Example show sample data' : 'UI preview · example data'}</span>
+              <span>{ws ? `${ws.workspace.name}` : 'UI preview · example data'}</span>
               <button type="button" onClick={cycleTheme} className="grid h-8 w-8 place-items-center rounded-md hover:bg-gv-glass" aria-label={`Theme: ${theme}. Change theme`} title={`Theme: ${theme}`}>
                 {theme === 'light' ? <Sun className="h-4 w-4" /> : theme === 'dark' ? <Moon className="h-4 w-4" /> : <Monitor className="h-4 w-4" />}
               </button>
@@ -413,12 +429,14 @@ export default function Shell() {
                 {approvalsWaiting > 0 && <span className="hidden tabular-nums md:inline">{approvalsWaiting}</span>}
               </ToolbarButton>
             )}
-            <div className="relative">
-              <ToolbarButton label="Notifications" onClick={() => setBellOpen(o => !o)} aria-expanded={bellOpen}>
+            <div className="relative" data-gv-bell>
+              <ToolbarButton label={unread ? `Notifications, ${unread} unread` : 'Notifications'} onClick={() => setBellOpen(o => !o)} aria-expanded={bellOpen}>
                 <Bell />
-                {sample && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-gv-bad shadow-[0_0_0_2px_var(--gv-win)]" />}
+                {(sample || unread > 0) && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-gv-bad shadow-[0_0_0_2px_var(--gv-win)]" />}
               </ToolbarButton>
-              <AnimatePresence>{bellOpen && <Notifications supplier={supplier} onClose={() => setBellOpen(false)} />}</AnimatePresence>
+              <AnimatePresence>{bellOpen && (ws
+                ? <LiveNotifications tenant={ws.workspace.id} onClose={() => setBellOpen(false)} onRead={() => setUnread(0)} />
+                : <Notifications supplier={supplier} onClose={() => setBellOpen(false)} />)}</AnimatePresence>
             </div>
             {ws ? (
               <div className="relative max-sm:hidden">
@@ -504,6 +522,7 @@ export default function Shell() {
         <AnimatePresence>
           {commandOpen && (
             <CommandBar
+              screens={sample ? SCREENS : LIVE_SCREENS}
               actions={createActions}
               onClose={() => setCommandOpen(false)}
               onGo={p => { setCommandOpen(false); navigate(p); }}
@@ -785,7 +804,7 @@ type CommandRow =
   | { kind: 'go'; label: string; hint: string; to: string };
 
 /** One bar for everything: ask the assistant, start something, or jump to a screen. */
-function CommandBar({ actions, onClose, onGo, onAsk }: { actions: CreateAction[]; onClose: () => void; onGo: (path: string) => void; onAsk: (q: string) => void }) {
+function CommandBar({ screens, actions, onClose, onGo, onAsk }: { screens: typeof SCREENS; actions: CreateAction[]; onClose: () => void; onGo: (path: string) => void; onAsk: (q: string) => void }) {
   const [q, setQ] = useState('');
   const [act, setAct] = useState(0);
   const query = q.trim().toLowerCase();
@@ -794,7 +813,7 @@ function CommandBar({ actions, onClose, onGo, onAsk }: { actions: CreateAction[]
   const rows: CommandRow[] = [
     { kind: 'ask', label: q.trim() ? `Ask Collabov: “${q.trim()}”` : 'Ask Collabov a question', q },
     ...actions.filter(a => matches(`${a.label} ${a.hint}`)).map(a => ({ kind: 'create' as const, label: a.label, hint: a.hint, to: a.to })),
-    ...SCREENS.filter(s => matches(`${s.title} ${s.crumb ?? ''} ${s.hint ?? ''}`)).map(s => ({ kind: 'go' as const, label: s.title, hint: s.hint ?? s.crumb ?? '', to: TAB_ROOTS[s.path] ?? s.path })),
+    ...screens.filter(s => matches(`${s.title} ${s.crumb ?? ''} ${s.hint ?? ''}`)).map(s => ({ kind: 'go' as const, label: s.title, hint: s.hint ?? s.crumb ?? '', to: TAB_ROOTS[s.path] ?? s.path })),
   ];
   // When the words look like a screen name, put the screens first and asking last.
   const ordered = query && rows.length > 1 ? [...rows.slice(1), rows[0]] : rows;
