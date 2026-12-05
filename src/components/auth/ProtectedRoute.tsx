@@ -1,65 +1,20 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { UserType } from '../../types/database.types';
 
-interface ProtectedRouteProps {
-  children: ReactNode;
-  allowedUserTypes?: UserType[];
-  requireAuth?: boolean;
-}
-
-export function ProtectedRoute({
-  children,
-  allowedUserTypes,
-  requireAuth = true
-}: ProtectedRouteProps) {
-  const { user, profile, loading, needsMfaChallenge } = useAuth();
+/** Renders children only for a signed-in user who has passed any second-factor check. */
+export function RequireAuth({ children }: { children: ReactNode }) {
+  const { user, loading, needsMfaChallenge } = useAuth();
   const location = useLocation();
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <div className="flex min-h-screen items-center justify-center" role="status" aria-label="Loading">
+        <div className="h-10 w-10 animate-spin rounded-full border-b-2 border-blue-600" />
       </div>
     );
   }
-
-  if (requireAuth && !user) {
-    return <Navigate to="/signin" state={{ from: location }} replace />;
-  }
-
-  if (requireAuth && user && needsMfaChallenge) {
-    return <Navigate to="/mfa-challenge" state={{ from: location }} replace />;
-  }
-
-  if (allowedUserTypes && profile && !allowedUserTypes.includes(profile.user_type)) {
-    return <Navigate to="/" replace />;
-  }
-
+  if (!user) return <Navigate to="/signin" state={{ from: location }} replace />;
+  if (needsMfaChallenge) return <Navigate to="/mfa-challenge" state={{ from: location }} replace />;
   return <>{children}</>;
-}
-
-export function BuyerRoute({ children }: { children: ReactNode }) {
-  return (
-    <ProtectedRoute allowedUserTypes={['buyer']}>
-      {children}
-    </ProtectedRoute>
-  );
-}
-
-export function VendorRoute({ children }: { children: ReactNode }) {
-  return (
-    <ProtectedRoute allowedUserTypes={['vendor']}>
-      {children}
-    </ProtectedRoute>
-  );
-}
-
-export function AdminRoute({ children }: { children: ReactNode }) {
-  return (
-    <ProtectedRoute allowedUserTypes={['admin']}>
-      {children}
-    </ProtectedRoute>
-  );
 }

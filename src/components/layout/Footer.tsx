@@ -13,22 +13,22 @@ const Footer: React.FC = () => {
             <div className="flex items-start gap-4">
               <ShieldCheck className="h-8 w-8 text-blue-300 flex-shrink-0 mt-1" />
               <div>
-                <div className="font-bold mb-1">Verified Vendors Only</div>
-                <div className="text-sm text-blue-200">Every vendor is manually reviewed before their profile goes live</div>
+                <div className="font-bold mb-1">A Person Confirms Every AI Suggestion</div>
+                <div className="text-sm text-blue-200">Nothing AI reads from a contract is tracked until someone checks it</div>
               </div>
             </div>
             <div className="flex items-start gap-4">
               <Lock className="h-8 w-8 text-blue-300 flex-shrink-0 mt-1" />
               <div>
-                <div className="font-bold mb-1">Escrow-Protected Payments</div>
-                <div className="text-sm text-blue-200">Funds are held securely until you approve the work</div>
+                <div className="font-bold mb-1">Tamper-Evident Audit Trail</div>
+                <div className="text-sm text-blue-200">Every change and approval is recorded in a chain that shows any edit</div>
               </div>
             </div>
             <div className="flex items-start gap-4">
               <FileText className="h-8 w-8 text-blue-300 flex-shrink-0 mt-1" />
               <div>
-                <div className="font-bold mb-1">Platform-Standard Contracts</div>
-                <div className="text-sm text-blue-200">UK GDPR and IR35 compliance built into every engagement</div>
+                <div className="font-bold mb-1">Your Organisation's Data Only</div>
+                <div className="text-sm text-blue-200">Each workspace is sealed off from every other at the database</div>
               </div>
             </div>
             <div className="flex items-start gap-4">
@@ -46,29 +46,23 @@ const Footer: React.FC = () => {
       <div className="bg-gray-900 text-gray-300 py-12">
         <div className="container mx-auto px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-10">
-            {/* Outsource */}
+            {/* Product */}
             <div>
-              <h4 className="text-white font-semibold mb-5">Outsource</h4>
+              <h4 className="text-white font-semibold mb-5">Product</h4>
               <ul className="space-y-3 text-sm">
-                <li><Link to="/results?type=dedicated" className="hover:text-white transition-colors">Dedicated Teams</Link></li>
-                <li><Link to="/results?type=agency" className="hover:text-white transition-colors">IT Agencies</Link></li>
-                <li><Link to="/results?type=msp" className="hover:text-white transition-colors">MSPs</Link></li>
-                <li><Link to="/results?type=staffaug" className="hover:text-white transition-colors">Staff Augmentation</Link></li>
-                <li className="flex items-center gap-2">
-                  <Link to="/freelancers" className="hover:text-white transition-colors">Freelancers</Link>
-                  <span className="text-xs bg-gray-700 text-gray-400 px-1.5 py-0.5 rounded">Coming Soon</span>
-                </li>
+                <li><Link to="/how-it-works" className="hover:text-white transition-colors">How It Works</Link></li>
+                <li><Link to="/signup" className="hover:text-white transition-colors">Import a Contract</Link></li>
+                <li><Link to="/ai-use" className="hover:text-white transition-colors">How We Use AI</Link></li>
+                <li><Link to="/security" className="hover:text-white transition-colors">Security</Link></li>
               </ul>
             </div>
 
-            {/* Platform */}
+            {/* Tools */}
             <div>
-              <h4 className="text-white font-semibold mb-5">Platform</h4>
+              <h4 className="text-white font-semibold mb-5">Tools</h4>
               <ul className="space-y-3 text-sm">
-                <li><Link to="/buyer/dashboard" className="hover:text-white transition-colors">Post a Job</Link></li>
-                <li><Link to="/buyer/dashboard" className="hover:text-white transition-colors">Create a Tender</Link></li>
-                <li><Link to="/packages" className="hover:text-white transition-colors">Browse Packages</Link></li>
-                <li><Link to="/ai-calculator" className="hover:text-white transition-colors">Outsourcing Calculator</Link></li>
+                <li><Link to="/ai-calculator" className="hover:text-white transition-colors">Savings Calculator</Link></li>
+                <li><Link to="/ir35-guidance" className="hover:text-white transition-colors">IR35 Guidance</Link></li>
                 <li className="flex items-center gap-2">
                   <Link to="/market-insight" className="hover:text-white transition-colors">Market Insight</Link>
                   <span className="text-xs bg-gray-700 text-gray-400 px-1.5 py-0.5 rounded">Coming Soon</span>
@@ -81,7 +75,6 @@ const Footer: React.FC = () => {
               <h4 className="text-white font-semibold mb-5">Company</h4>
               <ul className="space-y-3 text-sm">
                 <li><Link to="/about" className="hover:text-white transition-colors">About Us</Link></li>
-                <li><Link to="/how-it-works" className="hover:text-white transition-colors">How It Works</Link></li>
                 <li><Link to="/careers" className="hover:text-white transition-colors">Careers</Link></li>
                 <li><Link to="/blog" className="hover:text-white transition-colors">Blog</Link></li>
                 <li><Link to="/contact" className="hover:text-white transition-colors">Contact Us</Link></li>

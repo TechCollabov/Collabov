@@ -20,9 +20,9 @@ import Architecture from './screens/Architecture';
 import PlanUsage from './screens/PlanUsage';
 
 /**
- * Governance workspace (Phase 1 and Phase 2 screens) — UI only.
- * Mounted at /app/* from App.tsx. Screens use example data from ./data and do
- * not call Supabase; wire them to the backend in a later phase.
+ * Governance workspace (Phase 1 and Phase 2 screens). Mounted at /app/* through
+ * GovernanceRoot, which requires sign-in and an organisation. Screens not yet
+ * connected to the backend show example data from ./data.
  */
 export default function GovernanceApp() {
   return (

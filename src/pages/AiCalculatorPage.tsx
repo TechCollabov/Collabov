@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, CheckCircle } from 'lucide-react';
-import { isBusinessEmail } from '../lib/workflows';
+
+const PERSONAL_EMAIL_DOMAINS = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com'];
+function isBusinessEmail(email: string): boolean {
+  const domain = email.split('@')[1]?.toLowerCase() ?? '';
+  return domain.length > 0 && !PERSONAL_EMAIL_DOMAINS.includes(domain);
+}
 
 const SERVICES = [
   'Software Development',
@@ -88,9 +93,8 @@ const AiCalculatorPage: React.FC = () => {
     setShowResults(true);
   }
 
-  function handleFindVendors() {
-    const q = services.join('+');
-    navigate(`/results?q=${encodeURIComponent(q)}&location=${encodeURIComponent(location)}`);
+  function handleGetStarted() {
+    navigate('/signup');
   }
 
   const stepLabel = step <= 4 ? `Step ${step} of 4` : 'Almost there!';
@@ -151,11 +155,11 @@ const AiCalculatorPage: React.FC = () => {
             </p>
 
             <button
-              onClick={handleFindVendors}
+              onClick={handleGetStarted}
               className="w-full py-3 px-6 rounded-xl text-white font-bold text-lg transition-opacity hover:opacity-90"
               style={{ backgroundColor: '#0070F3' }}
             >
-              Find Matching Vendors
+              Keep the savings: govern your suppliers
             </button>
           </div>
         ) : step === 5 ? (
