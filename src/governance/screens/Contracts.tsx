@@ -8,6 +8,17 @@ import { useShell } from '../context';
 import { AiCard, Btn, Chip, CountUp, DrawnCheck, Field, Note, OptionCard, PageHeader, Panel, ProgressBar, SourceChip, Tabs } from '../ui';
 import { cx, inputClass, softSpring, spring, textareaClass } from '../lib';
 import { PdfIcon } from './parts';
+import { useWorkspace } from '../workspace';
+import LiveImport from '../contracts/LiveImport';
+import LiveReview from '../contracts/LiveReview';
+
+/* Signed into a workspace: the live screens. Without one (tests, previews): example data. */
+export function ImportContracts() {
+  return useWorkspace() ? <LiveImport /> : <ExampleImport />;
+}
+export function ContractReview() {
+  return useWorkspace() ? <LiveReview /> : <ExampleReview />;
+}
 
 /* ====================== Import (P1.7 upload) ====================== */
 
@@ -18,7 +29,7 @@ const FILES: [string, string][] = [
 ];
 const STAGES = ['Scanning for malware', 'Reading text', 'Finding clauses', 'Extracting items'];
 
-export function ImportContracts() {
+function ExampleImport() {
   const navigate = useNavigate();
   const [over, setOver] = useState(false);
   const [progress, setProgress] = useState([0, 0, 0]);
@@ -130,7 +141,7 @@ function SourceDoc({ onSpan, flash }: { onSpan: (id: string) => void; flash: str
 
 const confTone = { High: 'good', Medium: 'warn', Low: 'bad' } as const;
 
-export function ContractReview() {
+function ExampleReview() {
   const { toast, openInspector, closeInspector } = useShell();
   const [items, setItems] = useState<ExtractedItem[]>(EXTRACTED_ITEMS);
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});

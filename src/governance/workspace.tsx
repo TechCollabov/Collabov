@@ -20,7 +20,7 @@ export interface Workspace {
   roles: MemberRole[];
 }
 
-interface WorkspaceApi {
+export interface WorkspaceApi {
   workspace: Workspace;
   workspaces: Workspace[];
   switchTo: (id: string) => void;
@@ -30,7 +30,8 @@ interface WorkspaceApi {
   signOut: () => Promise<void>;
 }
 
-const WorkspaceContext = createContext<WorkspaceApi | null>(null);
+/** Exported for tests; screens read it through useWorkspace. */
+export const WorkspaceContext = createContext<WorkspaceApi | null>(null);
 
 /** The signed-in workspace, or null when screens render without one (tests, previews). */
 export function useWorkspace(): WorkspaceApi | null {

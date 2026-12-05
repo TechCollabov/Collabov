@@ -108,7 +108,7 @@ const SCREENS: { path: string; title: string; crumb?: string; hint?: string }[] 
   { path: P.home, title: 'Command centre', crumb: 'Halden Group' },
   { path: P.addSupplier, title: 'Add a supplier you already use', crumb: 'Suppliers', hint: 'BYOV' },
   { path: P.importContracts, title: 'Import contracts', crumb: 'Contracts' },
-  { path: P.reviewContract, title: 'Review extracted items', crumb: 'Contracts · Northbridge MSA' },
+  { path: P.reviewContract, title: 'Review extracted items', crumb: 'Contracts' },
   { path: '/app/engagements/northbridge', title: 'Northbridge IT', crumb: 'Engagements' },
   { path: P.engagement('service-levels'), title: 'Service levels', crumb: 'Northbridge IT' },
   { path: P.exception, title: 'EX-0142 · SLA breach', crumb: 'Exceptions' },
