@@ -35,6 +35,7 @@ export default function GovernanceApp() {
         <Route path="contracts" element={<Navigate to="import" replace />} />
         <Route path="contracts/import" element={<ImportContracts />} />
         <Route path="contracts/review" element={<ContractReview />} />
+        <Route path="contracts/review/:documentId" element={<ContractReview />} />
         <Route path="engagements/northbridge/:tab?" element={<Engagement />} />
         <Route path="delivery/milestone-2" element={<EvidenceReview />} />
         <Route path="exceptions/EX-0142" element={<ExceptionDetail />} />
