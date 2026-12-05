@@ -181,7 +181,7 @@ export const ACTION_LABEL: Record<string, string> = {
   risk_acceptance: 'Risk acceptance', sow_version: 'SOW version', change_request: 'Change request',
   send_for_signature: 'Send for signature', invoice_export: 'Invoice export', credit_claim: 'Service credit claim',
   dispute_step: 'Dispute step', notice: 'Formal notice', renewal_decision: 'Renewal decision', shortlist: 'Shortlist',
-  award: 'Contract award', supplier_status: 'Supplier status', other: 'Other',
+  award: 'Contract award', supplier_status: 'Supplier status', go_live: 'Go-live', byoc_invitation: 'Customer invitation', other: 'Other',
 };
 
 const APPROVAL_COLS = 'id, tenant_id, action_type, title, payload, payload_hash, amount, band_code, approver_role, levels, level, requested_by, status, decided_by, decided_at, decision_note, created_at, due_at, escalated, routed_to_admin, entity, entity_id';

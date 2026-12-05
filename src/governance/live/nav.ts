@@ -1,5 +1,5 @@
 import {
-  Home, FileText, CheckSquare, Calendar, AlertTriangle, ShieldAlert, Users, Settings, Upload, UserPlus,
+  Home, FileText, Building2, Briefcase, CheckSquare, Calendar, AlertTriangle, ShieldAlert, Users, Settings, Upload, UserPlus,
 } from 'lucide-react';
 
 /* Navigation for a real workspace. It lists only screens backed by the
@@ -10,6 +10,8 @@ export interface LiveEntry extends LiveLeaf { children?: LiveLeaf[] }
 
 export const NAV_LIVE: LiveEntry[] = [
   { to: '/app', label: 'Home', icon: Home },
+  { to: '/app/suppliers', label: 'Suppliers', icon: Building2, match: '/app/suppliers' },
+  { to: '/app/engagements', label: 'Engagements', icon: Briefcase, match: '/app/engagements' },
   { to: '/app/contracts/import', label: 'Contracts', icon: FileText, match: '/app/contracts' },
   { to: '/app/approvals', label: 'Approvals', icon: CheckSquare, match: '/app/approvals' },
   {
@@ -26,6 +28,8 @@ export const MORE_LIVE: LiveLeaf[] = [
 ];
 
 export const CREATE_LIVE: { to: string; label: string; hint: string; icon: typeof Home }[] = [
+  { to: '/app/suppliers/new', label: 'Add a supplier', hint: 'Existing suppliers go straight to active', icon: Building2 },
+  { to: '/app/engagements/new', label: 'New engagement', hint: 'Scope, work orders and go-live', icon: Briefcase },
   { to: '/app/contracts/import', label: 'Import a contract', hint: 'Upload what you signed; confirm what Collabov finds', icon: Upload },
   { to: '/app/exceptions?new=1', label: 'Raise an exception', hint: 'Something slipped; give it an owner', icon: AlertTriangle },
   { to: '/app/settings/people', label: 'Invite a colleague', hint: 'Single-use link, 7 days', icon: UserPlus },
@@ -34,6 +38,10 @@ export const CREATE_LIVE: { to: string; label: string; hint: string; icon: typeo
 /** Titles for the toolbar and the command bar in a real workspace. */
 export const LIVE_SCREENS: { path: string; title: string; crumb?: string; hint?: string }[] = [
   { path: '/app', title: 'Home' },
+  { path: '/app/suppliers', title: 'Suppliers' },
+  { path: '/app/suppliers/new', title: 'Add a supplier', crumb: 'Suppliers' },
+  { path: '/app/engagements', title: 'Engagements' },
+  { path: '/app/engagements/new', title: 'New engagement', crumb: 'Engagements' },
   { path: '/app/contracts/import', title: 'Import contracts', crumb: 'Contracts' },
   { path: '/app/contracts/review', title: 'Review extracted items', crumb: 'Contracts' },
   { path: '/app/approvals', title: 'Approvals' },
