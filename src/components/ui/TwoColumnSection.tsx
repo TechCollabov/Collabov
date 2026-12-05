@@ -18,8 +18,9 @@ const TwoColumnSection: React.FC<TwoColumnSectionProps> = ({
   children,
   reversed = false
 }) => {
+  // overflow-x-clip: the columns slide in from 30px to the side; without it they stick out past a phone screen.
   return (
-    <section className="section">
+    <section className="section overflow-x-clip">
       <div className="container">
         <div className={`grid md:grid-cols-2 gap-10 items-center ${reversed ? 'md:grid-flow-dense' : ''}`}>
           <motion.div 

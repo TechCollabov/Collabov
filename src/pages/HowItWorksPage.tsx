@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { UserSearch, Users, ClipboardCheck, BarChart3, ShieldCheck, CalendarClock } from 'lucide-react';
+import { UserSearch, Users, ClipboardCheck, BarChart3, ShieldCheck, CalendarClock, Wallet } from 'lucide-react';
 
 import Hero from '../components/ui/Hero';
 import SectionTitle from '../components/ui/SectionTitle';

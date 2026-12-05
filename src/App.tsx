@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { supabase } from './lib/supabase';
@@ -51,6 +51,10 @@ import TermsPage from './pages/TermsPage';
 import PrivacyPage from './pages/PrivacyPage';
 import IR35GuidancePage from './pages/IR35GuidancePage';
 import PlaceholderPage from './pages/PlaceholderPage';
+import NotFoundPage from './pages/NotFoundPage';
+import DataRightsPage from './pages/DataRightsPage';
+import AiUsePage from './pages/AiUsePage';
+import CookieConsent from './components/legal/CookieConsent';
 import MessagingPage from './pages/MessagingPage';
 import ProposalTriagePage from './pages/ProposalTriagePage';
 import DiscoveryBriefPage from './pages/DiscoveryBriefPage';
@@ -64,7 +68,11 @@ import BuyerRiskPage from './pages/buyer/BuyerRiskPage';
 import BuyerSettings from './pages/buyer/BuyerSettings';
 import TalkToExpertPage from './pages/buyer/TalkToExpertPage';
 
+// Phase 1 governance workspace (UI only, example data). Lazy so the marketing site stays light.
+const GovernanceApp = lazy(() => import('./governance/GovernanceApp'));
+
 const hideNavbarFooterPaths = [
+  '/app',
   '/admin',
   '/vendor/dashboard',
   '/signin',
@@ -103,8 +111,10 @@ function AppContent() {
     return <MaintenanceModePage />;
   }
 
+  // overflow-x-clip is a safety net against sideways scroll on phones. Unlike overflow-hidden it
+  // doesn't create a scroll container, so the sticky navbar keeps working.
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen overflow-x-clip">
       {!hideChrome && <Navbar />}
       <main className="flex-grow">
         <Routes>
@@ -140,6 +150,8 @@ function AppContent() {
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/ir35-guidance" element={<IR35GuidancePage />} />
           <Route path="/ir35" element={<IR35GuidancePage />} />
+          <Route path="/data-rights" element={<DataRightsPage />} />
+          <Route path="/ai-use" element={<AiUsePage />} />
 
           {/* Placeholder pages */}
           <Route path="/careers" element={<PlaceholderPage title="Careers at Collabov" description="We're building the team. Check back soon for open roles." />} />
@@ -181,6 +193,9 @@ function AppContent() {
           {/* Vendor */}
           <Route path="/vendor/dashboard/*" element={<VendorRoute><VendorDashboard /></VendorRoute>} />
 
+          {/* Phase 1 governance workspace — UI screens only, no backend yet */}
+          <Route path="/app/*" element={<Suspense fallback={null}><GovernanceApp /></Suspense>} />
+
           {/* Admin */}
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
@@ -195,9 +210,14 @@ function AppContent() {
             <Route path="content" element={<AdminContent />} />
             <Route path="settings" element={<AdminSettings />} />
           </Route>
+
+          {/* Anything else */}
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
       {!hideChrome && <Footer />}
+      {/* Public site only: the workspace and admin set no non-essential cookies. */}
+      {!isAdminRoute && !location.pathname.startsWith('/app') && <CookieConsent />}
     </div>
   );
 }

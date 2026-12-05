@@ -1,4 +1,6 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
+import { openCookieSettings } from '../lib/cookieConsent';
 
 const PrivacyPage: React.FC = () => (
   <div className="min-h-screen bg-gray-50 py-16">
@@ -15,7 +17,9 @@ const PrivacyPage: React.FC = () => (
         <h2 className="text-xl font-semibold text-[#0B2D59]">How We Use Your Data</h2>
         <p>To provide the platform service, facilitate contracts and payments, send notifications, and improve platform features. We do not sell your data to third parties.</p>
         <h2 className="text-xl font-semibold text-[#0B2D59]">Your Rights (UK GDPR)</h2>
-        <p>You have the right to access, correct, or delete your data. To request a data export (Article 20), email support@collabov.com — we will respond within 30 days.</p>
+        <p>You have the right to access, correct, or delete your data. To request a data export (Article 20), email support@collabov.com — we will respond within 30 days. You can also <Link to="/data-rights" className="text-[#0070F3] hover:underline">prepare a request on our data rights page</Link>.</p>
+        <h2 id="cookies" className="text-xl font-semibold text-[#0B2D59] scroll-mt-24">Cookies</h2>
+        <p>Essential cookies keep you signed in and protect the site; they are always on. Analytics and marketing cookies are used only if you opt in, and you can change your choice at any time from <button type="button" onClick={openCookieSettings} className="text-[#0070F3] hover:underline">cookie settings</button>.</p>
         <h2 className="text-xl font-semibold text-[#0B2D59]">Data Retention</h2>
         <p>Account data is retained for the duration of your account. Contract and payment records are retained for 7 years for legal compliance.</p>
         <h2 className="text-xl font-semibold text-[#0B2D59]">Contact</h2>
