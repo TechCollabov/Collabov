@@ -6,6 +6,7 @@ import { useShell } from '../context';
 import { Btn, Checkbox, Chip, Field, KV, Note, PageHeader, Panel, Tabs } from '../ui';
 import { AcceptanceTab, EvidenceTab, WorkTab, type EngCtx } from './Delivery';
 import { IssuesTab, ServiceLevelsTab, SupplierMeetingsTab, TeamTab } from './Service';
+import { supplierCentre, type SupplierCentre } from './intakeApi';
 import { cx, inputClass, td, th } from '../lib';
 import { fmtDate, money, useLoad, useMembers } from './api';
 import { ENGAGEMENT_TYPE, LINE_TYPE, STATUS_TONE, cap, lineValue, listMobilisation, listSowLines, listSowVersions, listWorkOrders, type LineType } from './suppliersApi';
@@ -28,14 +29,14 @@ export function SupplierHome() {
   const ws = useWorkspace()!;
   const tenant = ws.workspace.id;
   const data = useLoad(async () => {
-    const [engagements, byoc, badge] = await Promise.all([supplierEngagements(tenant), listByoc(tenant), verificationBadge(tenant)]);
-    return { engagements, byoc, badge };
+    const [engagements, byoc, badge, centre] = await Promise.all([supplierEngagements(tenant), listByoc(tenant), verificationBadge(tenant), supplierCentre(tenant).catch(() => null)]);
+    return { engagements, byoc, badge, centre };
   }, [tenant]);
   return (
     <>
       <PageHeader eyebrow={ws.workspace.name} title={`Hello, ${ws.userName.split(/[\s@]/)[0]}`} sub="Your customers on Collabov and what they have shared with you." size="xl" />
       <Loaded {...data}>
-        {({ engagements, byoc, badge }) => {
+        {({ engagements, byoc, badge, centre }) => {
           const waiting = byoc.filter(b => b.status === 'pending_approval');
           const open = byoc.filter(b => b.status === 'sent');
           return (
@@ -55,12 +56,35 @@ export function SupplierHome() {
                   </Link>
                 ))}
               </div>
+              {centre && <SupplierQueue c={centre} />}
               <SharedList engagements={engagements} />
             </div>
           );
         }}
       </Loaded>
     </>
+  );
+}
+
+/** P1.18 supplier dashboard: what customers in scope are waiting for. */
+function SupplierQueue({ c }: { c: SupplierCentre }) {
+  const eng = (id: string) => c.engagements.find(e => e.id === id);
+  const rows: { key: string; kind: string; title: string; due: string | null; to: string }[] = [
+    ...c.exceptions.map(x => ({ key: x.id, kind: 'Respond to exception', title: `${x.ref} · ${x.title}`, due: x.due, to: `/app/customers/engagements/${x.engagement}/issues` })),
+    ...c.evidence_due.map(x => ({ key: x.id, kind: 'Evidence due', title: x.description, due: x.due, to: `/app/customers/engagements/${x.engagement}/evidence` })),
+    ...c.timesheets_due.map(x => ({ key: x.id, kind: x.status === 'rejected' ? 'Timesheet returned' : 'Timesheet due', title: `Week of ${fmtDate(x.period_start)}`, due: null, to: `/app/customers/engagements/${x.engagement}/team` })),
+    ...c.acceptance_pending.map(x => ({ key: x.id, kind: 'Awaiting customer acceptance', title: eng(x.engagement)?.title ?? 'Deliverable', due: x.deemed_on, to: `/app/customers/engagements/${x.engagement}/acceptance` })),
+  ].sort((a, b) => (a.due ?? '9999').localeCompare(b.due ?? '9999'));
+  return (
+    <Panel pad={false}>
+      <h2 className="px-3.5 pt-3 text-[15.5px] font-semibold">Waiting on you <span className="text-[13px] font-normal text-gv-fg3">· {c.customers.length} customer{c.customers.length === 1 ? '' : 's'} in scope</span></h2>
+      {rows.length === 0 && <p className="px-3.5 pb-3.5 pt-1 text-gv-fg3">Nothing waiting. Requests, evidence and timesheets from your customers appear here.</p>}
+      {rows.map(r => (
+        <Link key={r.kind + r.key} to={r.to} className="flex items-center gap-2 border-b-[0.5px] border-gv-line px-3.5 py-2.5 last:border-b-0 hover:bg-gv-sunk">
+          <Chip dot={false}>{r.kind}</Chip><span className="min-w-0 flex-1 truncate">{r.title}</span>{r.due && <Chip>{fmtDate(r.due)}</Chip>}
+        </Link>
+      ))}
+    </Panel>
   );
 }
 

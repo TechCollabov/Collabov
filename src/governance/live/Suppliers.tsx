@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Copy, Plus, Search } from 'lucide-react';
+import { Copy, Plus, Search, Upload } from 'lucide-react';
+import { SupplierImport } from './Integrations';
 import { useWorkspace } from '../workspace';
 import { useShell } from '../context';
 import { Btn, Checkbox, Chip, Field, KV, Note, PageHeader, Panel, Tabs } from '../ui';
@@ -24,6 +25,7 @@ export default function Suppliers() {
   const list = useLoad(() => listSuppliers(tenant), [tenant]);
   const [q, setQ] = useState('');
   const [view, setView] = useState<'all' | 'onboarding' | 'active'>('all');
+  const [importing, setImporting] = useState(false);
   const canAdd = ws.hasRole('org_admin', 'vendor_lead', 'procurement', 'contract_manager', 'engagement_owner');
   const shown = (list.data ?? []).filter(s =>
     (view === 'all' || (view === 'onboarding' ? s.status === 'onboarding' : s.status === 'active' || s.status === 'conditional'))
@@ -32,7 +34,13 @@ export default function Suppliers() {
   return (
     <>
       <PageHeader title="Suppliers" sub="Everyone you buy technology services from, with their onboarding and screening status."
-                  aside={canAdd && <Btn variant="primary" icon={<Plus />} onClick={() => navigate('/app/suppliers/new')}>Add supplier</Btn>} />
+                  aside={canAdd && (
+                    <div className="flex gap-2">
+                      <Btn icon={<Upload />} onClick={() => setImporting(v => !v)}>Import list</Btn>
+                      <Btn variant="primary" icon={<Plus />} onClick={() => navigate('/app/suppliers/new')}>Add supplier</Btn>
+                    </div>
+                  )} />
+      {importing && <div className="mb-3"><SupplierImport onDone={() => { setImporting(false); list.reload(); }} /></div>}
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <Tabs id="sup-view" value={view} onChange={setView} items={[['all', 'All'], ['onboarding', 'Onboarding'], ['active', 'Active']]} />
         <label className="relative ml-auto w-full max-w-[280px]">

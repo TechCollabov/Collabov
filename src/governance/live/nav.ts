@@ -1,5 +1,5 @@
 import {
-  Home, FileText, Building2, Briefcase, Search, ShieldCheck, Send, BadgeCheck, CheckSquare, Calendar, AlertTriangle, ShieldAlert, Users, Settings, Upload, UserPlus, Gauge,
+  Home, FileText, Building2, Briefcase, Search, ShieldCheck, Send, BadgeCheck, CheckSquare, Calendar, AlertTriangle, ShieldAlert, Users, Settings, Upload, UserPlus, Gauge, Lightbulb, Compass, MessageSquareText, Plug, Sparkles,
 } from 'lucide-react';
 
 /* Navigation for a real workspace. It lists only screens backed by the
@@ -10,9 +10,11 @@ export interface LiveEntry extends LiveLeaf { children?: LiveLeaf[] }
 
 export const NAV_LIVE: LiveEntry[] = [
   { to: '/app', label: 'Home', icon: Home },
+  { to: '/app/demands', label: 'Demand', icon: Lightbulb, match: '/app/demands' },
   { to: '/app/suppliers', label: 'Suppliers', icon: Building2, match: '/app/suppliers' },
   { to: '/app/engagements', label: 'Engagements', icon: Briefcase, match: '/app/engagements' },
   { to: '/app/contracts/import', label: 'Contracts', icon: FileText, match: '/app/contracts' },
+  { to: '/app/ask', label: 'Ask your contracts', icon: MessageSquareText },
   { to: '/app/approvals', label: 'Approvals', icon: CheckSquare, match: '/app/approvals' },
   {
     to: '/app/exceptions', label: 'Risk', icon: ShieldAlert, children: [
@@ -25,11 +27,15 @@ export const NAV_LIVE: LiveEntry[] = [
 
 export const MORE_LIVE: LiveLeaf[] = [
   { to: '/app/directory', label: 'Supplier directory', icon: Search },
+  { to: '/app/compass', label: 'Decision Compass', icon: Compass },
   { to: '/app/settings/people', label: 'People and roles', icon: Users },
   { to: '/app/settings/organisation', label: 'Organisation and approvals', icon: Settings },
+  { to: '/app/settings/connectors', label: 'Connectors', icon: Plug },
+  { to: '/app/settings/ai', label: 'AI', icon: Sparkles },
 ];
 
 export const CREATE_LIVE: { to: string; label: string; hint: string; icon: typeof Home }[] = [
+  { to: '/app/demands/new', label: 'Describe a need', hint: 'Turn it into a brief, then route it', icon: Lightbulb },
   { to: '/app/suppliers/new', label: 'Add a supplier', hint: 'Existing suppliers go straight to active', icon: Building2 },
   { to: '/app/engagements/new', label: 'New engagement', hint: 'Scope, work orders and go-live', icon: Briefcase },
   { to: '/app/contracts/import', label: 'Import a contract', hint: 'Upload what you signed; confirm what Collabov finds', icon: Upload },
@@ -52,8 +58,14 @@ export const LIVE_SCREENS: { path: string; title: string; crumb?: string; hint?:
   { path: '/app/exceptions', title: 'Exceptions', crumb: 'Risk' },
   { path: '/app/key-dates', title: 'Key dates and renewals', crumb: 'Risk' },
   { path: '/app/risks', title: 'Risks', crumb: 'Risk' },
+  { path: '/app/demands', title: 'Demand' },
+  { path: '/app/demands/new', title: 'Describe a need', crumb: 'Demand' },
+  { path: '/app/compass', title: 'Decision Compass', crumb: 'Demand' },
+  { path: '/app/ask', title: 'Ask your contracts', crumb: 'Contracts' },
   { path: '/app/settings/people', title: 'People and roles', crumb: 'Settings' },
   { path: '/app/settings/organisation', title: 'Organisation and approvals', crumb: 'Settings' },
+  { path: '/app/settings/connectors', title: 'Connectors', crumb: 'Settings' },
+  { path: '/app/settings/ai', title: 'AI', crumb: 'Settings' },
 ];
 
 /* A supplier organisation's workspace. */
