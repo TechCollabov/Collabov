@@ -20,7 +20,9 @@ jobs:
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@v1
         with:
-          version: latest
+          # Pinned: "latest" broke deploys when CLI 3.x dropped the [inbucket] config section.
+          # Bump deliberately after checking the release notes.
+          version: 3.5.0
 
       - name: Link project
         run: supabase link --project-ref ${{ secrets.SUPABASE_PROJECT_ID }}
