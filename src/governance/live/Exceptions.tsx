@@ -9,6 +9,7 @@ import {
   EXCEPTION_KIND, EXCEPTION_STATUS, ago, fmtDate, getException, listExceptions, money, moveException, raiseException, raiseToSupplier, respondException,
   updateException, useLoad, useMembers, waiveException, type ExceptionRow, type Severity,
 } from './api';
+import { RecordThreads } from './Messages';
 import { ErrorLine, Loaded, MemberSelect, ReasonForm, SevChip, useAction } from './parts';
 
 const SEV_ORDER: Severity[] = ['critical', 'high', 'medium', 'low'];
@@ -122,6 +123,7 @@ export function ExceptionDetail() {
           const open = !['closed', 'waived'].includes(e.status);
           const waiverPending = !!e.waiver_request_id && open;
           return (
+            <>
             <Panel className="flex flex-col gap-3">
               <div className="flex flex-wrap items-center gap-2"><SevChip s={e.severity} /><h1 className="gv-display text-[22px] font-[650]">{e.ref} · {e.title}</h1></div>
               {e.detail && <p className="whitespace-pre-wrap text-gv-fg2">{e.detail}</p>}
@@ -170,6 +172,8 @@ export function ExceptionDetail() {
               {!open && <Note tone="good" icon="info">This exception is {EXCEPTION_STATUS[e.status].toLowerCase()}.</Note>}
               <ErrorLine error={act.error} />
             </Panel>
+            <div className="mt-3.5"><RecordThreads entity="exception" id={e.id} title={`${e.ref} ${e.title}`} sharedWithSupplier={e.shared_with_supplier} /></div>
+            </>
           );
         }}
       </Loaded>

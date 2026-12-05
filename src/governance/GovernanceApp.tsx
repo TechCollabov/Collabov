@@ -34,6 +34,9 @@ import Directory from './live/Directory';
 import Demands, { DemandDetail, NewDemand } from './live/Demands';
 import CompassPage from './live/Compass';
 import { AiSettings, AskContracts, Connectors } from './live/Integrations';
+import Messages, { NewThread, ThreadView } from './live/Messages';
+import Reports from './live/Reports';
+import { Billing, Privacy, SupportDesk } from './live/Account';
 
 /**
  * Governance workspace (Phase 1 and Phase 2 screens). Mounted at /app/* through
@@ -58,7 +61,12 @@ function SupplierApp() {
         <Route path="customers/engagements/:id/:tab?" element={<SupplierEngagementView />} />
         <Route path="profile" element={<Profile />} />
         <Route path="settings/people" element={<People />} />
+        <Route path="settings/billing" element={<Billing />} />
+        <Route path="messages" element={<Messages />} />
+        <Route path="messages/new" element={<NewThread />} />
+        <Route path="messages/:id" element={<ThreadView />} />
         <Route path="platform/verifications" element={<PlatformVerifications />} />
+        <Route path="platform/support" element={<SupportDesk />} />
         <Route path="*" element={<Navigate to="/app" replace />} />
       </Route>
     </Routes>
@@ -98,6 +106,13 @@ function LiveApp() {
         <Route path="settings/organisation" element={<OrgSettings />} />
         <Route path="settings/connectors" element={<Connectors />} />
         <Route path="settings/ai" element={<AiSettings />} />
+        <Route path="settings/billing" element={<Billing />} />
+        <Route path="settings/privacy" element={<Privacy />} />
+        <Route path="messages" element={<Messages />} />
+        <Route path="messages/new" element={<NewThread />} />
+        <Route path="messages/:id" element={<ThreadView />} />
+        <Route path="reports" element={<Reports />} />
+        <Route path="platform/support" element={<SupportDesk />} />
         <Route path="*" element={<Navigate to="/app" replace />} />
       </Route>
     </Routes>

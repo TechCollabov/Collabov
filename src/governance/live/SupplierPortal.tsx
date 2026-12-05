@@ -339,7 +339,11 @@ export function SupplierEngagementView() {
       <Loaded {...data}>
         {({ e, current, lines, orders, actions }) => (
           <div className="flex flex-col gap-3.5">
-            <PageHeader eyebrow={e.customer} title={`${e.ref} · ${e.title}`} aside={<Chip tone={STATUS_TONE[e.status]}>{cap(e.status)}</Chip>} />
+            <PageHeader eyebrow={e.customer} title={`${e.ref} · ${e.title}`}
+                        aside={<span className="flex items-center gap-2">
+                          <Link to={`/app/messages/new?kind=operational&engagement=${e.id}&tenant=${e.customer_tenant}&title=${encodeURIComponent(`${e.ref} ${e.title}`)}`}><Btn size="sm">Message the customer</Btn></Link>
+                          <Chip tone={STATUS_TONE[e.status]}>{cap(e.status)}</Chip>
+                        </span>} />
             <div className="overflow-x-auto">
               <Tabs id="sup-eng-tab" value={tab as SupTab} onChange={t => navigate(`/app/customers/engagements/${id}${t === 'overview' ? '' : `/${t}`}`)}
                     items={[['overview', 'Overview'], ['work', 'Work'], ['evidence', 'Evidence'], ['acceptance', 'Acceptance'], ['service-levels', 'Service levels'], ['team', 'Team & time'], ['issues', 'Issues'], ['meetings', 'Meetings']]} />

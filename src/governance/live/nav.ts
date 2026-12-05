@@ -1,5 +1,5 @@
 import {
-  Home, FileText, Building2, Briefcase, Search, ShieldCheck, Send, BadgeCheck, CheckSquare, Calendar, AlertTriangle, ShieldAlert, Users, Settings, Upload, UserPlus, Gauge, Lightbulb, Compass, MessageSquareText, Plug, Sparkles,
+  Home, FileText, Building2, Briefcase, Search, ShieldCheck, Send, BadgeCheck, CheckSquare, Calendar, AlertTriangle, ShieldAlert, Users, Settings, Upload, UserPlus, Gauge, Lightbulb, Compass, MessageSquareText, Plug, Sparkles, MessagesSquare, FileBarChart, CreditCard, Lock, LifeBuoy,
 } from 'lucide-react';
 
 /* Navigation for a real workspace. It lists only screens backed by the
@@ -16,6 +16,7 @@ export const NAV_LIVE: LiveEntry[] = [
   { to: '/app/contracts/import', label: 'Contracts', icon: FileText, match: '/app/contracts' },
   { to: '/app/ask', label: 'Ask your contracts', icon: MessageSquareText },
   { to: '/app/approvals', label: 'Approvals', icon: CheckSquare, match: '/app/approvals' },
+  { to: '/app/messages', label: 'Messages', icon: MessagesSquare, match: '/app/messages' },
   {
     to: '/app/exceptions', label: 'Risk', icon: ShieldAlert, children: [
       { to: '/app/exceptions', label: 'Exceptions', icon: AlertTriangle, match: '/app/exceptions' },
@@ -28,10 +29,13 @@ export const NAV_LIVE: LiveEntry[] = [
 export const MORE_LIVE: LiveLeaf[] = [
   { to: '/app/directory', label: 'Supplier directory', icon: Search },
   { to: '/app/compass', label: 'Decision Compass', icon: Compass },
+  { to: '/app/reports', label: 'Reports', icon: FileBarChart },
   { to: '/app/settings/people', label: 'People and roles', icon: Users },
   { to: '/app/settings/organisation', label: 'Organisation and approvals', icon: Settings },
   { to: '/app/settings/connectors', label: 'Connectors', icon: Plug },
   { to: '/app/settings/ai', label: 'AI', icon: Sparkles },
+  { to: '/app/settings/billing', label: 'Plan and billing', icon: CreditCard },
+  { to: '/app/settings/privacy', label: 'Privacy and support access', icon: Lock },
 ];
 
 export const CREATE_LIVE: { to: string; label: string; hint: string; icon: typeof Home }[] = [
@@ -66,16 +70,24 @@ export const LIVE_SCREENS: { path: string; title: string; crumb?: string; hint?:
   { path: '/app/settings/organisation', title: 'Organisation and approvals', crumb: 'Settings' },
   { path: '/app/settings/connectors', title: 'Connectors', crumb: 'Settings' },
   { path: '/app/settings/ai', title: 'AI', crumb: 'Settings' },
+  { path: '/app/messages', title: 'Messages' },
+  { path: '/app/messages/new', title: 'New message', crumb: 'Messages' },
+  { path: '/app/reports', title: 'Reports' },
+  { path: '/app/settings/billing', title: 'Plan and billing', crumb: 'Settings' },
+  { path: '/app/settings/privacy', title: 'Privacy and support access', crumb: 'Settings' },
+  { path: '/app/platform/support', title: 'Support sessions', crumb: 'Collabov staff' },
 ];
 
 /* A supplier organisation's workspace. */
 export const NAV_SUPPLIER_LIVE: LiveEntry[] = [
   { to: '/app', label: 'Home', icon: Home },
   { to: '/app/customers', label: 'Customers', icon: Briefcase, match: '/app/customers' },
+  { to: '/app/messages', label: 'Messages', icon: MessagesSquare, match: '/app/messages' },
   { to: '/app/profile', label: 'Profile and verification', icon: BadgeCheck },
 ];
 export const MORE_SUPPLIER_LIVE: LiveLeaf[] = [
   { to: '/app/settings/people', label: 'People and roles', icon: Users },
+  { to: '/app/settings/billing', label: 'Plan and billing', icon: CreditCard },
 ];
 export const CREATE_SUPPLIER_LIVE: { to: string; label: string; hint: string; icon: typeof Home }[] = [
   { to: '/app/customers/byoc/new', label: 'Bring a customer', hint: 'Prepare the engagement; they accept section by section', icon: Send },
@@ -87,7 +99,12 @@ export const SUPPLIER_SCREENS: { path: string; title: string; crumb?: string; hi
   { path: '/app/customers/byoc/new', title: 'Bring a customer', crumb: 'Customers' },
   { path: '/app/profile', title: 'Profile and verification' },
   { path: '/app/settings/people', title: 'People and roles', crumb: 'Settings' },
+  { path: '/app/messages', title: 'Messages' },
+  { path: '/app/messages/new', title: 'New message', crumb: 'Messages' },
+  { path: '/app/settings/billing', title: 'Plan and billing', crumb: 'Settings' },
 ];
 
 /** Collabov staff only. */
 export const PLATFORM_LEAF: LiveLeaf = { to: '/app/platform/verifications', label: 'Verifications (Collabov staff)', icon: ShieldCheck };
+
+export const SUPPORT_LEAF: LiveLeaf = { to: '/app/platform/support', label: 'Support sessions (Collabov staff)', icon: LifeBuoy };
