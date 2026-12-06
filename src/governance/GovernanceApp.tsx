@@ -34,6 +34,7 @@ import Directory from './live/Directory';
 import Demands, { DemandDetail, NewDemand } from './live/Demands';
 import CompassPage from './live/Compass';
 import { AiSettings, AskContracts, Connectors } from './live/Integrations';
+import { IdentitySettings, PlatformSsoPage } from './live/Identity';
 import Messages, { NewThread, ThreadView } from './live/Messages';
 import Reports from './live/Reports';
 import { Billing, Privacy, SupportDesk } from './live/Account';
@@ -79,6 +80,7 @@ function SupplierApp() {
         <Route path="help" element={<HelpPage />} />
         <Route path="platform/metrics" element={<PlatformMetricsPage />} />
         <Route path="platform/health" element={<PlatformHealthPage />} />
+        <Route path="platform/sso" element={<PlatformSsoPage />} />
         <Route path="platform/verifications" element={<PlatformVerifications />} />
         <Route path="platform/reviews" element={<PlatformReviewsPage />} />
         <Route path="platform/support" element={<SupportDesk />} />
@@ -120,6 +122,7 @@ function LiveApp() {
         <Route path="settings/people" element={<People />} />
         <Route path="settings/organisation" element={<OrgSettings />} />
         <Route path="settings/connectors" element={<Connectors />} />
+        <Route path="settings/sign-in" element={<IdentitySettings />} />
         <Route path="settings/ai" element={<AiSettings />} />
         <Route path="settings/billing" element={<Billing />} />
         <Route path="settings/privacy" element={<Privacy />} />
@@ -148,6 +151,7 @@ function LiveApp() {
         <Route path="help" element={<HelpPage />} />
         <Route path="platform/metrics" element={<PlatformMetricsPage />} />
         <Route path="platform/health" element={<PlatformHealthPage />} />
+        <Route path="platform/sso" element={<PlatformSsoPage />} />
         <Route path="platform/reviews" element={<PlatformReviewsPage />} />
         <Route path="platform/support" element={<SupportDesk />} />
         <Route path="*" element={<Navigate to="/app" replace />} />

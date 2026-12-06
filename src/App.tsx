@@ -12,6 +12,7 @@ import HowItWorksPage from './pages/HowItWorksPage';
 import ContactPage from './pages/ContactPage';
 import ComingSoonPage from './pages/ComingSoonPage';
 import SignInPage from './pages/SignInPage';
+import SsoCallbackPage from './pages/SsoCallbackPage';
 import SignUpPage from './pages/SignUpPage';
 import MfaChallengePage from './pages/MfaChallengePage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
@@ -34,7 +35,7 @@ const PublicCompass = lazy(() => import('./governance/live/Compass').then(m => (
 const ByocLanding = lazy(() => import('./governance/live/Links').then(m => ({ default: m.ByocLanding })));
 
 /** Pages that bring their own full-screen layout. */
-const hideNavbarFooterPaths = ['/app', '/signin', '/signup', '/mfa-challenge', '/forgot-password', '/reset-password', '/oauth/consent'];
+const hideNavbarFooterPaths = ['/app', '/signin', '/sso/callback', '/signup', '/mfa-challenge', '/forgot-password', '/reset-password', '/oauth/consent'];
 
 /** Addresses from the retired marketplace, sent somewhere useful instead of a 404. */
 const RETIRED: [string, string][] = [
@@ -116,6 +117,7 @@ function AppContent() {
           {/* Accounts */}
           <Route path="/signup" element={<SignUpPage />} />
           <Route path="/signin" element={<SignInPage />} />
+          <Route path="/sso/callback" element={<SsoCallbackPage />} />
           <Route path="/mfa-challenge" element={<MfaChallengePage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />

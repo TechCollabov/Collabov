@@ -1,5 +1,5 @@
 import {
-  Home, FileText, Building2, Briefcase, Search, ShieldCheck, Send, BadgeCheck, CheckSquare, Calendar, AlertTriangle, ShieldAlert, Users, Settings, Upload, UserPlus, Gauge, Lightbulb, Compass, MessageSquareText, Plug, Sparkles, MessagesSquare, FileBarChart, CreditCard, Lock, LifeBuoy, Receipt, GitPullRequestArrow, PiggyBank, Scale, FileSpreadsheet, BadgePercent, Wallet, Siren, ClipboardCheck, KeyRound, RefreshCcw, Gavel, Star, Inbox, HelpCircle, TrendingUp, BarChart3, Activity,
+  Home, FileText, Building2, Briefcase, Search, ShieldCheck, Send, BadgeCheck, CheckSquare, Calendar, AlertTriangle, ShieldAlert, Users, Settings, Upload, UserPlus, Gauge, Lightbulb, Compass, MessageSquareText, Plug, Sparkles, MessagesSquare, FileBarChart, CreditCard, Lock, LifeBuoy, Receipt, GitPullRequestArrow, PiggyBank, Scale, FileSpreadsheet, BadgePercent, Wallet, Siren, ClipboardCheck, KeyRound, RefreshCcw, Gavel, Star, Inbox, HelpCircle, TrendingUp, BarChart3, Activity, Fingerprint,
 } from 'lucide-react';
 
 /* Navigation for a real workspace. It lists only screens backed by the
@@ -48,6 +48,7 @@ export const MORE_LIVE: LiveLeaf[] = [
   { to: '/app/settings/people', label: 'People and roles', icon: Users },
   { to: '/app/settings/organisation', label: 'Organisation and approvals', icon: Settings },
   { to: '/app/settings/connectors', label: 'Connectors', icon: Plug },
+  { to: '/app/settings/sign-in', label: 'Single sign-on', icon: Fingerprint },
   { to: '/app/settings/ai', label: 'AI', icon: Sparkles },
   { to: '/app/settings/billing', label: 'Plan and billing', icon: CreditCard },
   { to: '/app/settings/privacy', label: 'Privacy and support access', icon: Lock },
@@ -86,6 +87,7 @@ export const LIVE_SCREENS: { path: string; title: string; crumb?: string; hint?:
   { path: '/app/settings/people', title: 'People and roles', crumb: 'Settings' },
   { path: '/app/settings/organisation', title: 'Organisation and approvals', crumb: 'Settings' },
   { path: '/app/settings/connectors', title: 'Connectors', crumb: 'Settings' },
+  { path: '/app/settings/sign-in', title: 'Single sign-on and provisioning', crumb: 'Settings' },
   { path: '/app/settings/ai', title: 'AI', crumb: 'Settings' },
   { path: '/app/messages', title: 'Messages' },
   { path: '/app/messages/new', title: 'New message', crumb: 'Messages' },
@@ -107,6 +109,7 @@ export const LIVE_SCREENS: { path: string; title: string; crumb?: string; hint?:
   { path: '/app/platform/reviews', title: 'Review moderation', crumb: 'Collabov staff' },
   { path: '/app/platform/metrics', title: 'Product metrics', crumb: 'Collabov staff' },
   { path: '/app/platform/health', title: 'Service health', crumb: 'Collabov staff' },
+  { path: '/app/platform/sso', title: 'SSO registrations', crumb: 'Collabov staff' },
   { path: '/app/help', title: 'Help and support' },
 ];
 
@@ -153,3 +156,4 @@ export const SUPPORT_LEAF: LiveLeaf = { to: '/app/platform/support', label: 'Sup
 
 export const METRICS_LEAF: LiveLeaf = { to: '/app/platform/metrics', label: 'Product metrics (Collabov staff)', icon: BarChart3 };
 export const HEALTH_LEAF: LiveLeaf = { to: '/app/platform/health', label: 'Service health (Collabov staff)', icon: Activity };
+export const SSO_LEAF: LiveLeaf = { to: '/app/platform/sso', label: 'SSO registrations (Collabov staff)', icon: Fingerprint };
