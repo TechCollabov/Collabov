@@ -1,6 +1,8 @@
 import { Suspense, lazy, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { AuthProvider } from './contexts/AuthContext';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { CONSENT_EVENT } from './lib/cookieConsent';
+import { trackPageView, watchConsent } from './lib/analytics';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import HomePage from './pages/HomePage';
@@ -61,6 +63,20 @@ function AppContent() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [location.pathname]);
+
+  const { user } = useAuth();
+  const isWorkspacePath = location.pathname === '/app' || location.pathname.startsWith('/app/');
+  const signedIn = !!user;
+  // Public page views, only with analytics consent (checked inside trackPageView).
+  useEffect(() => {
+    if (!isWorkspacePath) trackPageView(location.pathname, signedIn);
+  }, [location.pathname, isWorkspacePath, signedIn]);
+  useEffect(() => {
+    const stop = watchConsent();
+    const onConsent = () => { if (!isWorkspacePath) trackPageView(window.location.pathname, signedIn); };
+    window.addEventListener(CONSENT_EVENT, onConsent);
+    return () => { stop(); window.removeEventListener(CONSENT_EVENT, onConsent); };
+  }, [isWorkspacePath, signedIn]);
 
   const hideChrome = hideNavbarFooterPaths.some(p => location.pathname === p || location.pathname.startsWith(`${p}/`));
   const inWorkspace = location.pathname === '/app' || location.pathname.startsWith('/app/');
