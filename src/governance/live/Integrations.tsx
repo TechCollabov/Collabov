@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Search, Upload } from 'lucide-react';
 import { useWorkspace } from '../workspace';
 import { useShell } from '../context';
@@ -11,6 +11,7 @@ import {
   parseCsv, resolveConnectorJob, searchDocuments, setAiSummary, setConnectorStatus, type Citation, type Connector, type ConnectorKind,
 } from './intakeApi';
 import { ErrorLine, Loaded, useAction } from './parts';
+import { connectWithProvider } from './connectorsApi';
 
 /* P1.20 connectors and P1.19 AI controls, for org admins. */
 
@@ -26,6 +27,16 @@ const NEXT: Record<Connector['status'], [Connector['status'], string][]> = {
   revoked: [],
 };
 
+const OAUTH: ConnectorKind[] = ['jira', 'docusign'];
+const OAUTH_ERRORS: Record<string, string> = {
+  expired: 'The connection request expired. Start again.',
+  access_denied: 'Consent was not given, so nothing was connected.',
+  denied: 'Consent was not given, so nothing was connected.',
+  no_jira_site: 'That Atlassian account has no Jira site Collabov can read.',
+  no_docusign_account: 'That DocuSign login has no account Collabov can use.',
+  exchange_failed: 'The provider did not complete the connection. Try again.',
+};
+
 export function Connectors() {
   const ws = useWorkspace()!;
   const tenant = ws.workspace.id;
@@ -33,12 +44,17 @@ export function Connectors() {
   const act = useAction(toast);
   const data = useLoad(async () => ({ list: await listConnectors(tenant), jobs: await listConnectorJobs(tenant) }), [tenant]);
   const isAdmin = ws.hasRole('org_admin');
+  const [params] = useSearchParams();
+  const connected = params.get('connected');
+  const oauthError = params.get('error');
   return (
     <>
       <PageHeader eyebrow="Settings" title="Connectors" sub="Connectors add evidence and convenience; nothing in Collabov depends on them. Only an org admin authorises one." />
       <Loaded {...data}>
         {({ list, jobs }) => (
           <div className="flex flex-col gap-3.5">
+            {connected && <Note tone="good">{CONNECTOR[connected as ConnectorKind]?.name ?? connected} is connected.</Note>}
+            {oauthError && <Note tone="bad" icon="warn">{OAUTH_ERRORS[oauthError] ?? 'Connecting did not finish. Try again.'}</Note>}
             <div className="grid gap-3 md:grid-cols-2">
               {(Object.keys(CONNECTOR) as ConnectorKind[]).map(kind => {
                 const c = list.find(x => x.kind === kind);
@@ -61,7 +77,21 @@ export function Connectors() {
                     )}
                     {c?.status === 'revoked' && <Note className="mt-2">Revoked. Earlier records from this source stay, marked “source no longer accessible”.</Note>}
                     {c?.mapping_review && <Note tone="warn" className="mt-2">The source changed its fields. Review the mapping; nothing is re-mapped silently.</Note>}
-                    {isAdmin && (
+                    {c && OAUTH.includes(kind) && c.status !== 'revoked' && !!(c.config?.site_name || c.config?.account_name) && (
+                      <p className="mt-1 text-[13.5px] text-gv-fg3">Connected to {String(c.config.site_name ?? c.config.account_name)}</p>
+                    )}
+                    {(kind === 'entra_id' || kind === 'okta') && (
+                      <p className="mt-2 text-[14px]"><Link className="text-gv-accent underline" to="/app/settings/sign-in">Set up single sign-on and provisioning</Link></p>
+                    )}
+                    {isAdmin && OAUTH.includes(kind) && (!c || ['selected', 'authorised', 'revoked'].includes(c.status)) && (
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <Btn size="sm" variant="primary" disabled={act.busy}
+                             onClick={() => void act.run(() => connectWithProvider(tenant, kind as 'jira' | 'docusign'))}>
+                          {c?.status === 'revoked' ? 'Connect again' : `Connect ${CONNECTOR[kind].name}`}
+                        </Btn>
+                      </div>
+                    )}
+                    {isAdmin && kind !== 'entra_id' && kind !== 'okta' && !(OAUTH.includes(kind) && (!c || ['selected', 'authorised', 'revoked'].includes(c.status))) && (
                       <div className="mt-3 flex flex-wrap gap-2">
                         {!c && <Btn size="sm" variant="primary" onClick={() => void act.run(() => addConnector(tenant, kind), 'Selected').then(() => data.reload())}>Set up</Btn>}
                         {c && NEXT[c.status].map(([to, label]) => (

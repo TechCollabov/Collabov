@@ -16,6 +16,7 @@ import {
   type ChangeLine, type ChangeRequest, type Commitment, type CreditClaim,
 } from './moneyApi';
 import { ErrorLine, Loaded, MemberSelect, ReasonForm, useAction } from './parts';
+import { DocuSignPanel } from './Signing';
 
 /* P2.1 commitments, P2.2 service credits, P2.3 change control. */
 
@@ -355,6 +356,10 @@ export function ChangeView({ id, side, onChanged }: { id: string; side: 'custome
             </Panel>
             <ChangeLines change={c} lines={current} editable={editable} reload={data.reload} />
             {c.counter_version > 0 && <Note icon="info">This is counter-proposal {c.counter_version} of at most 3.</Note>}
+            {side === 'customer' && signer && c.status === 'sent_for_signature' && (
+              <DocuSignPanel tenant={c.tenant_id} changeId={c.id}
+                             onSigned={doc => void act.run(() => executeChange(c.id, effective, doc), 'Change executed: the new SOW is the baseline').then(after)} />
+            )}
             <Panel>
               <div className="flex flex-wrap justify-end gap-2">
                 {side === 'customer' && manager && c.status === 'draft' && c.raised_side !== 'supplier' &&
