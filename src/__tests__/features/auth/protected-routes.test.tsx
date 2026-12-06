@@ -20,6 +20,7 @@ function renderAt(path: string, auth: Record<string, unknown>) {
       <Route path="/app/*" element={<RequireAuth><p>workspace</p></RequireAuth>} />
       <Route path="/signin" element={<><p>sign in page</p><From /></>} />
       <Route path="/mfa-challenge" element={<><p>mfa page</p><From /></>} />
+      <Route path="/mfa-setup" element={<><p>mfa setup page</p><From /></>} />
     </Routes>,
     { routerProps: { initialEntries: [path] } },
   );
@@ -41,6 +42,13 @@ describe('Feature: RequireAuth', () => {
   it('sends a user with a pending second factor to the MFA challenge', () => {
     renderAt('/app', { user: createMockUser(), needsMfaChallenge: true });
     expect(screen.getByText('mfa page')).toBeInTheDocument();
+  });
+
+  it('sends a user with no second factor to set one up before any screen', () => {
+    renderAt('/app/approvals', { user: createMockUser(), needsMfaEnrolment: true });
+    expect(screen.getByText('mfa setup page')).toBeInTheDocument();
+    expect(screen.getByText('from:/app/approvals')).toBeInTheDocument();
+    expect(screen.queryByText('workspace')).toBeNull();
   });
 
   it('renders the workspace for a signed-in user', () => {
