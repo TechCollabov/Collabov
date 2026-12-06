@@ -35,6 +35,8 @@ export default function SignInPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [sso, setSso] = useState(false);
+  const [ssoEmail, setSsoEmail] = useState('');
   const { register, handleSubmit, formState: { errors } } = useForm<SignInFormData>({ resolver: zodResolver(signInSchema) });
 
   useEffect(() => {
@@ -52,6 +54,22 @@ export default function SignInPage() {
     }
   };
 
+  const onSso = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      const { startSso } = await import('../governance/live/identityApi');
+      if (!(await startSso(ssoEmail.trim()))) {
+        setError('Your organisation does not use single sign-on with Collabov. Sign in with your password.');
+        setBusy(false);
+      }
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : 'Single sign-on is not available right now. Sign in with your password.');
+      setBusy(false);
+    }
+  };
+
   return (
     <AuthFrame
       title="Welcome back"
@@ -60,6 +78,24 @@ export default function SignInPage() {
     >
       <Seo title="Sign in" description="Sign in to your Collabov workspace." path="/signin" index={false} />
       {error && <div role="alert" className="mb-6 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+      {sso ? (
+        <form className="space-y-5" onSubmit={onSso} noValidate>
+          <div>
+            <label htmlFor="sso-email" className="mb-2 block text-sm font-medium text-gray-700">Work email</label>
+            <div className="relative">
+              <Mail className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" aria-hidden />
+              <input id="sso-email" type="email" autoComplete="email" className={authInput} placeholder="you@company.com"
+                     value={ssoEmail} onChange={e => setSsoEmail(e.target.value)} />
+            </div>
+          </div>
+          <button type="submit" disabled={busy || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ssoEmail.trim())} className={authButton}>
+            {busy ? 'Opening your sign-in…' : 'Continue with single sign-on'}
+          </button>
+          <button type="button" className="w-full text-sm font-medium text-[#0070F3] hover:text-blue-700" onClick={() => { setSso(false); setError(''); }}>
+            Sign in with a password instead
+          </button>
+        </form>
+      ) : (
       <form className="space-y-5" onSubmit={handleSubmit(onSubmit)} noValidate>
         <div>
           <label htmlFor="email" className="mb-2 block text-sm font-medium text-gray-700">Email address</label>
@@ -84,7 +120,12 @@ export default function SignInPage() {
           <Link to="/forgot-password" className="font-medium text-[#0070F3] hover:text-blue-700">Forgot password?</Link>
         </div>
         <button type="submit" disabled={busy} className={authButton}>{busy ? 'Signing in…' : 'Sign In'}</button>
+        <button type="button" className="w-full rounded-lg border border-gray-300 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                onClick={() => { setSso(true); setError(''); }}>
+          Sign in with single sign-on (Microsoft Entra ID or Okta)
+        </button>
       </form>
+      )}
     </AuthFrame>
   );
 }

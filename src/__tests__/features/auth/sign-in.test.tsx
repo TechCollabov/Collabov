@@ -9,6 +9,8 @@ import SignUpPage from '@/pages/SignUpPage';
 import { renderWithRouter, createMockUser, createMockAuthValue } from '../../test-utils';
 
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: vi.fn() }));
+vi.mock('@/governance/live/identityApi', () => ({ startSso: vi.fn() }));
+import { startSso } from '@/governance/live/identityApi';
 import { useAuth } from '@/contexts/AuthContext';
 
 function renderAt(path: string, auth: Record<string, unknown> = {}, state?: unknown) {
@@ -36,6 +38,20 @@ describe('Feature: Sign in', () => {
     expect(screen.getByPlaceholderText('Enter your password')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /forgot password/i })).toHaveAttribute('href', '/forgot-password');
     expect(screen.getByRole('link', { name: /^sign up$/i })).toHaveAttribute('href', '/signup');
+  });
+
+  it('offers single sign-on and falls back to the password when the domain has none', async () => {
+    vi.mocked(startSso).mockResolvedValue(false);
+    renderAt('/signin');
+    await userEvent.click(screen.getByRole('button', { name: /single sign-on/i }));
+    const go = screen.getByRole('button', { name: /continue with single sign-on/i });
+    expect(go).toBeDisabled();
+    await userEvent.type(screen.getByLabelText('Work email'), 'priya@halden.co.uk');
+    await userEvent.click(go);
+    await waitFor(() => expect(startSso).toHaveBeenCalledWith('priya@halden.co.uk'));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/does not use single sign-on/);
+    await userEvent.click(screen.getByRole('button', { name: /password instead/i }));
+    expect(screen.getByPlaceholderText('Enter your password')).toBeInTheDocument();
   });
 
   it('validates before calling sign in', async () => {
