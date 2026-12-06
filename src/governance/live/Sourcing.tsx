@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Plus, Send } from 'lucide-react';
 import { useWorkspace } from '../workspace';
 import { useShell } from '../context';
-import { Btn, Checkbox, Chip, Field, KV, Note, PageHeader, Panel, Tabs } from '../ui';
+import { Btn, Checkbox, Chip, Field, KV, LargeScreenOnly, Note, PageHeader, Panel, Tabs } from '../ui';
 import { cx, inputClass, td, textareaClass, th, trClick } from '../lib';
 import { fmtDate, fmtDateTime, money, useLoad, useMembers } from './api';
 import { listSuppliers } from './suppliersApi';
@@ -108,7 +108,7 @@ export function SourcingDetailPage() {
             {tab === 'suppliers' && <SuppliersTab ev={ctx.ev} participants={ctx.participants} reload={data.reload} />}
             {tab === 'questions' && <QuestionsTab ev={ctx.ev} participants={ctx.participants} />}
             {tab === 'proposals' && <ProposalsTab ev={ctx.ev} participants={ctx.participants} />}
-            {tab === 'evaluation' && <EvaluationTab {...ctx} reload={data.reload} />}
+            {tab === 'evaluation' && <LargeScreenOnly what="score proposals"><EvaluationTab {...ctx} reload={data.reload} /></LargeScreenOnly>}
             {tab === 'award' && <AwardTab {...ctx} reload={data.reload} />}
           </>
         )}

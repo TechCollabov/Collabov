@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { Sparkles, Info, AlertTriangle, ShieldCheck, Mail, Clock } from 'lucide-react';
 import type { FactKind, Rag, Tone } from './data';
 import { cx, softSpring, spring } from './lib';
+import { useIsPhone } from './phone';
 
 
 /* ---------- Buttons ---------- */
@@ -337,4 +338,27 @@ export function CountUp({ to, duration = 850 }: { to: number; duration?: number 
 
 export function TableWrap({ children }: { children: ReactNode }) {
   return <div className="overflow-x-auto">{children}</div>;
+}
+
+/* ---------- Phone support ---------- */
+
+/**
+ * Screens that need room to work (contract review, the SOW line editor,
+ * sourcing evaluation, the report builder) are read-only on a phone, with a
+ * note to open them on a larger screen. Links still work; every control
+ * inside is disabled.
+ */
+export function LargeScreenOnly({ what, children }: { what: string; children: ReactNode }) {
+  const phone = useIsPhone();
+  if (!phone) return <>{children}</>;
+  return (
+    <div data-testid="large-screen-only">
+      <Note tone="accent" className="mb-3">
+        <b>Open on a larger screen</b> to {what}. You can read everything here; editing needs a tablet or computer.
+      </Note>
+      <fieldset disabled aria-label={`Read-only view: ${what}`} className="m-0 min-w-0 border-0 p-0" style={{ minInlineSize: 0 }}>
+        {children}
+      </fieldset>
+    </div>
+  );
 }
