@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Briefcase, Copy, Plus, Send, ShieldCheck, Trash2 } from 'lucide-react';
 import { useWorkspace } from '../workspace';
@@ -6,14 +6,13 @@ import { useShell } from '../context';
 import { Btn, Checkbox, Chip, Field, KV, Note, PageHeader, Panel, Tabs } from '../ui';
 import { AcceptanceTab, EvidenceTab, WorkTab, type EngCtx } from './Delivery';
 import { IssuesTab, ServiceLevelsTab, SupplierMeetingsTab, TeamTab } from './Service';
-import { supplierCentre, type SupplierCentre } from './intakeApi';
 import { cx, inputClass, td, th } from '../lib';
 import { fmtDate, money, useLoad, useMembers } from './api';
 import { ENGAGEMENT_TYPE, LINE_TYPE, STATUS_TONE, cap, lineValue, listMobilisation, listSowLines, listSowVersions, listWorkOrders, type LineType } from './suppliersApi';
 import {
   EMPTY_SECTIONS, approveByoc, byocLink, deleteByoc, getByoc, listByoc, reopenByoc, saveByoc, sendBackByoc, submitByoc, supplierAcceptWorkOrder,
-  supplierCompleteAction, supplierEngagements, verificationBadge, withdrawByoc, type Byoc, type ByocContact, type ByocInput, type ByocLine,
-  type ByocSections, type ByocSla, type ByocStatus, type ByocTeam,
+  readSupplierCustomer, supplierCompleteAction, supplierEngagements, supplierHome, verificationBadge, withdrawByoc, writeSupplierCustomer, type Byoc, type ByocContact, type ByocInput, type ByocLine,
+  type ByocSections, type ByocSla, type ByocStatus, type ByocTeam, type SharedEngagement, type SupplierHomeKind,
 } from './supplierSideApi';
 import { ErrorLine, Loaded, ReasonForm, useAction } from './parts';
 import { ChangesTab, CommitmentsTab, CreditsTab } from './Change';
@@ -26,19 +25,48 @@ const BYOC_LABEL: Record<ByocStatus, string> = {
   draft: 'Draft', pending_approval: 'Waiting for admin approval', sent: 'Sent', accepted: 'Accepted', declined: 'Declined', withdrawn: 'Withdrawn', expired: 'Expired',
 };
 
-/** Supplier home: customers that work with you here, and what is waiting. */
+/** The customers a supplier serves here, and which one is in view. */
+function useSupplierCustomer(tenant: string, engagements: SharedEngagement[] | null) {
+  const customers = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const e of engagements ?? []) m.set(e.customer_tenant, e.customer);
+    return [...m.entries()].map(([id, name]) => ({ id, name })).sort((x, y) => x.name.localeCompare(y.name));
+  }, [engagements]);
+  const [picked, setPicked] = useState<string | null>(() => readSupplierCustomer(tenant));
+  const current = customers.find(c => c.id === picked)?.id ?? customers[0]?.id ?? null;
+  const choose = (id: string) => { setPicked(id); writeSupplierCustomer(tenant, id); };
+  return { customers, current, choose };
+}
+
+/** Supplier-side test 1: a supplier sees one customer at a time. */
+function CustomerSwitcher({ customers, current, onChange }: { customers: { id: string; name: string }[]; current: string | null; onChange: (id: string) => void }) {
+  if (customers.length === 0) return null;
+  if (customers.length === 1) return <p className="text-[14px] text-gv-fg2">Customer: <b>{customers[0].name}</b></p>;
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <label htmlFor="supplier-customer" className="text-[14px] text-gv-fg2">Customer</label>
+      <select id="supplier-customer" className={cx(inputClass, 'w-auto min-w-[220px]')} value={current ?? ''} onChange={e => onChange(e.target.value)}>
+        {customers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+      </select>
+      <span className="text-[13px] text-gv-fg3">Each customer's work stays separate.</span>
+    </div>
+  );
+}
+
+/** Supplier home: one customer at a time, with what is waiting for it. */
 export function SupplierHome() {
   const ws = useWorkspace()!;
   const tenant = ws.workspace.id;
   const data = useLoad(async () => {
-    const [engagements, byoc, badge, centre] = await Promise.all([supplierEngagements(tenant), listByoc(tenant), verificationBadge(tenant), supplierCentre(tenant).catch(() => null)]);
-    return { engagements, byoc, badge, centre };
+    const [engagements, byoc, badge] = await Promise.all([supplierEngagements(tenant), listByoc(tenant), verificationBadge(tenant)]);
+    return { engagements, byoc, badge };
   }, [tenant]);
+  const sw = useSupplierCustomer(tenant, data.data?.engagements ?? null);
   return (
     <>
-      <PageHeader eyebrow={ws.workspace.name} title={`Hello, ${ws.userName.split(/[\s@]/)[0]}`} sub="Your customers on Collabov and what they have shared with you." size="xl" />
+      <PageHeader eyebrow={ws.workspace.name} title={`Hello, ${ws.userName.split(/[\s@]/)[0]}`} sub="Your customers on Collabov and what they have shared with you, one customer at a time." size="xl" />
       <Loaded {...data}>
-        {({ engagements, byoc, badge, centre }) => {
+        {({ engagements, byoc, badge }) => {
           const waiting = byoc.filter(b => b.status === 'pending_approval');
           const open = byoc.filter(b => b.status === 'sent');
           return (
@@ -47,7 +75,7 @@ export function SupplierHome() {
               {badge === 'Verification expired' && <Note tone="warn" icon="warn">Your verification has expired. <Link className="font-semibold underline" to="/app/profile">Send a current document</Link></Note>}
               <div className="grid gap-3 sm:grid-cols-3">
                 {[
-                  { to: '/app/customers', label: 'Shared engagements', n: engagements.length, icon: Briefcase },
+                  { to: '/app/customers', label: 'Customers on Collabov', n: sw.customers.length, icon: Briefcase },
                   { to: '/app/customers', label: 'Invitations waiting for approval', n: waiting.length, icon: ShieldCheck },
                   { to: '/app/customers', label: 'Invitations with customers', n: open.length, icon: Send },
                 ].map(t => (
@@ -58,8 +86,14 @@ export function SupplierHome() {
                   </Link>
                 ))}
               </div>
-              {centre && <SupplierQueue c={centre} />}
-              <SharedList engagements={engagements} />
+              {engagements.length === 0
+                ? <SharedList engagements={[]} />
+                : (
+                  <>
+                    <CustomerSwitcher customers={sw.customers} current={sw.current} onChange={sw.choose} />
+                    {sw.current && <CustomerHome key={sw.current} tenant={tenant} customer={sw.current} />}
+                  </>
+                )}
             </div>
           );
         }}
@@ -68,25 +102,81 @@ export function SupplierHome() {
   );
 }
 
-/** P1.18 supplier dashboard: what customers in scope are waiting for. */
-function SupplierQueue({ c }: { c: SupplierCentre }) {
-  const eng = (id: string) => c.engagements.find(e => e.id === id);
-  const rows: { key: string; kind: string; title: string; due: string | null; to: string }[] = [
-    ...c.exceptions.map(x => ({ key: x.id, kind: 'Respond to exception', title: `${x.ref} · ${x.title}`, due: x.due, to: `/app/customers/engagements/${x.engagement}/issues` })),
-    ...c.evidence_due.map(x => ({ key: x.id, kind: 'Evidence due', title: x.description, due: x.due, to: `/app/customers/engagements/${x.engagement}/evidence` })),
-    ...c.timesheets_due.map(x => ({ key: x.id, kind: x.status === 'rejected' ? 'Timesheet returned' : 'Timesheet due', title: `Week of ${fmtDate(x.period_start)}`, due: null, to: `/app/customers/engagements/${x.engagement}/team` })),
-    ...c.acceptance_pending.map(x => ({ key: x.id, kind: 'Awaiting customer acceptance', title: eng(x.engagement)?.title ?? 'Deliverable', due: x.deemed_on, to: `/app/customers/engagements/${x.engagement}/acceptance` })),
-  ].sort((a, b) => (a.due ?? '9999').localeCompare(b.due ?? '9999'));
+const HOME_LABEL: Record<SupplierHomeKind, string> = {
+  managed_services: 'Managed services: service levels and reports first',
+  project: 'Project delivery: milestones and acceptance first',
+  resource: 'Resource provision: people and timesheets first',
+  general: 'What is waiting',
+};
+
+type Section = 'reports' | 'rejections' | 'milestones' | 'timesheets' | 'queue' | 'requests' | 'engagements';
+const ORDER: Record<SupplierHomeKind, Section[]> = {
+  managed_services: ['reports', 'queue', 'requests', 'timesheets', 'rejections', 'milestones', 'engagements'],
+  project: ['rejections', 'milestones', 'queue', 'requests', 'reports', 'timesheets', 'engagements'],
+  resource: ['timesheets', 'queue', 'requests', 'rejections', 'milestones', 'reports', 'engagements'],
+  general: ['queue', 'requests', 'reports', 'rejections', 'milestones', 'timesheets', 'engagements'],
+};
+
+/** Supplier-side test 7: the home that fits this customer's engagements. */
+function CustomerHome({ tenant, customer }: { tenant: string; customer: string }) {
+  const data = useLoad(() => supplierHome(tenant, customer), [tenant, customer]);
   return (
-    <Panel pad={false}>
-      <h2 className="px-3.5 pt-3 text-[15.5px] font-semibold">Waiting on you <span className="text-[13px] font-normal text-gv-fg3">· {c.customers.length} customer{c.customers.length === 1 ? '' : 's'} in scope</span></h2>
-      {rows.length === 0 && <p className="px-3.5 pb-3.5 pt-1 text-gv-fg3">Nothing waiting. Requests, evidence and timesheets from your customers appear here.</p>}
-      {rows.map(r => (
-        <Link key={r.kind + r.key} to={r.to} className="flex items-center gap-2 border-b-[0.5px] border-gv-line px-3.5 py-2.5 last:border-b-0 hover:bg-gv-sunk">
-          <Chip dot={false}>{r.kind}</Chip><span className="min-w-0 flex-1 truncate">{r.title}</span>{r.due && <Chip>{fmtDate(r.due)}</Chip>}
-        </Link>
-      ))}
-    </Panel>
+    <Loaded {...data}>
+      {h => {
+        const eng = (id: string) => h.engagements.find(e => e.id === id);
+        const engLink = (id: string, tab = '') => `/app/customers/engagements/${id}${tab ? `/${tab}` : ''}`;
+        const row = (key: string, to: string, kind: string, title: string, due: string | null | undefined, tone?: 'warn' | 'bad') => (
+          <Link key={key} to={to} className="flex items-center gap-2 border-b-[0.5px] border-gv-line px-3.5 py-2.5 last:border-b-0 hover:bg-gv-sunk">
+            <Chip dot={false} tone={tone ?? 'neutral'}>{kind}</Chip><span className="min-w-0 flex-1 truncate">{title}</span>{due && <Chip>{fmtDate(due)}</Chip>}
+          </Link>
+        );
+        const panel = (key: string, title: string, items: ReactNode[], empty?: string) => (items.length === 0 && !empty) ? null : (
+          <Panel key={key} pad={false}>
+            <h2 className="px-3.5 pt-3 text-[15.5px] font-semibold">{title}</h2>
+            {items.length === 0 ? <p className="px-3.5 pb-3.5 pt-1 text-gv-fg3">{empty}</p> : items}
+          </Panel>
+        );
+        const queue = [
+          ...h.exceptions.map(x => ({ key: `x${x.id}`, kind: 'Respond to exception', title: `${x.ref} · ${x.title}`, due: x.due, to: engLink(x.engagement, 'issues') })),
+          ...h.evidence_due.map(x => ({ key: `e${x.id}`, kind: 'Evidence due', title: x.description, due: x.due, to: engLink(x.engagement, 'evidence') })),
+          ...h.acceptance_pending.map(x => ({ key: `a${x.id}`, kind: 'Awaiting customer acceptance', title: eng(x.engagement)?.title ?? 'Deliverable', due: x.deemed_on, to: engLink(x.engagement, 'acceptance') })),
+        ].sort((a, b) => (a.due ?? '9999').localeCompare(b.due ?? '9999'));
+        const sections: Record<Section, ReactNode> = {
+          reports: panel('reports', 'Service reports due', h.reports_due.map(r => row(`r${r.engagement}`, engLink(r.engagement, 'service-levels'), `${new Date(`${r.period}T00:00:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })} report`, r.title, r.due, 'warn')),
+                         h.home === 'managed_services' ? 'All service reports are in.' : undefined),
+          rejections: panel('rejections', 'Returned for rework', h.rejections.map(r => (
+            <Link key={r.id} to={engLink(r.engagement, 'acceptance')} className="block border-b-[0.5px] border-gv-line px-3.5 py-2.5 last:border-b-0 hover:bg-gv-sunk">
+              <span className="flex items-center gap-2"><Chip tone="bad" dot={false}>Rejected</Chip><b className="min-w-0 flex-1 truncate">{eng(r.engagement)?.title}</b>{r.resubmit_by && <Chip tone="warn">Resubmit by {fmtDate(r.resubmit_by)}</Chip>}</span>
+              {r.reason && <span className="mt-1 block text-[14px] text-gv-fg2">{r.reason}</span>}
+            </Link>
+          ))),
+          milestones: panel('milestones', 'Milestones and deliverables', h.milestones.filter(m => !['accepted', 'conditionally_accepted', 'deemed'].includes(m.status))
+            .map(m => row(`m${m.engagement}${m.ref}`, engLink(m.engagement, 'acceptance'), m.status === 'not_submitted' ? 'To deliver' : cap(m.status.replace(/_/g, ' ')), `${m.ref} · ${m.title}`, m.due)),
+            h.home === 'project' ? 'Nothing outstanding.' : undefined),
+          timesheets: panel('timesheets', 'Timesheets', h.timesheets_due.map(t => row(`t${t.id}`, engLink(t.engagement, 'team'), t.status === 'rejected' ? 'Returned' : 'Due', `Week of ${fmtDate(t.period_start)} · ${eng(t.engagement)?.title ?? ''}`, null, t.status === 'rejected' ? 'bad' : undefined)),
+            h.home === 'resource' ? 'All timesheets are in.' : undefined),
+          queue: panel('queue', 'Waiting on you', queue.map(q => row(q.key, q.to, q.kind, q.title, q.due)), 'Nothing waiting from this customer.'),
+          requests: panel('requests', 'Documents this customer needs', h.onboarding_requests.map(r => (
+            <div key={r.code} className="flex items-center gap-2 border-b-[0.5px] border-gv-line px-3.5 py-2.5 last:border-b-0">
+              <span className="min-w-0 flex-1"><b className="block">{r.title}</b><span className="block text-[13.5px] text-gv-fg3">{r.detail}</span></span>
+              {r.due && <Chip tone={r.status === 'expired' ? 'bad' : 'neutral'}>Due {fmtDate(r.due)}</Chip>}
+            </div>
+          ))),
+          engagements: panel('engagements', `Engagements with ${h.customer.name}`, h.engagements.map(e => (
+            <Link key={e.id} to={engLink(e.id)} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b-[0.5px] border-gv-line px-3.5 py-3 last:border-b-0 hover:bg-gv-sunk">
+              <span className="min-w-0"><b className="block truncate">{e.title}</b><span className="block text-[13.5px] text-gv-fg3">{e.ref} · {ENGAGEMENT_TYPE[e.type] ?? e.type}</span></span>
+              <Chip tone={STATUS_TONE[e.status]}>{cap(e.status)}</Chip>
+            </Link>
+          ))),
+        };
+        return (
+          <div className="flex flex-col gap-3.5" data-home={h.home}>
+            <p className="mx-1 text-[13.5px] text-gv-fg3">{HOME_LABEL[h.home]}</p>
+            {ORDER[h.home].map(k => sections[k])}
+          </div>
+        );
+      }}
+    </Loaded>
   );
 }
 
@@ -111,6 +201,7 @@ export function Customers() {
   const tenant = ws.workspace.id;
   const navigate = useNavigate();
   const shared = useLoad(() => supplierEngagements(tenant), [tenant]);
+  const sw = useSupplierCustomer(tenant, shared.data);
   const byoc = useLoad(() => listByoc(tenant), [tenant]);
   const canEdit = ws.hasRole('org_admin', 'engagement_owner');
   return (
@@ -118,7 +209,12 @@ export function Customers() {
       <PageHeader title="Customers" sub="Engagements customers share with you, and customers you are bringing to Collabov."
                   aside={canEdit && <Btn variant="primary" icon={<Plus />} onClick={() => navigate('/app/customers/byoc/new')}>Bring a customer</Btn>} />
       <div className="flex flex-col gap-3.5">
-        <Loaded {...shared}>{l => <SharedList engagements={l} />}</Loaded>
+        <Loaded {...shared}>{l => (
+          <>
+            <CustomerSwitcher customers={sw.customers} current={sw.current} onChange={sw.choose} />
+            <SharedList engagements={l.filter(e => e.customer_tenant === sw.current)} />
+          </>
+        )}</Loaded>
         <Panel pad={false}>
           <h2 className="px-3.5 pt-3 text-[15.5px] font-semibold">Customers you are bringing</h2>
           <Loaded {...byoc} empty={l => l.length === 0 && 'Prepare an engagement for an existing customer: scope, service levels, contacts and team. They review it section by section and only keep what they accept.'}>

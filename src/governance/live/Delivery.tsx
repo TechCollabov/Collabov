@@ -9,7 +9,7 @@ import { fmtDate, useLoad, useMembers, type Member } from './api';
 import { LINE_TYPE, cap, listSowLines, listSowVersions, type SowLine } from './suppliersApi';
 import {
   ACCEPTANCE_LABEL, ACCEPTANCE_TONE, EVIDENCE_TYPE, REVIEW_LABEL, REVIEW_TONE, WORK_STATUS, WORK_TONE,
-  addComment, addEvidence, addWorkItem, bulkComplete, cancelEvidenceRequest, confirmDeemed, decideAcceptance, evidenceStale, listAcceptance,
+  addComment, addEvidence, addInternalNote, listInternalNotes, type InternalNote, addWorkItem, bulkComplete, cancelEvidenceRequest, confirmDeemed, decideAcceptance, evidenceStale, listAcceptance,
   listComments, listEvidence, listEvidenceRequests, listWorkItems, markConflict, moveWorkItem, relinkEvidence, requestEvidence, resolveConflict,
   reviewEvidence, submitAcceptance, updateWorkItem, withdrawAcceptance,
   type Evidence, type Side, type WorkItem,
@@ -408,12 +408,14 @@ export function AcceptanceTab({ ctx, onChanged }: { ctx: EngCtx; onChanged?: () 
   const canReview = useCanReview(ctx);
   const base = useBaseline(ctx.id);
   const subs = useLoad(() => listAcceptance(ctx.id), [ctx.id]);
+  const subIds = (subs.data ?? []).map(x => x.id).join(',');
+  const notes = useLoad(() => (ctx.side === 'customer' && subIds ? listInternalNotes(subIds.split(',')) : Promise.resolve([] as InternalNote[])), [ctx.side, subIds]);
   const [deciding, setDeciding] = useState<{ id: string; decision: 'conditionally_accepted' | 'rejected' } | null>(null);
-  const [cond, setCond] = useState({ text: '', due: '' });
+  const [cond, setCond] = useState({ text: '', due: '', internal: '' });
   const [days, setDays] = useState(String(ctx.deemedDays ?? 10));
   const canSubmit = ctx.side === 'supplier' || (ctx.side === 'customer' && canReview && !ctx.participating);
   const canConfirm = ctx.side === 'customer' && ws.hasRole('contract_manager', 'legal', 'org_admin');
-  const reload = () => { void subs.reload(); };
+  const reload = () => { void subs.reload(); void notes.reload(); };
   return (
     <div className="flex flex-col gap-3">
       <Note icon="info" tone={ctx.deemedConfirmedAt ? 'accent' : 'neutral'}>
@@ -448,7 +450,10 @@ export function AcceptanceTab({ ctx, onChanged }: { ctx: EngCtx; onChanged?: () 
                     {latest ? <Chip tone={ACCEPTANCE_TONE[latest.status]}>{ACCEPTANCE_LABEL[latest.status]}{latest.cycle > 1 ? ` · cycle ${latest.cycle}` : ''}</Chip> : <Chip tone="neutral">Not submitted</Chip>}
                   </div>
                   {latest?.status === 'submitted' && latest.deemed_on && <p className="mt-1 text-[13.5px] text-gv-warn">Deemed accepted on {fmtDate(latest.deemed_on)} unless decided.</p>}
-                  {latest?.decision_note && <p className="mt-1 text-[14px] text-gv-fg2">{latest.decision_note}{latest.conditions ? ` · Conditions: ${latest.conditions} (by ${fmtDate(latest.condition_due)})` : ''}</p>}
+                  {latest?.decision_note && <p className="mt-1 text-[14px] text-gv-fg2">{latest.decision_note}{latest.conditions ? ` · Conditions: ${latest.conditions} (by ${fmtDate(latest.condition_due)})` : ''}{latest.status === 'rejected' && latest.condition_due ? ` · Resubmit by ${fmtDate(latest.condition_due)}` : ''}</p>}
+                  {latest && (notes.data ?? []).filter(n => n.submission_id === latest.id).map(n => (
+                    <p key={n.id} className="mt-1 rounded-lg bg-gv-sunk px-2 py-1 text-[13.5px] text-gv-fg2"><b>Internal note</b> (not shared with the supplier): {n.note}</p>
+                  ))}
                   {latest?.issue_exception_id && <p className="mt-1 text-[14px] text-gv-bad">Rejected more than three times: an Issue was raised.</p>}
                   <div className="mt-2 flex flex-wrap gap-2">
                     {canSubmit && !done && latest?.status !== 'submitted' && <Btn size="sm" variant="primary" onClick={() => void act.run(() => submitAcceptance(l.id, null), 'Submitted for acceptance').then(reload)}>Submit for acceptance</Btn>}
@@ -469,9 +474,19 @@ export function AcceptanceTab({ ctx, onChanged }: { ctx: EngCtx; onChanged?: () 
                           <Field label="Due"><input type="date" className={inputClass} value={cond.due} onChange={e => setCond({ ...cond, due: e.target.value })} /></Field>
                         </div>
                       )}
-                      <ReasonForm label="Reasons" cta={deciding.decision === 'rejected' ? 'Reject' : 'Accept with conditions'} tone={deciding.decision === 'rejected' ? 'danger' : 'primary'}
+                      {deciding.decision === 'rejected' && (
+                        <div className="w-full md:w-[220px]"><Field label="Resubmit by (shared with the supplier)"><input type="date" className={inputClass} value={cond.due} onChange={e => setCond({ ...cond, due: e.target.value })} /></Field></div>
+                      )}
+                      <Field label="Internal note (optional, never shared with the supplier)">
+                        <textarea className={cx(textareaClass, 'min-h-[64px]')} value={cond.internal} onChange={e => setCond({ ...cond, internal: e.target.value })} />
+                      </Field>
+                      <ReasonForm label="Reasons (shared with the supplier)" cta={deciding.decision === 'rejected' ? 'Reject' : 'Accept with conditions'} tone={deciding.decision === 'rejected' ? 'danger' : 'primary'}
                                   onCancel={() => setDeciding(null)}
-                                  onSubmit={async r => { await decideAcceptance(latest.id, deciding.decision, r, cond.text || null, cond.due || null); toast('Decision recorded'); setDeciding(null); reload(); }} />
+                                  onSubmit={async r => {
+                                    await decideAcceptance(latest.id, deciding.decision, r, deciding.decision === 'rejected' ? null : cond.text || null, cond.due || null);
+                                    if (cond.internal.trim()) await addInternalNote(latest.id, cond.internal.trim());
+                                    toast('Decision recorded'); setDeciding(null); setCond({ text: '', due: '', internal: '' }); reload();
+                                  }} />
                     </div>
                   )}
                   {mine.length > 1 && <p className="mt-1 text-[13px] text-gv-fg3">History: {mine.slice(1).map(s => `cycle ${s.cycle} ${ACCEPTANCE_LABEL[s.status].toLowerCase()}`).join(' · ')}</p>}

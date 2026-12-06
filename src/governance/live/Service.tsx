@@ -12,7 +12,7 @@ import {
   addAssignment, addGovAction, addSla, changeRate, completeGovAction, correctTimesheet, decideTimesheet, endAssignment, isLocked,
   listAssignments, listEntries, listGovActions, listMeetings, listMeasurements, listReports, listRisks, listSlas, listTimesheets,
   meetingAction, newTimesheet, parseReportCsv, recalculate, resolveDispute, saveEntry, saveMinutes, scheduleGovernance, setSlaActive,
-  submitReport, submitTimesheet, supplierMeetings, teamCapacity, timesheetValue,
+  submitReport, submitTimesheet, validateReport, type ReportIssue, supplierMeetings, teamCapacity, timesheetValue,
   type Assignment, type Meeting, type ReportRow, type SlaDefinition, type Timesheet,
 } from './deliveryApi';
 import { ErrorLine, Loaded, ReasonForm, SevChip, useAction } from './parts';
@@ -136,7 +136,17 @@ function ReportForm({ ctx, slas, onDone }: { ctx: EngCtx; slas: SlaDefinition[];
   const [period, setPeriod] = useState(lastMonth());
   const [vals, setVals] = useState<Record<string, { value: string; numerator: string; denominator: string }>>({});
   const n = (s: string | undefined) => (s === undefined || s.trim() === '' ? null : Number(s));
-  const send = (rows: ReportRow[]) => act.run(() => submitReport(ctx.id, period, rows), 'Report received; results calculated').then(ok => { if (ok) onDone(); });
+  // Check every row first; the customer sees nothing until the report is submitted.
+  const [check, setCheck] = useState<{ rows: ReportRow[]; errors: ReportIssue[]; warnings: ReportIssue[] } | null>(null);
+  const submit = (rows: ReportRow[]) => act.run(() => submitReport(ctx.id, period, rows), 'Report received; results calculated').then(ok => { if (ok) { setCheck(null); onDone(); } });
+  const send = async (rows: ReportRow[]) => {
+    let result: { errors: ReportIssue[]; warnings: ReportIssue[] } | null = null;
+    const ok = await act.run(async () => { result = await validateReport(ctx.id, period, rows); });
+    if (!ok || !result) return;
+    const r: { errors: ReportIssue[]; warnings: ReportIssue[] } = result;
+    if (r.errors.length === 0 && r.warnings.length === 0) { void submit(rows); return; }
+    setCheck({ rows, ...r });
+  };
   const manual = (e: FormEvent) => {
     e.preventDefault();
     void send(slas.filter(s => s.active).map(s => ({ metric_key: s.metric_key, value: n(vals[s.metric_key]?.value), numerator: n(vals[s.metric_key]?.numerator), denominator: n(vals[s.metric_key]?.denominator) })));
@@ -166,8 +176,26 @@ function ReportForm({ ctx, slas, onDone }: { ctx: EngCtx; slas: SlaDefinition[];
                 </>}
           </div>
         ))}
-        <div className="flex justify-end gap-2"><Btn onClick={onDone}>Cancel</Btn><Btn type="submit" variant="primary" disabled={act.busy}>Submit figures</Btn></div>
+        <div className="flex justify-end gap-2"><Btn onClick={onDone}>Cancel</Btn><Btn type="submit" variant="primary" disabled={act.busy}>Check and submit</Btn></div>
       </form>
+      {check && (
+        <div role="alert" className="flex flex-col gap-2 rounded-xl border-[0.5px] border-gv-line bg-gv-sunk p-3">
+          <b className="text-[14.5px]">{check.errors.length ? 'Fix these rows before submitting' : 'Some periods will not be calculable'}</b>
+          <ul className="flex flex-col gap-1 text-[14px]">
+            {[...check.errors.map(e => ({ ...e, tone: 'bad' as const })), ...check.warnings.map(w => ({ ...w, tone: 'warn' as const }))].map((x, i) => (
+              <li key={i} className="flex items-start gap-2">
+                <Chip tone={x.tone} dot={false}>{x.row ? `Row ${x.row}` : 'Missing'}</Chip>
+                <span>{x.metric_key && <b>{x.metric_key}: </b>}{x.message}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-[13px] text-gv-fg3">Nothing has been sent. {check.errors.length ? 'Correct the figures and check again.' : 'You can add the missing figures, or submit as it is and the customer will see these periods as not calculable.'}</p>
+          <div className="flex justify-end gap-2">
+            <Btn onClick={() => setCheck(null)}>Back to the figures</Btn>
+            {check.errors.length === 0 && <Btn variant="primary" disabled={act.busy} onClick={() => void submit(check.rows)}>Submit anyway</Btn>}
+          </div>
+        </div>
+      )}
       <ErrorLine error={act.error} />
     </Panel>
   );
