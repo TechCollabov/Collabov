@@ -11,6 +11,8 @@ import { WorkspaceContext, type MemberRole, type WorkspaceApi } from '@/governan
 import type { CommandCentre, Demand } from '@/governance/live/intakeApi';
 
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: { id: 'u-alice' } }) }));
+vi.mock('@/governance/live/connectorsApi', () => ({ connectWithProvider: vi.fn().mockResolvedValue(undefined), nudgeConnectors: vi.fn() }));
+import { connectWithProvider } from '@/governance/live/connectorsApi';
 vi.mock('@/governance/live/api', async orig => {
   const real = await orig<typeof import('@/governance/live/api')>();
   return {
@@ -99,8 +101,12 @@ describe('connectors', () => {
     i.addConnector.mockResolvedValue(undefined as never);
     renderAt('/app/settings/connectors');
     const btns = await screen.findAllByRole('button', { name: 'Set up' });
+    expect(btns).toHaveLength(1);   // screening; Jira and DocuSign connect through the provider's consent screen
     await userEvent.click(btns[0]);
-    await waitFor(() => expect(i.addConnector).toHaveBeenCalledWith(T, 'jira'));
+    await waitFor(() => expect(i.addConnector).toHaveBeenCalledWith(T, 'screening'));
+    await userEvent.click(screen.getByRole('button', { name: 'Connect Jira Cloud' }));
+    await waitFor(() => expect(connectWithProvider).toHaveBeenCalledWith(T, 'jira'));
+    expect(screen.getAllByRole('link', { name: 'Set up single sign-on and provisioning' })).toHaveLength(2);
   });
   it('shows no set-up buttons to other roles', async () => {
     i.listConnectors.mockResolvedValue([]);
@@ -108,6 +114,7 @@ describe('connectors', () => {
     renderAt('/app/settings/connectors', ['finance']);
     await screen.findByText('Jira Cloud');
     expect(screen.queryByRole('button', { name: 'Set up' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Connect/ })).not.toBeInTheDocument();
   });
 });
 

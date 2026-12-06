@@ -185,7 +185,7 @@ export const recordAiDecision = (run: string, decision: 'accepted' | 'edited' | 
 
 export type ConnectorKind = 'jira' | 'docusign' | 'entra_id' | 'okta' | 'screening';
 export const CONNECTOR: Record<ConnectorKind, { name: string; does: string }> = {
-  jira: { name: 'Jira Cloud', does: 'Reads issues as delivery evidence. Jira owns issue status, assignee and dates.' },
+  jira: { name: 'Jira Cloud', does: 'Reads issues linked to work items and added as evidence. Jira owns issue status, assignee and dates.' },
   docusign: { name: 'DocuSign', does: 'Sends approved versions for signature and reads back the status and signed file.' },
   entra_id: { name: 'Microsoft Entra ID', does: 'Sign-in with your company account (OIDC). Collabov still owns roles.' },
   okta: { name: 'Okta', does: 'Sign-in with your company account (OIDC). Collabov still owns roles.' },
@@ -194,7 +194,7 @@ export const CONNECTOR: Record<ConnectorKind, { name: string; does: string }> = 
 export interface Connector {
   id: string; kind: ConnectorKind; status: 'selected' | 'authorised' | 'active' | 'degraded' | 'paused' | 'revoked'; scopes: string[];
   last_success_at: string | null; last_error: string | null; last_error_at: string | null; consecutive_failures: number; mapping_review: boolean;
-  authorised_at: string | null;
+  authorised_at: string | null; config: Record<string, unknown> | null;
 }
 export interface ConnectorJob { id: string; connector_id: string; action: string; status: string; attempts: number; next_attempt_at: string; last_error: string | null; created_at: string }
 export const listConnectors = (tenant: string) => rows<Connector>(gov.from('connectors').select('*').eq('tenant_id', tenant));
