@@ -7,24 +7,18 @@ import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import HomePage from './pages/HomePage';
 import AboutPage from './pages/AboutPage';
-import AiCalculatorPage from './pages/AiCalculatorPage';
 import HowItWorksPage from './pages/HowItWorksPage';
 import ContactPage from './pages/ContactPage';
-import ComingSoonPage from './pages/ComingSoonPage';
 import SignInPage from './pages/SignInPage';
 import SsoCallbackPage from './pages/SsoCallbackPage';
 import SignUpPage from './pages/SignUpPage';
 import MfaChallengePage from './pages/MfaChallengePage';
 import MfaSetupPage from './pages/MfaSetupPage';
-import ForgotPasswordPage from './pages/ForgotPasswordPage';
-import ResetPasswordPage from './pages/ResetPasswordPage';
 import OAuthConsentPage from './pages/OAuthConsentPage';
 import PrivacyPage from './pages/PrivacyPage';
 const StatusPage = lazy(() => import('./pages/StatusPage'));
 const LegalPage = lazy(() => import('./pages/LegalPage'));
 const LegalIndex = lazy(() => import('./pages/LegalPage').then(m => ({ default: m.LegalIndex })));
-import IR35GuidancePage from './pages/IR35GuidancePage';
-import PlaceholderPage from './pages/PlaceholderPage';
 import NotFoundPage from './pages/NotFoundPage';
 import DataRightsPage from './pages/DataRightsPage';
 import AiUsePage from './pages/AiUsePage';
@@ -38,10 +32,24 @@ const PublicCompass = lazy(() => import('./governance/live/Compass').then(m => (
 const ByocLanding = lazy(() => import('./governance/live/Links').then(m => ({ default: m.ByocLanding })));
 
 /** Pages that bring their own full-screen layout. */
-const hideNavbarFooterPaths = ['/app', '/signin', '/sso/callback', '/signup', '/mfa-challenge', '/mfa-setup', '/forgot-password', '/reset-password', '/oauth/consent'];
+const hideNavbarFooterPaths = ['/app', '/signin', '/sso/callback', '/signup', '/mfa-challenge', '/mfa-setup', '/oauth/consent'];
 
 /** Addresses from the retired marketplace, sent somewhere useful instead of a 404. */
 const RETIRED: [string, string][] = [
+  // Sign-in is by emailed code now (stage 10k): no passwords to reset.
+  ['/forgot-password', '/signin'],
+  ['/reset-password', '/signin'],
+  // Marketplace-era pages (home page rebuild).
+  ['/ai-calculator', '/'],
+  ['/ir35-guidance', '/'],
+  ['/ir35', '/'],
+  ['/careers', '/about'],
+  ['/blog', '/'],
+  ['/partner', '/contact'],
+  ['/help', '/contact'],
+  ['/faq', '/how-it-works'],
+  ['/coming-soon', '/'],
+  ['/market-insight', '/'],
   ['/user-type', '/signup'],
   ['/signup/buyer', '/signup'],
   ['/vendor/signup', '/signup'],
@@ -95,7 +103,6 @@ function AppContent() {
           {/* Public */}
           <Route path="/" element={<HomePage />} />
           <Route path="/about" element={<AboutPage />} />
-          <Route path="/ai-calculator" element={<AiCalculatorPage />} />
           <Route path="/how-it-works" element={<HowItWorksPage />} />
           <Route path="/contact" element={<ContactPage />} />
 
@@ -105,20 +112,9 @@ function AppContent() {
           <Route path="/legal/:slug" element={<Suspense fallback={null}><LegalPage /></Suspense>} />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/status" element={<Suspense fallback={null}><StatusPage /></Suspense>} />
-          <Route path="/ir35-guidance" element={<IR35GuidancePage />} />
-          <Route path="/ir35" element={<IR35GuidancePage />} />
           <Route path="/data-rights" element={<DataRightsPage />} />
           <Route path="/ai-use" element={<AiUsePage />} />
-
-          {/* Placeholder pages */}
-          <Route path="/careers" element={<PlaceholderPage title="Careers at Collabov" description="We're building the team. Check back soon for open roles." />} />
-          <Route path="/blog" element={<PlaceholderPage title="Collabov Blog" description="Insights on governing IT suppliers. Coming soon." />} />
-          <Route path="/help" element={<PlaceholderPage title="Help Centre" description="Our help centre is being built. For urgent support, email support@collabov.com" />} />
-          <Route path="/faq" element={<PlaceholderPage title="Frequently Asked Questions" description="Common questions about Collabov, answered." />} />
-          <Route path="/partner" element={<PlaceholderPage title="Partner Programme" description="Our partner programme is launching soon. Register your interest at partners@collabov.com" />} />
           <Route path="/security" element={<Suspense fallback={null}><LegalPage slug="security" /></Suspense>} />
-          <Route path="/coming-soon" element={<ComingSoonPage />} />
-          <Route path="/market-insight" element={<ComingSoonPage />} />
 
           {/* Accounts */}
           <Route path="/signup" element={<SignUpPage />} />
@@ -126,8 +122,6 @@ function AppContent() {
           <Route path="/sso/callback" element={<SsoCallbackPage />} />
           <Route path="/mfa-challenge" element={<MfaChallengePage />} />
           <Route path="/mfa-setup" element={<MfaSetupPage />} />
-          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-          <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/oauth/consent" element={<OAuthConsentPage />} />
           <Route path="/join/:token" element={<Suspense fallback={null}><JoinPage /></Suspense>} />
           <Route path="/supplier-invite/:token" element={<Suspense fallback={null}><SupplierInviteLanding /></Suspense>} />

@@ -13,7 +13,7 @@ vi.mock('@/contexts/AuthContext', () => ({ useAuth: vi.fn() }));
 import { useAuth } from '@/contexts/AuthContext';
 
 const mobilePanel = (c: HTMLElement) => c.querySelector('.fixed.inset-0') as HTMLElement;
-const desktop = (c: HTMLElement) => c.querySelector('.lg\\:flex') as HTMLElement;
+const desktop = (c: HTMLElement) => c.querySelector('header > div') as HTMLElement;
 
 describe('Feature: Navbar', () => {
   beforeEach(() => vi.mocked(useAuth).mockReturnValue(createMockAuthValue() as never));
@@ -27,19 +27,20 @@ describe('Feature: Navbar', () => {
     const { container } = renderWithRouter(<Navbar />);
     const d = within(desktop(container));
     expect(d.getByRole('link', { name: 'How it works' })).toHaveAttribute('href', '/how-it-works');
-    expect(d.getByRole('link', { name: 'Savings calculator' })).toHaveAttribute('href', '/ai-calculator');
+    expect(d.getByRole('link', { name: 'How we use AI' })).toHaveAttribute('href', '/ai-use');
+    expect(d.getByRole('link', { name: 'Security' })).toHaveAttribute('href', '/security');
     expect(d.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about');
     expect(d.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '/contact');
-    for (const gone of [/packages/i, /tenders/i, /jobs/i, /post a job/i, /outsource/i]) {
+    for (const gone of [/packages/i, /tenders/i, /jobs/i, /post a job/i, /outsource/i, /calculator/i, /ir35/i]) {
       expect(screen.queryByRole('link', { name: gone })).toBeNull();
     }
   });
 
-  it('offers sign in and sign up when signed out', () => {
+  it('offers sign in and the free pilot when signed out', () => {
     const { container } = renderWithRouter(<Navbar />);
     for (const area of [desktop(container), mobilePanel(container)]) {
       expect(within(area).getByRole('link', { name: /^sign in$/i, hidden: true })).toHaveAttribute('href', '/signin');
-      expect(within(area).getByRole('link', { name: /^sign up$/i, hidden: true })).toHaveAttribute('href', '/signup');
+      expect(within(area).getByRole('link', { name: /start free pilot/i, hidden: true })).toHaveAttribute('href', '/signup');
     }
   });
 
