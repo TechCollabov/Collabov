@@ -1,0 +1,45 @@
+name: Uptime
+
+# Checks every 10 minutes that the site loads and that gov.health() answers
+# "ok". A failed run is the alert: GitHub emails the repository's watchers,
+# and the run log says which check failed. The health check is public and
+# names no customer, so the anon key (already a repository secret for the
+# build) is enough.
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Site and service health
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      SITE_URL: https://collabov.onrender.com
+      SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+      ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+    steps:
+      - name: Site loads
+        run: |
+          # Render may be waking from idle; allow one slow retry.
+          for i in 1 2; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 "$SITE_URL/") && [ "$code" = 200 ] && exit 0
+            sleep 20
+          done
+          echo "::error::$SITE_URL returned $code"; exit 1
+
+      - name: Database and queues healthy
+        run: |
+          body=$(curl -s --max-time 20 -X POST "$SUPABASE_URL/rest/v1/rpc/health" \
+            -H "apikey: $ANON_KEY" -H "Authorization: Bearer $ANON_KEY" \
+            -H "Content-Profile: gov" -H "Content-Type: application/json" -d '{}')
+          echo "$body"
+          status=$(echo "$body" | jq -r '.status // empty')
+          if [ "$status" != "ok" ]; then
+            echo "::error::Service health is '${status:-unreachable}': $body"; exit 1
+          fi

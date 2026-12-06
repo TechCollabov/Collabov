@@ -1,5 +1,5 @@
 import {
-  Home, FileText, Building2, Briefcase, Search, ShieldCheck, Send, BadgeCheck, CheckSquare, Calendar, AlertTriangle, ShieldAlert, Users, Settings, Upload, UserPlus, Gauge, Lightbulb, Compass, MessageSquareText, Plug, Sparkles, MessagesSquare, FileBarChart, CreditCard, Lock, LifeBuoy, Receipt, GitPullRequestArrow, PiggyBank, Scale, FileSpreadsheet, BadgePercent, Wallet, Siren, ClipboardCheck, KeyRound, RefreshCcw, Gavel, Star, Inbox, HelpCircle, TrendingUp, BarChart3,
+  Home, FileText, Building2, Briefcase, Search, ShieldCheck, Send, BadgeCheck, CheckSquare, Calendar, AlertTriangle, ShieldAlert, Users, Settings, Upload, UserPlus, Gauge, Lightbulb, Compass, MessageSquareText, Plug, Sparkles, MessagesSquare, FileBarChart, CreditCard, Lock, LifeBuoy, Receipt, GitPullRequestArrow, PiggyBank, Scale, FileSpreadsheet, BadgePercent, Wallet, Siren, ClipboardCheck, KeyRound, RefreshCcw, Gavel, Star, Inbox, HelpCircle, TrendingUp, BarChart3, Activity,
 } from 'lucide-react';
 
 /* Navigation for a real workspace. It lists only screens backed by the
@@ -106,6 +106,7 @@ export const LIVE_SCREENS: { path: string; title: string; crumb?: string; hint?:
   { path: '/app/sourcing', title: 'Sourcing' },
   { path: '/app/platform/reviews', title: 'Review moderation', crumb: 'Collabov staff' },
   { path: '/app/platform/metrics', title: 'Product metrics', crumb: 'Collabov staff' },
+  { path: '/app/platform/health', title: 'Service health', crumb: 'Collabov staff' },
   { path: '/app/help', title: 'Help and support' },
 ];
 
@@ -151,3 +152,4 @@ export const REVIEWS_LEAF: LiveLeaf = { to: '/app/platform/reviews', label: 'Rev
 export const SUPPORT_LEAF: LiveLeaf = { to: '/app/platform/support', label: 'Support sessions (Collabov staff)', icon: LifeBuoy };
 
 export const METRICS_LEAF: LiveLeaf = { to: '/app/platform/metrics', label: 'Product metrics (Collabov staff)', icon: BarChart3 };
+export const HEALTH_LEAF: LiveLeaf = { to: '/app/platform/health', label: 'Service health (Collabov staff)', icon: Activity };
