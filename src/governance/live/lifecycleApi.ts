@@ -70,7 +70,7 @@ export const DECISION_LABEL: Record<IncidentDecision, string> = {
 };
 export const CONTROL_LABEL: Record<ControlStatus, string> = { normal: 'Normal', monitor: 'Monitored', restricted: 'Restricted', suspended: 'Suspended' };
 export const CONTROL_TONE: Record<ControlStatus, 'neutral' | 'warn' | 'bad'> = { normal: 'neutral', monitor: 'warn', restricted: 'bad', suspended: 'bad' };
-const INC_COLS = '*, supplier:suppliers(name, control_status)';
+const INC_COLS = '*, supplier:suppliers!supplier_incidents_supplier_id_fkey(name, control_status)';
 export const listIncidents = (tenant: string) =>
   rows<Incident>(gov.from('supplier_incidents').select(INC_COLS).eq('tenant_id', tenant).order('created_at', { ascending: false }));
 export const getIncident = (id: string) => one<Incident>(gov.from('supplier_incidents').select(INC_COLS).eq('id', id).maybeSingle(), 'Incident');
@@ -248,7 +248,7 @@ export interface ExitItem {
 }
 export const EXIT_KIND: Record<ExitPlan['kind'], string> = { planned: 'Planned exit', early_termination: 'Early termination', replacement: 'Replacement' };
 export const EXIT_ITEM_TONE: Record<ExitItem['status'], 'neutral' | 'good' | 'bad'> = { open: 'neutral', done: 'good', issue: 'bad', not_needed: 'neutral' };
-const XP_COLS = '*, supplier:suppliers(name, status), engagement:engagements(ref, title, currency, agreement_id)';
+const XP_COLS = '*, supplier:suppliers(name, status), engagement:engagements!exit_plans_engagement_id_fkey(ref, title, currency, agreement_id)';
 export const listExitPlans = (tenant: string) => rows<ExitPlan>(gov.from('exit_plans').select(XP_COLS).eq('tenant_id', tenant).order('created_at', { ascending: false }));
 export const getExitPlan = (id: string) => one<ExitPlan>(gov.from('exit_plans').select(XP_COLS).eq('id', id).maybeSingle(), 'Exit plan');
 export const listExitItems = (plan: string) => rows<ExitItem>(gov.from('exit_items').select('*').eq('plan_id', plan).order('created_at'));

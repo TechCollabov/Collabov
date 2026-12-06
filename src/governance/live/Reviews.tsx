@@ -130,7 +130,7 @@ export function SupplierReputation() {
               ]} />
               {challenges.filter(c => c.status === 'open').length > 0 && <Note icon="clock" className="mt-2">Your challenge is with Collabov; we answer within 10 business days.</Note>}
               {challenges.filter(c => c.status === 'resolved').map(c => <p key={c.id} className="mt-2 text-[14px]"><b>Challenge answered:</b> {c.resolution}</p>)}
-              {isAdmin && !challenges.some(c => c.status === 'open') && (
+              {isAdmin && grade.graded && !challenges.some(c => c.status === 'open') && (
                 challenge ? <div className="mt-2"><ReasonForm label="What is wrong with the grade (at least 10 characters)" cta="Send challenge" onCancel={() => setChallenge(false)} onSubmit={r => act.run(() => challengeGrade(tenant, r), 'Challenge sent').then(done)} /></div>
                   : <div className="mt-2 flex justify-end"><Btn size="sm" onClick={() => setChallenge(true)}>Challenge the grade</Btn></div>
               )}

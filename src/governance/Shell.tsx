@@ -344,7 +344,7 @@ export default function Shell() {
               </span>
               <span className="min-w-0 flex-1">
                 <b className="block truncate text-[15px]">{supplier ? 'Pixel Forge' : orgName}</b>
-                <small className="block truncate text-[13px] text-gv-fg2">{supplier ? `Supplier · viewing ${supplierCustomer}` : 'Customer workspace'}</small>
+                <small className="block truncate text-[13px] text-gv-fg2">{supplier ? `Supplier · viewing ${supplierCustomer}` : liveSupplier ? 'Supplier workspace' : 'Customer workspace'}</small>
               </span>
               <ChevronDown className="h-4 w-4 text-gv-fg3" aria-hidden />
             </button>
@@ -501,19 +501,18 @@ export default function Shell() {
 
           <div className="relative flex min-h-0 flex-1">
             <div ref={scrollRef} className="min-w-0 flex-1 overflow-y-auto overscroll-contain">
-              <AnimatePresence mode="wait" initial={false}>
+              {/* No exit animation: waiting for the old page to leave could hang when it
+                  held a shared-layout element (the tab indicator), leaving it on screen. */}
                 <motion.main
                   key={transitionKey}
                   initial={{ opacity: 0, y: 8, scale: 0.995 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.99, transition: { duration: 0.14 } }}
                   transition={softSpring}
                   className="mx-auto max-w-[1240px] px-4 pb-16 pt-5 md:px-8 md:pt-7"
                 >
                   {ws && !location.pathname.startsWith('/app/settings/billing') && <BillingBanner usage={usage} />}
                   {outlet}
                 </motion.main>
-              </AnimatePresence>
             </div>
 
             <AskPanel open={askOpen} onClose={() => setAskOpen(false)} questions={askFor(location.pathname)} incoming={askQuestion} />
