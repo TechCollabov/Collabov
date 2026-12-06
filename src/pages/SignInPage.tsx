@@ -77,6 +77,11 @@ export default function SignInPage() {
       footer={<>New to Collabov? <Link to="/signup" className="font-medium text-[#0070F3] hover:text-blue-700">Sign up</Link></>}
     >
       <Seo title="Sign in" description="Sign in to your Collabov workspace." path="/signin" index={false} />
+      {new URLSearchParams(location.search).get('reason') === 'idle' && !error && (
+        <div role="status" className="mb-6 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">
+          You were signed out after 30 minutes without activity. Sign in again to carry on.
+        </div>
+      )}
       {error && <div role="alert" className="mb-6 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
       {sso ? (
         <form className="space-y-5" onSubmit={onSso} noValidate>

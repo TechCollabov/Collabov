@@ -40,6 +40,10 @@ Run load tests against **staging** only. Both scripts refuse the production proj
    export LOAD_SERVICE_ROLE_KEY=<staging service role key>
    export LOAD_PASSWORD=<a password for the load-test users>
    node scripts/load/seed.mjs --users=10 --suppliers=40 --engagements=200
+
+   Every account needs MFA, so the seed also sets up an authenticator for each
+   load-test user and keeps the secrets in `scripts/load/.mfa-secrets.json`
+   (ignored by git). `run.mjs` reads that file to complete the code step.
    ```
 2. Run the load test with the `LOAD_USERS` line the seed printed:
    ```bash

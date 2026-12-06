@@ -17,6 +17,7 @@ import { CREATE_LIVE, CREATE_SUPPLIER_LIVE, LIVE_SCREENS, MORE_LIVE, MORE_SUPPLI
 import { BillingBanner } from './live/Account';
 import { platformRole, usageState, type Usage } from './live/opsApi';
 import { isPlatformAdmin } from './live/supplierSideApi';
+import { useIdleSignOut } from '../lib/sessionLimits';
 import { LiveNotifications } from './live/Notifications';
 import './theme.css';
 
@@ -218,6 +219,13 @@ export default function Shell() {
 
   const [toastMsg, setToastMsg] = useState<{ id: number; text: string } | null>(null);
   const [inspector, setInspector] = useState<InspectorContent | null>(null);
+  // Admin roles: signed out after 30 minutes without activity (spec: authentication).
+  const adminSession = !!ws && (ws.workspaces.some(w => w.roles.includes('org_admin')) || platformStaff || supportStaff);
+  useIdleSignOut(
+    adminSession,
+    () => { void ws?.signOut().finally(() => navigate('/signin?reason=idle', { replace: true })); },
+    () => setToastMsg({ id: Date.now(), text: 'You will be signed out in 2 minutes unless you carry on working.' }),
+  );
   // Real workspace: counts come from the database; the badges in the nav data are sample data.
   const sample = !ws;
   const [approvalsWaiting, setApprovalsWaiting] = useState(sample ? 3 : 0);

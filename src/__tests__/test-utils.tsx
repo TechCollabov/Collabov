@@ -23,10 +23,13 @@ export const createMockAuthValue = (
   session: null,
   loading: false,
   needsMfaChallenge: false,
+  needsMfaEnrolment: false,
   signUp: vi.fn().mockResolvedValue({ hasSession: false }),
   signIn: vi.fn().mockResolvedValue(undefined),
   signOut: vi.fn().mockResolvedValue(undefined),
   verifyMfaCode: vi.fn().mockResolvedValue(undefined),
+  startMfaEnrolment: vi.fn().mockResolvedValue({ factorId: 'f-1', qrCode: 'data:image/svg+xml;utf-8,<svg/>', secret: 'JBSWY3DPEHPK3PXP' }),
+  confirmMfaEnrolment: vi.fn().mockResolvedValue(undefined),
   ...overrides,
 });
 

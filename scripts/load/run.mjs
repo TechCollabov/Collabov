@@ -8,7 +8,7 @@
 //
 // Production is refused, except --smoke (2 users, 30 seconds) to check the
 // runner itself. Exit code 1 when a threshold is missed.
-import { args, env, govHeaders, isProduction, percentile, signIn } from './common.mjs';
+import { args, env, govHeaders, isProduction, percentile, readSecrets, signInWithMfa } from './common.mjs';
 
 const a = args();
 const url = env('LOAD_SUPABASE_URL').replace(/\/+$/, '');
@@ -50,9 +50,11 @@ const errors = new Map();
 let total = 0;
 let failed = 0;
 
+const secrets = readSecrets();
+
 async function session(i) {
   const email = users[i % users.length];
-  const token = await signIn(url, anonKey, email, password);
+  const token = await signInWithMfa(url, anonKey, email, password, secrets[email]);
   const m = await fetch(`${url}/rest/v1/memberships?select=tenant_id&limit=1`, { headers: govHeaders(anonKey, token) });
   const tenant = (await m.json())[0]?.tenant_id;
   if (!tenant) throw new Error(`${email} belongs to no organisation; run seed.mjs first`);
