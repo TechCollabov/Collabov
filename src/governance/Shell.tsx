@@ -13,7 +13,7 @@ import { SUPPLIER_CUSTOMERS } from './data';
 import { Avatar, Epi } from './ui';
 import { gov, useWorkspace } from './workspace';
 import { cx, spring, softSpring } from './lib';
-import { CREATE_LIVE, CREATE_SUPPLIER_LIVE, LIVE_SCREENS, MORE_LIVE, MORE_SUPPLIER_LIVE, NAV_LIVE, NAV_SUPPLIER_LIVE, PLATFORM_LEAF, SUPPLIER_SCREENS, SUPPORT_LEAF } from './live/nav';
+import { CREATE_LIVE, CREATE_SUPPLIER_LIVE, LIVE_SCREENS, MORE_LIVE, MORE_SUPPLIER_LIVE, NAV_LIVE, NAV_SUPPLIER_LIVE, PLATFORM_LEAF, REVIEWS_LEAF, SUPPLIER_SCREENS, SUPPORT_LEAF } from './live/nav';
 import { BillingBanner } from './live/Account';
 import { platformRole, usageState, type Usage } from './live/opsApi';
 import { isPlatformAdmin } from './live/supplierSideApi';
@@ -211,7 +211,7 @@ export default function Shell() {
     return () => { live = false; };
   }, [usageTenant]);
   const liveNav = liveSupplier ? NAV_SUPPLIER_LIVE : NAV_LIVE;
-  const liveMore = [...(liveSupplier ? MORE_SUPPLIER_LIVE : MORE_LIVE), ...(platformStaff ? [PLATFORM_LEAF] : []), ...(supportStaff ? [SUPPORT_LEAF] : [])];
+  const liveMore = [...(liveSupplier ? MORE_SUPPLIER_LIVE : MORE_LIVE), ...(platformStaff ? [PLATFORM_LEAF, REVIEWS_LEAF] : []), ...(supportStaff ? [SUPPORT_LEAF] : [])];
   const liveScreens = liveSupplier ? [...SUPPLIER_SCREENS, ...LIVE_SCREENS.filter(x => x.path.startsWith('/app/platform'))] : LIVE_SCREENS;
   const orgName = ws?.workspace.name ?? 'Halden Group';
   const [accountOpen, setAccountOpen] = useState(false);

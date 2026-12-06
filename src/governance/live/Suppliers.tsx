@@ -196,7 +196,12 @@ export function SupplierDetail() {
           return (
             <div className="flex flex-col gap-3.5">
               <PageHeader title={s.name} sub={`${SUPPLIER_TYPE[s.supplier_type] ?? s.supplier_type} · ${cap(s.risk_tier)} risk${s.personal_data ? ' · processes personal data' : ''}`}
-                          aside={<span className="flex gap-1.5"><Chip tone={TIER_TONE[s.risk_tier]}>{cap(s.risk_tier)} risk</Chip><Chip tone={STATUS_TONE[s.status]}>{cap(s.status)}</Chip></span>} />
+                          aside={<span className="flex gap-1.5">{s.control_status && s.control_status !== 'normal' && <Chip tone={s.control_status === 'monitor' ? 'warn' : 'bad'}>{s.control_status === 'monitor' ? 'Monitored' : cap(s.control_status)}</Chip>}<Chip tone={TIER_TONE[s.risk_tier]}>{cap(s.risk_tier)} risk</Chip><Chip tone={STATUS_TONE[s.status]}>{cap(s.status)}</Chip></span>} />
+              <p className="-mt-2 flex flex-wrap gap-3 text-[14px]">
+                <Link className="text-gv-accent hover:underline" to={`/app/compliance?supplier=${s.id}`}>Compliance</Link>
+                <Link className="text-gv-accent hover:underline" to={`/app/incidents?supplier=${s.id}`}>Open an incident</Link>
+              </p>
+              {s.control_status && ['restricted', 'suspended'].includes(s.control_status) && <Note tone="bad" icon="warn">{cap(s.control_status)} after an incident: no new work orders, and new invoices wait for a risk review.</Note>}
               {s.fast_track && s.status === 'active' && openMandatory.length > 0 && (
                 <Note tone="accent" icon="info">Fast-tracked as an existing supplier. {openMandatory.length} condition{openMandatory.length === 1 ? '' : 's'} to complete; the earliest is due {fmtDate(openMandatory.map(i => i.due_date).filter(Boolean).sort()[0] ?? null)}.</Note>
               )}

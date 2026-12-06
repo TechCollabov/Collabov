@@ -39,6 +39,10 @@ import Reports from './live/Reports';
 import { Billing, Privacy, SupportDesk } from './live/Account';
 import { ChangeDetailPage, ChangesPage, CreditsPage } from './live/Change';
 import { DisputeDetailPage, DisputesPage, FinanceExportsPage, InvoiceDetailPage, InvoicesPage, SpendValuePage } from './live/Finance';
+import { CompliancePage, IncidentDetailPage, IncidentsPage, LicencesPage } from './live/RiskCompliance';
+import { ExitPlanDetailPage, RenewalDetailPage, RenewalsPage } from './live/Lifecycle';
+import { SourcingDetailPage, SourcingPage, SupplierRfxDetail, SupplierRfxList } from './live/Sourcing';
+import { PlatformReviewsPage, SupplierReputation } from './live/Reviews';
 
 /**
  * Governance workspace (Phase 1 and Phase 2 screens). Mounted at /app/* through
@@ -67,7 +71,11 @@ function SupplierApp() {
         <Route path="messages" element={<Messages />} />
         <Route path="messages/new" element={<NewThread />} />
         <Route path="messages/:id" element={<ThreadView />} />
+        <Route path="rfx" element={<SupplierRfxList />} />
+        <Route path="rfx/:id" element={<SupplierRfxDetail />} />
+        <Route path="reputation" element={<SupplierReputation />} />
         <Route path="platform/verifications" element={<PlatformVerifications />} />
+        <Route path="platform/reviews" element={<PlatformReviewsPage />} />
         <Route path="platform/support" element={<SupportDesk />} />
         <Route path="*" element={<Navigate to="/app" replace />} />
       </Route>
@@ -123,6 +131,16 @@ function LiveApp() {
         <Route path="spend" element={<SpendValuePage />} />
         <Route path="disputes" element={<DisputesPage />} />
         <Route path="disputes/:id" element={<DisputeDetailPage />} />
+        <Route path="incidents" element={<IncidentsPage />} />
+        <Route path="incidents/:id" element={<IncidentDetailPage />} />
+        <Route path="compliance" element={<CompliancePage />} />
+        <Route path="licences" element={<LicencesPage />} />
+        <Route path="renewals" element={<RenewalsPage />} />
+        <Route path="renewals/:id" element={<RenewalDetailPage />} />
+        <Route path="exits/:id" element={<ExitPlanDetailPage />} />
+        <Route path="sourcing" element={<SourcingPage />} />
+        <Route path="sourcing/:id/:tab?" element={<SourcingDetailPage />} />
+        <Route path="platform/reviews" element={<PlatformReviewsPage />} />
         <Route path="platform/support" element={<SupportDesk />} />
         <Route path="*" element={<Navigate to="/app" replace />} />
       </Route>

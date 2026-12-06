@@ -7,12 +7,12 @@ import { fail } from './api';
 
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, ' ');
 
-export type SupplierStatus = 'onboarding' | 'active' | 'conditional' | 'rejected' | 'offboarded';
+export type SupplierStatus = 'onboarding' | 'active' | 'conditional' | 'rejected' | 'offboarded' | 'prospective' | 'exited';
 export type Screening = 'not_run' | 'clear' | 'possible_match' | 'cleared' | 'confirmed_match';
 export interface Supplier {
   id: string; tenant_id: string; name: string; company_number: string | null; vat_number: string | null; domain: string | null;
   supplier_type: string; services: string[]; location: string | null; country: string; risk_tier: 'low' | 'medium' | 'high' | 'critical';
-  personal_data: boolean; status: SupplierStatus; participation: string; relationship_since: string | null; fast_track: boolean;
+  personal_data: boolean; status: SupplierStatus; control_status?: 'normal' | 'monitor' | 'restricted' | 'suspended'; participation: string; relationship_since: string | null; fast_track: boolean;
   screening_status: Screening; screening_note: string | null; screened_at: string | null; decision_note: string | null; decided_at: string | null;
   contact_name: string | null; contact_email: string | null; owner_user: string | null; created_at: string;
 }
@@ -29,7 +29,7 @@ export const SCREENING_LABEL: Record<Screening, string> = {
   not_run: 'Not run', clear: 'Clear', possible_match: 'Possible match', cleared: 'Cleared after review', confirmed_match: 'Confirmed match',
 };
 export const STATUS_TONE: Record<string, 'neutral' | 'good' | 'warn' | 'bad' | 'accent'> = {
-  onboarding: 'accent', active: 'good', conditional: 'warn', rejected: 'bad', offboarded: 'neutral',
+  onboarding: 'accent', active: 'good', conditional: 'warn', rejected: 'bad', offboarded: 'neutral', prospective: 'accent', exited: 'neutral',
   draft: 'neutral', mobilising: 'accent', closed: 'neutral', cancelled: 'bad',
   not_started: 'neutral', in_progress: 'accent', ready: 'good', blocked: 'bad',
   submitted: 'accent', approved: 'good', superseded: 'neutral',

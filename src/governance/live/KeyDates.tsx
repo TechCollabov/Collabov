@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { startRenewal } from './lifecycleApi';
 import { useWorkspace } from '../workspace';
 import { useShell } from '../context';
 import { Btn, Checkbox, Chip, Field, KV, Note, PageHeader, Panel, Tabs } from '../ui';
@@ -71,6 +72,7 @@ export default function KeyDates() {
 
 function KeyDateDetail({ k, onChanged }: { k: KeyDate; onChanged: () => void }) {
   const ws = useWorkspace()!;
+  const navigate = useNavigate();
   const { toast } = useShell();
   const { members, name } = useMembers(ws.workspace.id);
   const act = useAction(toast);
@@ -109,7 +111,11 @@ function KeyDateDetail({ k, onChanged }: { k: KeyDate; onChanged: () => void }) 
           {deciding
             ? <ReasonForm label="What did you decide?" cta="Record decision" placeholder="e.g. Renew for 12 months at the current rate card" onCancel={() => setDeciding(false)}
                           onSubmit={async note => { await decideKeyDate(k.id, note); toast('Decision recorded'); setDeciding(false); onChanged(); }} />
-            : <Btn variant="primary" onClick={() => setDeciding(true)}>Record decision</Btn>}
+            : <div className="flex flex-wrap gap-2">
+                <Btn variant="primary" onClick={() => setDeciding(true)}>Record decision</Btn>
+                {k.agreement_id && ['renewal', 'expiry', 'notice_deadline'].includes(k.date_type ?? '') && ws.hasRole('org_admin', 'vendor_lead', 'contract_manager', 'procurement') &&
+                  <Btn onClick={() => void act.run(async () => { const rid = await startRenewal(k.id); navigate(`/app/renewals/${rid}`); })}>Open renewal brief</Btn>}
+              </div>}
         </>
       )}
 

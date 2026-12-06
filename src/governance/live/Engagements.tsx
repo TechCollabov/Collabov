@@ -20,6 +20,7 @@ import { GovernanceTab, IssuesTab, ServiceLevelsTab, TeamTab } from './Service';
 import { HEALTH_LABEL, HEALTH_TONE, engagementHealth } from './deliveryApi';
 import { ChangesTab, CommitmentsTab, CreditsTab } from './Change';
 import { InvoicesTab } from './Finance';
+import { LifecycleTab } from './Lifecycle';
 
 /** P1.8: engagements across suppliers. */
 export default function Engagements() {
@@ -134,7 +135,7 @@ export function NewEngagement() {
 }
 
 type Tab = 'summary' | 'sow' | 'work-orders' | 'mobilisation' | 'access' | 'work' | 'evidence' | 'acceptance' | 'service-levels' | 'team' | 'governance' | 'issues'
-  | 'commitments' | 'changes' | 'credits' | 'invoices';
+  | 'commitments' | 'changes' | 'credits' | 'invoices' | 'lifecycle';
 
 function engCtx(eng: Engagement): EngCtx {
   return {
@@ -165,7 +166,7 @@ export function EngagementDetail() {
             <div className="mb-3.5 overflow-x-auto">
               <Tabs id="eng-tab" value={tab as Tab} onChange={t => navigate(`/app/engagements/${id}/${t === 'summary' ? '' : t}`)}
                     items={[['summary', 'Summary'], ['sow', 'Scope (SOW)'], ['work-orders', 'Work orders'], ['mobilisation', 'Mobilisation'], ['access', 'Access'],
-                           ['work', 'Work'], ['commitments', 'Commitments'], ['evidence', 'Evidence'], ['acceptance', 'Acceptance'], ['service-levels', 'Service levels'], ['credits', 'Credits'], ['team', 'Team & time'], ['changes', 'Changes'], ['invoices', 'Invoices'], ['governance', 'Governance'], ['issues', 'Exceptions']]} />
+                           ['work', 'Work'], ['commitments', 'Commitments'], ['evidence', 'Evidence'], ['acceptance', 'Acceptance'], ['service-levels', 'Service levels'], ['credits', 'Credits'], ['team', 'Team & time'], ['changes', 'Changes'], ['invoices', 'Invoices'], ['governance', 'Governance'], ['issues', 'Exceptions'], ['lifecycle', 'Lifecycle']]} />
             </div>
             {tab === 'summary' && <Summary eng={eng} reload={e.reload} />}
             {tab === 'sow' && <SowTab eng={eng} />}
@@ -183,6 +184,7 @@ export function EngagementDetail() {
             {tab === 'changes' && <ChangesTab ctx={engCtx(eng)} />}
             {tab === 'credits' && <CreditsTab ctx={engCtx(eng)} />}
             {tab === 'invoices' && <InvoicesTab ctx={engCtx(eng)} />}
+            {tab === 'lifecycle' && <LifecycleTab engagement={eng.id} />}
           </>
         )}
       </Loaded>
