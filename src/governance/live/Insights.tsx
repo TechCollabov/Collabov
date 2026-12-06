@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, Mail } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { gov, useWorkspace } from '../workspace';
 import { Chip, Note, PageHeader, Panel } from '../ui';
 import { cx, inputClass } from '../lib';
@@ -7,6 +7,7 @@ import { fail, fmtDate, useLoad } from './api';
 import { Loaded } from './parts';
 import { cohortBenchmark, mySnapshots } from './moneyApi';
 import { track } from '../../lib/analytics';
+import { ContactSupport } from './Support';
 
 /* In-app help and support, the supplier Improve area (M16-R07) and the
  * launch-metric dashboard for Collabov staff. */
@@ -152,21 +153,7 @@ export function HelpPage() {
           ))}
         </div>
         <aside>
-          <Panel>
-            <h2 className="text-[16px] font-semibold">Contact support</h2>
-            <p className="mt-1 text-[14px] text-gv-fg2">Write any time. We answer 09:00 to 17:30 UK time, Monday to Friday, excluding bank holidays.</p>
-            <a href="mailto:support@collabov.com" onClick={() => track('support_contact_opened', tenant)}
-              className="mt-3 inline-flex items-center gap-2 rounded-[10px] bg-gv-accent px-3 py-2 text-[14px] font-medium text-white">
-              <Mail aria-hidden className="h-4 w-4" /> Email support@collabov.com
-            </a>
-            <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-[13px]">
-              <dt className="font-semibold">Critical</dt><dd className="text-gv-fg2">Service down, data exposed or approvals not working: first reply within 1 business hour.</dd>
-              <dt className="font-semibold">High</dt><dd className="text-gv-fg2">A core feature broken with no workaround: within 4 business hours.</dd>
-              <dt className="font-semibold">Normal</dt><dd className="text-gv-fg2">A problem with a workaround: within 1 business day.</dd>
-              <dt className="font-semibold">Question</dt><dd className="text-gv-fg2">How-to or feedback: within 3 business days.</dd>
-            </dl>
-            <p className="mt-3 text-[13px] text-gv-fg3">Support staff can see your records only if your org admin grants a support session under Settings, Privacy.</p>
-          </Panel>
+          <ContactSupport />
         </aside>
       </div>
     </>

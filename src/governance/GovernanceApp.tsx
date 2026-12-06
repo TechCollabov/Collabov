@@ -35,8 +35,10 @@ import Demands, { DemandDetail, NewDemand } from './live/Demands';
 import CompassPage from './live/Compass';
 import { AiSettings, AskContracts, Connectors } from './live/Integrations';
 import { IdentitySettings, PlatformSsoPage } from './live/Identity';
+import { SupportDeskPage } from './live/Support';
 import Messages, { NewThread, ThreadView } from './live/Messages';
 import Reports from './live/Reports';
+import { LargeScreenOnly } from './ui';
 import { Billing, Privacy, SupportDesk } from './live/Account';
 import { ChangeDetailPage, ChangesPage, CreditsPage } from './live/Change';
 import { DisputeDetailPage, DisputesPage, FinanceExportsPage, InvoiceDetailPage, InvoicesPage, SpendValuePage } from './live/Finance';
@@ -81,6 +83,7 @@ function SupplierApp() {
         <Route path="platform/metrics" element={<PlatformMetricsPage />} />
         <Route path="platform/health" element={<PlatformHealthPage />} />
         <Route path="platform/sso" element={<PlatformSsoPage />} />
+        <Route path="platform/support-desk" element={<SupportDeskPage />} />
         <Route path="platform/verifications" element={<PlatformVerifications />} />
         <Route path="platform/reviews" element={<PlatformReviewsPage />} />
         <Route path="platform/support" element={<SupportDesk />} />
@@ -98,8 +101,8 @@ function LiveApp() {
         <Route index element={<LiveHome />} />
         <Route path="contracts" element={<Navigate to="import" replace />} />
         <Route path="contracts/import" element={<ImportContracts />} />
-        <Route path="contracts/review" element={<ContractReview />} />
-        <Route path="contracts/review/:documentId" element={<ContractReview />} />
+        <Route path="contracts/review" element={<LargeScreenOnly what="review extracted items"><ContractReview /></LargeScreenOnly>} />
+        <Route path="contracts/review/:documentId" element={<LargeScreenOnly what="review extracted items"><ContractReview /></LargeScreenOnly>} />
         <Route path="approvals" element={<LiveApprovals />} />
         <Route path="approvals/:id" element={<LiveApprovals />} />
         <Route path="key-dates" element={<LiveKeyDates />} />
@@ -129,7 +132,7 @@ function LiveApp() {
         <Route path="messages" element={<Messages />} />
         <Route path="messages/new" element={<NewThread />} />
         <Route path="messages/:id" element={<ThreadView />} />
-        <Route path="reports" element={<Reports />} />
+        <Route path="reports" element={<LargeScreenOnly what="build and export reports"><Reports /></LargeScreenOnly>} />
         <Route path="changes" element={<ChangesPage />} />
         <Route path="changes/:id" element={<ChangeDetailPage />} />
         <Route path="credits" element={<CreditsPage />} />
@@ -152,6 +155,7 @@ function LiveApp() {
         <Route path="platform/metrics" element={<PlatformMetricsPage />} />
         <Route path="platform/health" element={<PlatformHealthPage />} />
         <Route path="platform/sso" element={<PlatformSsoPage />} />
+        <Route path="platform/support-desk" element={<SupportDeskPage />} />
         <Route path="platform/reviews" element={<PlatformReviewsPage />} />
         <Route path="platform/support" element={<SupportDesk />} />
         <Route path="*" element={<Navigate to="/app" replace />} />

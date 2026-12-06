@@ -21,6 +21,7 @@ import ResetPasswordPage from './pages/ResetPasswordPage';
 import OAuthConsentPage from './pages/OAuthConsentPage';
 import TermsPage from './pages/TermsPage';
 import PrivacyPage from './pages/PrivacyPage';
+const StatusPage = lazy(() => import('./pages/StatusPage'));
 import IR35GuidancePage from './pages/IR35GuidancePage';
 import PlaceholderPage from './pages/PlaceholderPage';
 import NotFoundPage from './pages/NotFoundPage';
@@ -100,6 +101,7 @@ function AppContent() {
           {/* Legal and information */}
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/status" element={<Suspense fallback={null}><StatusPage /></Suspense>} />
           <Route path="/ir35-guidance" element={<IR35GuidancePage />} />
           <Route path="/ir35" element={<IR35GuidancePage />} />
           <Route path="/data-rights" element={<DataRightsPage />} />

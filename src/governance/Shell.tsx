@@ -13,11 +13,12 @@ import { SUPPLIER_CUSTOMERS } from './data';
 import { Avatar, Epi } from './ui';
 import { gov, useWorkspace } from './workspace';
 import { cx, spring, softSpring } from './lib';
-import { CREATE_LIVE, CREATE_SUPPLIER_LIVE, LIVE_SCREENS, MORE_LIVE, MORE_SUPPLIER_LIVE, NAV_LIVE, NAV_SUPPLIER_LIVE, HEALTH_LEAF, METRICS_LEAF, SSO_LEAF, PLATFORM_LEAF, REVIEWS_LEAF, SUPPLIER_SCREENS, SUPPORT_LEAF } from './live/nav';
+import { CREATE_LIVE, CREATE_SUPPLIER_LIVE, LIVE_SCREENS, MORE_LIVE, MORE_SUPPLIER_LIVE, NAV_LIVE, NAV_SUPPLIER_LIVE, HEALTH_LEAF, METRICS_LEAF, SSO_LEAF, PLATFORM_LEAF, REVIEWS_LEAF, SUPPLIER_SCREENS, SUPPORT_LEAF, DESK_LEAF } from './live/nav';
 import { BillingBanner } from './live/Account';
 import { platformRole, usageState, type Usage } from './live/opsApi';
 import { isPlatformAdmin } from './live/supplierSideApi';
 import { useIdleSignOut } from '../lib/sessionLimits';
+import { rememberScreen } from './live/supportApi';
 import { LiveNotifications } from './live/Notifications';
 import './theme.css';
 
@@ -212,7 +213,7 @@ export default function Shell() {
     return () => { live = false; };
   }, [usageTenant]);
   const liveNav = liveSupplier ? NAV_SUPPLIER_LIVE : NAV_LIVE;
-  const liveMore = [...(liveSupplier ? MORE_SUPPLIER_LIVE : MORE_LIVE), ...(platformStaff ? [PLATFORM_LEAF, REVIEWS_LEAF, METRICS_LEAF, HEALTH_LEAF, SSO_LEAF] : []), ...(supportStaff ? [SUPPORT_LEAF] : [])];
+  const liveMore = [...(liveSupplier ? MORE_SUPPLIER_LIVE : MORE_LIVE), ...(platformStaff ? [PLATFORM_LEAF, REVIEWS_LEAF, METRICS_LEAF, HEALTH_LEAF, SSO_LEAF] : []), ...(supportStaff ? [SUPPORT_LEAF, DESK_LEAF] : [])];
   const liveScreens = liveSupplier ? [...SUPPLIER_SCREENS, ...LIVE_SCREENS.filter(x => x.path.startsWith('/app/platform'))] : LIVE_SCREENS;
   const orgName = ws?.workspace.name ?? 'Halden Group';
   const [accountOpen, setAccountOpen] = useState(false);
@@ -220,6 +221,8 @@ export default function Shell() {
   const [toastMsg, setToastMsg] = useState<{ id: number; text: string } | null>(null);
   const [inspector, setInspector] = useState<InspectorContent | null>(null);
   // Admin roles: signed out after 30 minutes without activity (spec: authentication).
+  // The help page guesses which module a support request is about from the last screen.
+  useEffect(() => { rememberScreen(location.pathname); }, [location.pathname]);
   const adminSession = !!ws && (ws.workspaces.some(w => w.roles.includes('org_admin')) || platformStaff || supportStaff);
   useIdleSignOut(
     adminSession,

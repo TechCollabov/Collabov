@@ -95,6 +95,7 @@ export const LIVE_SCREENS: { path: string; title: string; crumb?: string; hint?:
   { path: '/app/settings/billing', title: 'Plan and billing', crumb: 'Settings' },
   { path: '/app/settings/privacy', title: 'Privacy and support access', crumb: 'Settings' },
   { path: '/app/platform/support', title: 'Support sessions', crumb: 'Collabov staff' },
+  { path: '/app/platform/support-desk', title: 'Support desk and status', crumb: 'Collabov staff' },
   { path: '/app/changes', title: 'Changes' },
   { path: '/app/invoices', title: 'Invoices', crumb: 'Money' },
   { path: '/app/credits', title: 'Service credits', crumb: 'Money' },
@@ -153,6 +154,7 @@ export const PLATFORM_LEAF: LiveLeaf = { to: '/app/platform/verifications', labe
 export const REVIEWS_LEAF: LiveLeaf = { to: '/app/platform/reviews', label: 'Review moderation (Collabov staff)', icon: Star };
 
 export const SUPPORT_LEAF: LiveLeaf = { to: '/app/platform/support', label: 'Support sessions (Collabov staff)', icon: LifeBuoy };
+export const DESK_LEAF: LiveLeaf = { to: '/app/platform/support-desk', label: 'Support desk and status (Collabov staff)', icon: Inbox };
 
 export const METRICS_LEAF: LiveLeaf = { to: '/app/platform/metrics', label: 'Product metrics (Collabov staff)', icon: BarChart3 };
 export const HEALTH_LEAF: LiveLeaf = { to: '/app/platform/health', label: 'Service health (Collabov staff)', icon: Activity };

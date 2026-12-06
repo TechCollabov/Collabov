@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Plus, Trash2 } from 'lucide-react';
 import { useWorkspace } from '../workspace';
 import { useShell } from '../context';
-import { Btn, Checkbox, Chip, Field, KV, Note, PageHeader, Panel, Tabs } from '../ui';
+import { Btn, Checkbox, Chip, Field, KV, LargeScreenOnly, Note, PageHeader, Panel, Tabs } from '../ui';
 import { cx, inputClass, td, textareaClass, th } from '../lib';
 import { listAgreements } from '../contracts/api';
 import { daysFromToday, fmtDate, money, useLoad, useMembers } from './api';
@@ -169,7 +169,7 @@ export function EngagementDetail() {
                            ['work', 'Work'], ['commitments', 'Commitments'], ['evidence', 'Evidence'], ['acceptance', 'Acceptance'], ['service-levels', 'Service levels'], ['credits', 'Credits'], ['team', 'Team & time'], ['changes', 'Changes'], ['invoices', 'Invoices'], ['governance', 'Governance'], ['issues', 'Exceptions'], ['lifecycle', 'Lifecycle']]} />
             </div>
             {tab === 'summary' && <Summary eng={eng} reload={e.reload} />}
-            {tab === 'sow' && <SowTab eng={eng} />}
+            {tab === 'sow' && <LargeScreenOnly what="edit SOW lines"><SowTab eng={eng} /></LargeScreenOnly>}
             {tab === 'work-orders' && <WorkOrdersTab eng={eng} />}
             {tab === 'mobilisation' && <MobilisationTab eng={eng} reload={e.reload} />}
             {tab === 'access' && <AccessTab eng={eng} />}
