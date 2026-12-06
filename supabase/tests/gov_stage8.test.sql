@@ -239,7 +239,7 @@ select test.expect_error($q$insert into gov.invoices (tenant_id, supplier_id, in
   (test.v('tenant'), test.v('sup'), 'NB-1001-COPY', '2027-01-30', 'hash-nb-1001')$q$, 'same file');
 select gov.check_invoice(test.v('inv'));
 select test.ok((select result = 'exception' and c ->> 'status' = 'fail' and (c ->> 'variance')::numeric = 300.00 and c ->> 'citation' = 'Cloud engineer, page 12'
-                       and c ->> 'rule_version' = 'v1'
+                       and c ->> 'rule_version' = 'v2'
                 from gov.invoice_lines l, jsonb_array_elements(l.checks) c where l.invoice_id = test.v('inv') and l.line_no = 1 and c ->> 'check' = 'rate'),
   'test 1: 10 days at £680 against a £650 rate line fails the rate check by £300.00, citing the rate line');
 select test.ok((select result = 'exception' and (c ->> 'variance')::numeric = 2000

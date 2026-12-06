@@ -70,6 +70,37 @@ export async function supplierEngagements(tenant: string): Promise<SharedEngagem
   if (error) fail(error);
   return (data ?? []) as SharedEngagement[];
 }
+/** One customer at a time (supplier-side tests 1 and 7). */
+export type SupplierHomeKind = 'managed_services' | 'project' | 'resource' | 'general';
+export interface SupplierHomeData {
+  customer: { tenant: string; name: string };
+  home: SupplierHomeKind;
+  engagement_types: string[];
+  engagements: { id: string; ref: string; title: string; type: string; status: string }[];
+  exceptions: { id: string; ref: string; title: string; due: string | null; engagement: string; severity: string }[];
+  evidence_due: { id: string; description: string; due: string; engagement: string }[];
+  reports_due: { engagement: string; title: string; period: string; due: string }[];
+  milestones: { engagement: string; ref: string; title: string; due: string | null; status: string }[];
+  rejections: { id: string; engagement: string; reason: string | null; resubmit_by: string | null; decided_at: string }[];
+  acceptance_pending: { id: string; engagement: string; deemed_on: string | null }[];
+  timesheets_due: { id: string; period_start: string; status: string; engagement: string }[];
+  onboarding_requests: { code: string; title: string; detail: string; due: string | null; status: string }[];
+}
+export async function supplierHome(tenant: string, customer: string): Promise<SupplierHomeData> {
+  const { data, error } = await gov.rpc('supplier_home', { p_tenant: tenant, p_customer: customer });
+  if (error) fail(error);
+  return data as SupplierHomeData;
+}
+
+/** The customer a supplier is looking at, kept per workspace in this browser. */
+const customerKey = (tenant: string) => `gv.supplierCustomer.${tenant}`;
+export function readSupplierCustomer(tenant: string): string | null {
+  try { return localStorage.getItem(customerKey(tenant)); } catch { return null; }
+}
+export function writeSupplierCustomer(tenant: string, customer: string) {
+  try { localStorage.setItem(customerKey(tenant), customer); } catch { /* this visit only */ }
+}
+
 export async function supplierAcceptWorkOrder(id: string) {
   const { error } = await gov.rpc('supplier_accept_work_order', { p_order: id });
   if (error) fail(error);

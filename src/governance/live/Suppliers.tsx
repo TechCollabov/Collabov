@@ -9,7 +9,7 @@ import { cx, inputClass } from '../lib';
 import { fmtDate, useLoad, useMembers } from './api';
 import {
   SCREENING_LABEL, STATUS_TONE, cap, SUPPLIER_TYPE, addOnboardingItem, addSupplier, decideOnboarding, findDuplicates, getSupplier,
-  listEngagements, listSuppliers, recordScreening, updateOnboardingItem, type OnboardingItem, type Screening, type Supplier,
+  listEngagements, listSuppliers, recordScreening, reviewAiTraining, setAiTrainingUse, updateOnboardingItem, type OnboardingItem, type Screening, type Supplier,
 } from './suppliersApi';
 import { ErrorLine, Loaded, MemberSelect, ReasonForm, useAction } from './parts';
 import { inviteSupplier, latestSupplierInvitation, revokeSupplierInvitation, supplierInvitationLink } from './supplierSideApi';
@@ -183,6 +183,7 @@ export function SupplierDetail() {
   const [deciding, setDeciding] = useState<'approved' | 'conditional' | 'rejected' | null>(null);
   const [adding, setAdding] = useState(false);
   const isRC = ws.hasRole('risk_compliance', 'org_admin');
+  const [aiReview, setAiReview] = useState(false);
   const canDecide = ws.hasRole('vendor_lead', 'org_admin');
   const canEdit = ws.hasRole('org_admin', 'vendor_lead', 'procurement', 'contract_manager', 'engagement_owner', 'risk_compliance');
   const reload = () => { void d.reload(); void engagements.reload(); };
@@ -248,6 +249,26 @@ export function SupplierDetail() {
                       </div>
                     )}
                   </Panel>
+                  {s.supplier_type === 'ai_provider' && (
+                    <Panel>
+                      <h2 className="mb-2 text-[15.5px] font-semibold">AI provider: training on your data</h2>
+                      <Field label="Does the provider use customer data to train its models?">
+                        <select className={inputClass} disabled={!canEdit || act.busy} value={s.ai_training_use ?? ''}
+                                onChange={e => void act.run(() => setAiTrainingUse(s.id, (e.target.value || null) as 'yes' | 'no' | 'unknown' | null), 'Answer recorded').then(ok => { if (ok) void reload(); })}>
+                          <option value="">Not answered</option><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Unknown</option>
+                        </select>
+                      </Field>
+                      {s.ai_training_use === 'yes' && (s.ai_training_reviewed_at
+                        ? <p className="mt-2 text-[14px] text-gv-fg2">Reviewed by risk and compliance on {fmtDate(s.ai_training_reviewed_at)}: {s.ai_training_review_note}</p>
+                        : <Note tone="warn" icon="warn" className="mt-2">Risk and compliance must review this before the supplier can be active.</Note>)}
+                      {s.ai_training_use === 'yes' && !s.ai_training_reviewed_at && ws.hasRole('risk_compliance') && (
+                        aiReview
+                          ? <div className="mt-2"><ReasonForm label="Outcome of the review (e.g. opt-out signed, data excluded)" cta="Record review" onCancel={() => setAiReview(false)}
+                                                              onSubmit={async note => { await reviewAiTraining(s.id, note); setAiReview(false); toast('Review recorded'); reload(); }} /></div>
+                          : <Btn size="sm" className="mt-2" onClick={() => setAiReview(true)}>Record the review</Btn>
+                      )}
+                    </Panel>
+                  )}
                   <Panel>
                     <h2 className="mb-2 text-[15.5px] font-semibold">Details</h2>
                     <KV rows={[

@@ -15,6 +15,7 @@ export interface Supplier {
   personal_data: boolean; status: SupplierStatus; control_status?: 'normal' | 'monitor' | 'restricted' | 'suspended'; participation: string; relationship_since: string | null; fast_track: boolean;
   screening_status: Screening; screening_note: string | null; screened_at: string | null; decision_note: string | null; decided_at: string | null;
   contact_name: string | null; contact_email: string | null; owner_user: string | null; created_at: string;
+  ai_training_use?: 'yes' | 'no' | 'unknown' | null; ai_training_reviewed_at?: string | null; ai_training_review_note?: string | null;
 }
 export interface OnboardingItem {
   id: string; supplier_id: string; code: string | null; title: string; detail: string; mandatory: boolean; due_date: string | null;
@@ -35,7 +36,7 @@ export const STATUS_TONE: Record<string, 'neutral' | 'good' | 'warn' | 'bad' | '
   submitted: 'accent', approved: 'good', superseded: 'neutral',
 };
 
-const SUPPLIER_COLS = 'id, tenant_id, name, company_number, vat_number, domain, supplier_type, services, location, country, risk_tier, personal_data, status, control_status, participation, relationship_since, fast_track, screening_status, screening_note, screened_at, decision_note, decided_at, contact_name, contact_email, owner_user, created_at';
+const SUPPLIER_COLS = 'id, tenant_id, name, company_number, vat_number, domain, supplier_type, services, location, country, risk_tier, personal_data, status, control_status, participation, relationship_since, fast_track, screening_status, screening_note, screened_at, decision_note, decided_at, contact_name, contact_email, owner_user, created_at, ai_training_use, ai_training_reviewed_at, ai_training_review_note';
 
 export async function listSuppliers(tenant: string): Promise<Supplier[]> {
   const { data, error } = await gov.from('suppliers').select(SUPPLIER_COLS).eq('tenant_id', tenant).order('name').limit(500);
@@ -96,13 +97,13 @@ export interface Engagement {
   owner_user: string | null; status: 'draft' | 'mobilising' | 'active' | 'closed' | 'cancelled';
   readiness: 'not_started' | 'in_progress' | 'ready' | 'blocked'; readiness_reason: string | null; existing: boolean;
   no_contract_ack_at: string | null; start_date: string | null; end_date: string | null; go_live_date: string | null; currency: string;
-  created_at: string; shared_with_supplier: boolean; deemed_acceptance_days?: number | null; deemed_confirmed_at?: string | null; supplier?: { name: string; status: SupplierStatus; participation: string } | null;
+  created_at: string; shared_with_supplier: boolean; personal_data?: boolean; deemed_acceptance_days?: number | null; deemed_confirmed_at?: string | null; supplier?: { name: string; status: SupplierStatus; participation: string } | null;
 }
 export const ENGAGEMENT_TYPE: Record<string, string> = {
   managed_service: 'Managed service', project: 'Project', staff_augmentation: 'Staff augmentation', saas: 'Software subscription',
   consultancy: 'Consultancy', other: 'Other',
 };
-const ENG_COLS = 'id, tenant_id, ref, title, supplier_id, agreement_id, engagement_type, owner_user, status, readiness, readiness_reason, existing, no_contract_ack_at, start_date, end_date, go_live_date, currency, created_at, shared_with_supplier, deemed_acceptance_days, deemed_confirmed_at, supplier:suppliers(name, status, participation)';
+const ENG_COLS = 'id, tenant_id, ref, title, supplier_id, agreement_id, engagement_type, owner_user, status, readiness, readiness_reason, existing, no_contract_ack_at, start_date, end_date, go_live_date, currency, created_at, shared_with_supplier, personal_data, deemed_acceptance_days, deemed_confirmed_at, supplier:suppliers(name, status, participation)';
 
 export async function listEngagements(tenant: string, supplier?: string): Promise<Engagement[]> {
   let q = gov.from('engagements').select(ENG_COLS).eq('tenant_id', tenant);
@@ -121,7 +122,7 @@ export async function addEngagement(tenant: string, e: { title: string; supplier
   if (error) fail(error);
   return data as unknown as Engagement;
 }
-export async function updateEngagement(id: string, p: Partial<Pick<Engagement, 'title' | 'owner_user' | 'start_date' | 'end_date' | 'go_live_date' | 'agreement_id'>>) {
+export async function updateEngagement(id: string, p: Partial<Pick<Engagement, 'title' | 'owner_user' | 'start_date' | 'end_date' | 'go_live_date' | 'agreement_id' | 'personal_data'>>) {
   const { error } = await gov.from('engagements').update(p).eq('id', id);
   if (error) fail(error);
 }
@@ -241,5 +242,15 @@ export async function addAccess(tenant: string, a: { engagement_id: string; pers
 }
 export async function setAccessStatus(id: string, status: string) {
   const { error } = await gov.from('access_grants').update({ status }).eq('id', id);
+  if (error) fail(error);
+}
+
+/** Supplier-side test 6: the DDQ answer on training use, and the RC review. */
+export async function setAiTrainingUse(id: string, answer: 'yes' | 'no' | 'unknown' | null) {
+  const { error } = await gov.from('suppliers').update({ ai_training_use: answer }).eq('id', id);
+  if (error) fail(error);
+}
+export async function reviewAiTraining(id: string, note: string) {
+  const { error } = await gov.rpc('review_ai_training', { p_supplier: id, p_note: note });
   if (error) fail(error);
 }

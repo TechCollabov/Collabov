@@ -224,6 +224,14 @@ function Summary({ eng, reload }: { eng: Engagement; reload: () => void }) {
           </Note>
         )}
         {eng.existing && <Note tone="good" icon="info">Recorded as an existing engagement already in delivery.</Note>}
+        {canManage && (
+          <Note tone={eng.personal_data ? 'accent' : 'neutral'} icon="info">
+            {eng.personal_data ? 'Involves personal data: the supplier is asked for a data processing agreement and its sub-processor list.' : 'No personal data recorded for this engagement.'}{' '}
+            <button type="button" className="font-semibold underline" onClick={() => void act.run(() => updateEngagement(eng.id, { personal_data: !eng.personal_data }), 'Saved').then(ok => { if (ok) void reload(); })}>
+              {eng.personal_data ? 'It does not involve personal data' : 'It involves personal data'}
+            </button>
+          </Note>
+        )}
         {eng.supplier?.participation === 'full_account' && canManage && (
           <Note tone={eng.shared_with_supplier ? 'accent' : 'neutral'} icon="info">
             {eng.shared_with_supplier ? 'Shared with the supplier: they see its agreed scope, issued work orders and their own actions.' : 'Not shared with the supplier.'}{' '}

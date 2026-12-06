@@ -120,6 +120,14 @@ export interface Acceptance {
 }
 export const listAcceptance = (engagement: string) =>
   rows<Acceptance>(gov.from('acceptance_submissions').select('*').eq('engagement_id', engagement).order('created_at', { ascending: false }));
+/** The customer's own note on a decision; never shared with the supplier (supplier-side test 4). */
+export interface InternalNote { id: string; submission_id: string; note: string; created_by: string; created_at: string }
+export const listInternalNotes = (submissions: string[]) => submissions.length === 0 ? Promise.resolve([] as InternalNote[])
+  : rows<InternalNote>(gov.from('acceptance_internal_notes').select('*').in('submission_id', submissions).order('created_at'));
+export const addInternalNote = async (submission: string, note: string) => {
+  const { error } = await gov.from('acceptance_internal_notes').insert({ submission_id: submission, note });
+  if (error) fail(error);
+};
 export const submitAcceptance = (line: string, note: string | null) => rpc<string>('submit_acceptance', { p_line: line, p_note: note });
 export const decideAcceptance = (id: string, decision: 'accepted' | 'conditionally_accepted' | 'rejected', note: string | null, conditions?: string | null, due?: string | null) =>
   rpc('decide_acceptance', { p_submission: id, p_decision: decision, p_note: note, p_conditions: conditions ?? null, p_condition_due: due ?? null });
@@ -157,6 +165,10 @@ export const listReports = (engagement: string) =>
 export interface ReportRow { metric_key: string; value?: number | null; numerator?: number | null; denominator?: number | null; exclusions?: Record<string, number>; period_start?: string; period_end?: string }
 export const submitReport = (engagement: string, period: string, rowsIn: ReportRow[]) =>
   rpc<string>('submit_service_report', { p_engagement: engagement, p_period: period, p_rows: rowsIn, p_document: null });
+export interface ReportIssue { row: number | null; metric_key?: string; field?: string; message: string }
+/** Row-level check before anything is stored (supplier-side test 2). */
+export const validateReport = (engagement: string, period: string, rowsIn: ReportRow[]) =>
+  rpc<{ errors: ReportIssue[]; warnings: ReportIssue[] }>('validate_service_report', { p_engagement: engagement, p_period: period, p_rows: rowsIn });
 export const resolveDispute = (report: string, note: string) => rpc('resolve_report_dispute', { p_report: report, p_note: note });
 export const recalculate = (engagement: string, period: string) => rpc<number>('recalculate_sla', { p_engagement: engagement, p_period: period });
 
