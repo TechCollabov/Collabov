@@ -35,7 +35,7 @@ export const STATUS_TONE: Record<string, 'neutral' | 'good' | 'warn' | 'bad' | '
   submitted: 'accent', approved: 'good', superseded: 'neutral',
 };
 
-const SUPPLIER_COLS = 'id, tenant_id, name, company_number, vat_number, domain, supplier_type, services, location, country, risk_tier, personal_data, status, participation, relationship_since, fast_track, screening_status, screening_note, screened_at, decision_note, decided_at, contact_name, contact_email, owner_user, created_at';
+const SUPPLIER_COLS = 'id, tenant_id, name, company_number, vat_number, domain, supplier_type, services, location, country, risk_tier, personal_data, status, control_status, participation, relationship_since, fast_track, screening_status, screening_note, screened_at, decision_note, decided_at, contact_name, contact_email, owner_user, created_at';
 
 export async function listSuppliers(tenant: string): Promise<Supplier[]> {
   const { data, error } = await gov.from('suppliers').select(SUPPLIER_COLS).eq('tenant_id', tenant).order('name').limit(500);

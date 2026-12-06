@@ -368,7 +368,7 @@ function AccessGrants({ engagement, reload }: { engagement: string; reload: () =
 
 /* ------------------- Engagement lifecycle tab (P2.10, P2.12) -------------- */
 
-interface EngLifecycle { id: string; tenant_id: string; status: string; start_date: string | null; go_live_date: string | null; hypercare_business_days: number | null; hypercare_started_on: string | null; hypercare_status: string | null; agreement_id: string | null }
+interface EngLifecycle { id: string; tenant_id: string; status: string; start_date: string | null; go_live_date: string | null; hypercare_business_days: number | null; hypercare_started_on: string | null; hypercare_status: string | null; agreement_id: string | null; supplier: { supplier_tenant_id: string | null } | null }
 
 export function LifecycleTab({ engagement }: { engagement: string }) {
   const ws = useWorkspace()!;
@@ -376,10 +376,10 @@ export function LifecycleTab({ engagement }: { engagement: string }) {
   const { toast } = useShell();
   const act = useAction(toast);
   const data = useLoad(async () => {
-    const { data: e, error } = await gov.from('engagements').select('id, tenant_id, status, start_date, go_live_date, hypercare_business_days, hypercare_started_on, hypercare_status, agreement_id').eq('id', engagement).maybeSingle();
+    const { data: e, error } = await gov.from('engagements').select('id, tenant_id, status, start_date, go_live_date, hypercare_business_days, hypercare_started_on, hypercare_status, agreement_id, supplier:suppliers(supplier_tenant_id)').eq('id', engagement).maybeSingle();
     if (error) throw new Error(error.message);
     const [plans, reviews] = await Promise.all([listExitPlans(ws.workspace.id).then(l => l.filter(p => p.engagement_id === engagement)), listReviewsWritten(ws.workspace.id, engagement)]);
-    return { e: e as EngLifecycle, plans, reviews };
+    return { e: e as unknown as EngLifecycle, plans, reviews };
   }, [engagement]);
   const [ask, setAsk] = useState<null | 'hypercare' | 'exit' | 'terminate' | 'review'>(null);
   const [days, setDays] = useState('10');
@@ -426,8 +426,9 @@ export function LifecycleTab({ engagement }: { engagement: string }) {
           <Panel>
             <div className="mb-2 flex items-center gap-2">
               <h2 className="flex-1 text-[15.5px] font-semibold">Review this supplier</h2>
-              {!reviews.some(r => r.author_user === ws.userId) && <Btn size="sm" onClick={() => setAsk('review')}>Write a review</Btn>}
+              {e.supplier?.supplier_tenant_id && !reviews.some(r => r.author_user === ws.userId) && <Btn size="sm" onClick={() => setAsk('review')}>Write a review</Btn>}
             </div>
+            {!e.supplier?.supplier_tenant_id && <p className="mb-2 text-[14px] text-gv-fg2">This supplier does not have a Collabov account yet, so it cannot be reviewed. Invite them from the supplier page.</p>}
             <p className="mb-2 text-[13.5px] text-gv-fg3">Reviews are moderated by Collabov within 5 business days. Only your first name is shown, and only if the supplier has agreed to show reviews.</p>
             {reviews.map(r => (
               <div key={r.id} className="mb-2 rounded-xl bg-gv-sunk p-2.5 text-[14px]">
