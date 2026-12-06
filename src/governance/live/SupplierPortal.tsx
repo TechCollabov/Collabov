@@ -4,6 +4,7 @@ import { Briefcase, Copy, Plus, Send, ShieldCheck, Trash2 } from 'lucide-react';
 import { useWorkspace } from '../workspace';
 import { useShell } from '../context';
 import { Btn, Checkbox, Chip, Field, KV, Note, PageHeader, Panel, Tabs } from '../ui';
+import { SetupChecklist } from './Onboarding';
 import { AcceptanceTab, EvidenceTab, WorkTab, type EngCtx } from './Delivery';
 import { IssuesTab, ServiceLevelsTab, SupplierMeetingsTab, TeamTab } from './Service';
 import { cx, inputClass, td, th } from '../lib';
@@ -71,6 +72,7 @@ export function SupplierHome() {
           const open = byoc.filter(b => b.status === 'sent');
           return (
             <div className="flex flex-col gap-3.5">
+              <SetupChecklist />
               {!badge && <Note tone="accent" icon="info">Complete your profile and send a verification document so customers can see who you are. <Link className="font-semibold underline" to="/app/profile">Profile and verification</Link></Note>}
               {badge === 'Verification expired' && <Note tone="warn" icon="warn">Your verification has expired. <Link className="font-semibold underline" to="/app/profile">Send a current document</Link></Note>}
               <div className="grid gap-3 sm:grid-cols-3">

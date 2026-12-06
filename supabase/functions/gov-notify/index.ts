@@ -4,7 +4,7 @@
 //
 //   POST /functions/v1/gov-notify      (no body; safe to call repeatedly)
 //
-// Picks up to 50 unsent emails with fewer than 5 attempts, sends each through
+// First queues any onboarding emails that have fallen due, then picks up to 50 unsent emails with fewer than 5 attempts, sends each through
 // Resend, and records sent_at or the error. Without RESEND_API_KEY it sends
 // nothing and reports how many are waiting.
 //
@@ -30,6 +30,12 @@ function render(m: Mail, site: string) {
 }
 
 Deno.serve(async () => {
+  // Onboarding emails that have fallen due (idempotent; see stage 10i).
+  try {
+    await sql`select gov.queue_onboarding_emails()`
+  } catch (e) {
+    console.error('queue_onboarding_emails failed', e)
+  }
   const key = Deno.env.get('RESEND_API_KEY')
   if (!key) {
     const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from gov.email_outbox where sent_at is null and attempts < 5`
