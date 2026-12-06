@@ -1,5 +1,5 @@
 import {
-  Home, FileText, Building2, Briefcase, Search, ShieldCheck, Send, BadgeCheck, CheckSquare, Calendar, AlertTriangle, ShieldAlert, Users, Settings, Upload, UserPlus, Gauge, Lightbulb, Compass, MessageSquareText, Plug, Sparkles, MessagesSquare, FileBarChart, CreditCard, Lock, LifeBuoy, Receipt, GitPullRequestArrow, PiggyBank, Scale, FileSpreadsheet, BadgePercent, Wallet, Siren, ClipboardCheck, KeyRound, RefreshCcw, Gavel, Star, Inbox,
+  Home, FileText, Building2, Briefcase, Search, ShieldCheck, Send, BadgeCheck, CheckSquare, Calendar, AlertTriangle, ShieldAlert, Users, Settings, Upload, UserPlus, Gauge, Lightbulb, Compass, MessageSquareText, Plug, Sparkles, MessagesSquare, FileBarChart, CreditCard, Lock, LifeBuoy, Receipt, GitPullRequestArrow, PiggyBank, Scale, FileSpreadsheet, BadgePercent, Wallet, Siren, ClipboardCheck, KeyRound, RefreshCcw, Gavel, Star, Inbox, HelpCircle, TrendingUp, BarChart3,
 } from 'lucide-react';
 
 /* Navigation for a real workspace. It lists only screens backed by the
@@ -51,6 +51,7 @@ export const MORE_LIVE: LiveLeaf[] = [
   { to: '/app/settings/ai', label: 'AI', icon: Sparkles },
   { to: '/app/settings/billing', label: 'Plan and billing', icon: CreditCard },
   { to: '/app/settings/privacy', label: 'Privacy and support access', icon: Lock },
+  { to: '/app/help', label: 'Help and support', icon: HelpCircle },
 ];
 
 export const CREATE_LIVE: { to: string; label: string; hint: string; icon: typeof Home }[] = [
@@ -104,6 +105,8 @@ export const LIVE_SCREENS: { path: string; title: string; crumb?: string; hint?:
   { path: '/app/renewals', title: 'Renewals and exits' },
   { path: '/app/sourcing', title: 'Sourcing' },
   { path: '/app/platform/reviews', title: 'Review moderation', crumb: 'Collabov staff' },
+  { path: '/app/platform/metrics', title: 'Product metrics', crumb: 'Collabov staff' },
+  { path: '/app/help', title: 'Help and support' },
 ];
 
 /* A supplier organisation's workspace. */
@@ -114,10 +117,12 @@ export const NAV_SUPPLIER_LIVE: LiveEntry[] = [
   { to: '/app/messages', label: 'Messages', icon: MessagesSquare, match: '/app/messages' },
   { to: '/app/profile', label: 'Profile and verification', icon: BadgeCheck },
   { to: '/app/reputation', label: 'Reviews and grade', icon: Star },
+  { to: '/app/improve', label: 'Improve', icon: TrendingUp },
 ];
 export const MORE_SUPPLIER_LIVE: LiveLeaf[] = [
   { to: '/app/settings/people', label: 'People and roles', icon: Users },
   { to: '/app/settings/billing', label: 'Plan and billing', icon: CreditCard },
+  { to: '/app/help', label: 'Help and support', icon: HelpCircle },
 ];
 export const CREATE_SUPPLIER_LIVE: { to: string; label: string; hint: string; icon: typeof Home }[] = [
   { to: '/app/customers/byoc/new', label: 'Bring a customer', hint: 'Prepare the engagement; they accept section by section', icon: Send },
@@ -134,6 +139,8 @@ export const SUPPLIER_SCREENS: { path: string; title: string; crumb?: string; hi
   { path: '/app/messages', title: 'Messages' },
   { path: '/app/messages/new', title: 'New message', crumb: 'Messages' },
   { path: '/app/settings/billing', title: 'Plan and billing', crumb: 'Settings' },
+  { path: '/app/improve', title: 'Improve' },
+  { path: '/app/help', title: 'Help and support' },
 ];
 
 /** Collabov staff only. */
@@ -142,3 +149,5 @@ export const PLATFORM_LEAF: LiveLeaf = { to: '/app/platform/verifications', labe
 export const REVIEWS_LEAF: LiveLeaf = { to: '/app/platform/reviews', label: 'Review moderation (Collabov staff)', icon: Star };
 
 export const SUPPORT_LEAF: LiveLeaf = { to: '/app/platform/support', label: 'Support sessions (Collabov staff)', icon: LifeBuoy };
+
+export const METRICS_LEAF: LiveLeaf = { to: '/app/platform/metrics', label: 'Product metrics (Collabov staff)', icon: BarChart3 };
