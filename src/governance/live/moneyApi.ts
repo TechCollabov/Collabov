@@ -156,7 +156,7 @@ export type LineResult = 'matched' | 'exception' | 'insufficient_evidence' | 'ou
 export interface Invoice {
   id: string; tenant_id: string; ref: string; supplier_id: string; engagement_id: string | null; invoice_number: string; invoice_date: string;
   due_date: string | null; currency: string; net_total: number | null; tax_total: number | null; gross_total: number | null; po_number: string | null;
-  credit_note: boolean; credits_invoice_id: string | null; supersedes_id: string | null; source: string; submitted_side: 'customer' | 'supplier';
+  credit_note: boolean; credits_invoice_id: string | null; supersedes_id: string | null; source: string; submitted_side: 'customer' | 'supplier'; risk_review?: 'pending' | 'cleared' | null;
   status: InvoiceStatus; payment_status: 'unpaid' | 'scheduled' | 'paid' | 'part_paid'; paid_on: string | null; business_unit: string | null;
   created_by: string | null; created_at: string;
   supplier?: { name: string } | null; engagement?: { ref: string | null; title: string; currency: string } | null;

@@ -21,6 +21,7 @@ import {
   type Dispute, type DisputeStage, type DisputeStatus, type ExportLayout, type Invoice, type InvoiceLine, type NewInvoiceLine, type SpendGroup, type ValueKind,
 } from './moneyApi';
 import { ErrorLine, Loaded, ReasonForm, useAction } from './parts';
+import { clearInvoiceRiskReview } from './lifecycleApi';
 
 /* P2.4 invoices and finance handoff, P2.5 spend and value, P2.6 disputes. */
 
@@ -208,6 +209,13 @@ export function InvoiceDetailPage() {
               </div>
               <ErrorLine error={act.error} />
             </Panel>
+            {inv.risk_review === 'pending' && (
+              <Panel>
+                <Note tone="bad" icon="warn">The supplier is restricted after an incident, so no line can be approved until risk and compliance clears this invoice.</Note>
+                {ws.hasRole('risk_compliance') && <div className="mt-2"><ReasonForm label="Why this invoice can proceed" cta="Clear risk review" onCancel={() => undefined}
+                  onSubmit={r => act.run(() => clearInvoiceRiskReview(inv.id, r), 'Risk review cleared').then(ok => { if (ok) void data.reload(); })} /></div>}
+              </Panel>
+            )}
             {inv.created_by === ws.userId && <Note icon="shield">You added this invoice, so someone else decides its lines.</Note>}
             {lines.map(l => <InvoiceLineCard key={l.id} l={l} inv={inv} canDecide={decider && inv.created_by !== ws.userId && inv.status !== 'superseded'} reload={data.reload} />)}
           </div>

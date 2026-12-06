@@ -220,7 +220,7 @@ export const BAND_TONE: Record<Band, 'neutral' | 'warn' | 'bad'> = { low: 'neutr
 export interface Risk {
   id: string; tenant_id: string; ref: string; supplier_id: string | null; engagement_id: string | null; title: string; description: string;
   likelihood: number | null; impact: number | null; score: number | null; band: Band; owner_user: string | null; mitigation: string; review_date: string;
-  status: 'open' | 'closed'; source_event_id: string | null; created_at: string;
+  status: 'open' | 'accepted' | 'closed'; source_event_id: string | null; created_at: string;
   supplier?: { name: string } | null; engagement?: { ref: string; title: string } | null;
 }
 export const listRisks = (tenant: string, filter: { engagement?: string; supplier?: string } = {}) => {

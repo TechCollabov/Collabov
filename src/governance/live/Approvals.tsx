@@ -93,6 +93,7 @@ function ApprovalDetail({ id, onChanged }: { id: string; onChanged: () => void }
               ['Requested by', `${name(a.requested_by)} · ${fmtDate(a.created_at)}`],
               ['Due', a.due_at ? fmtDateTime(a.due_at) : '—'],
             ]} />
+            {recordLink(a.entity, a.entity_id) && <Link className="self-start text-[14px] text-gv-accent hover:underline" to={recordLink(a.entity, a.entity_id)!}>Open the record →</Link>}
             <div className="rounded-xl bg-gv-sunk px-4 py-3.5">
               <div className="mb-2 text-[13px] font-semibold uppercase tracking-[0.04em] text-gv-fg3">Exact request</div>
               <KV rows={Object.entries(a.payload ?? {}).filter(([k, v]) => !(k === 'lines' && Array.isArray(v))).map(([k, v]) => [k.replace(/_/g, ' '), k === 'total' && typeof v === 'number' ? money(v) : typeof v === 'object' ? JSON.stringify(v) : String(v)])} />
@@ -156,4 +157,18 @@ function PayloadLines({ lines }: { lines: PayloadLine[] }) {
       </table>
     </div>
   );
+}
+
+/** Where the record behind an approval lives. */
+function recordLink(entity: string | null, id: string | null): string | null {
+  if (!entity || !id) return null;
+  const paths: Record<string, string> = {
+    change_request: '/app/changes/', change_signature: '/app/changes/', credit_claim: '/app/credits', demand: '/app/demands/', dispute_step: '/app/disputes/',
+    exception_notice: '/app/exceptions/', exception_waiver: '/app/exceptions/', incident_decision: '/app/incidents/', incident_reversal: '/app/incidents/',
+    renewal: '/app/renewals/', rfx_publish: '/app/sourcing/', single_response: '/app/sourcing/', shortlist: '/app/sourcing/', award: '/app/sourcing/',
+    risk_acceptance: '/app/risks',
+  };
+  const base = paths[entity];
+  if (!base) return null;
+  return base.endsWith('/') ? base + id : base;
 }

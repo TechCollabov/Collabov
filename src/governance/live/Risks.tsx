@@ -6,6 +6,7 @@ import { Btn, Chip, Field, Note, PageHeader, Panel, Tabs } from '../ui';
 import { cx, inputClass, td, textareaClass, th } from '../lib';
 import { fmtDate, useLoad, useMembers } from './api';
 import { listEngagements, listSuppliers } from './suppliersApi';
+import { requestRiskAcceptance } from './lifecycleApi';
 import {
   BAND_TONE, EVENT_TYPE, bandOf, decideSupplierEvent, listRisks, listSupplierEvents, recordSupplierEvent, saveRisk,
   type Band, type Risk, type SupplierEvent,
@@ -36,7 +37,7 @@ function Register({ tenant }: { tenant: string }) {
   const [edit, setEdit] = useState<Risk | 'new' | null>(null);
   const [showClosed, setShowClosed] = useState(false);
   const canEdit = ws.hasRole('risk_compliance', 'vendor_lead', 'engagement_owner', 'org_admin');
-  const list = (risks.data ?? []).filter(r => showClosed || r.status === 'open');
+  const list = (risks.data ?? []).filter(r => showClosed || r.status !== 'closed');
   return (
     <div className="grid gap-3.5 xl:grid-cols-[minmax(0,1fr)_400px]">
       <Panel pad={false}>
@@ -56,7 +57,7 @@ function Register({ tenant }: { tenant: string }) {
                     return (
                       <tr key={r.id} className={cx('cursor-pointer hover:bg-gv-sunk', r.status === 'closed' && 'opacity-60')} onClick={() => setEdit(r)}>
                         <td className={cx(td, 'whitespace-nowrap')}>{r.ref}</td>
-                        <td className={td}><b>{r.title}</b><span className="block text-[13px] text-gv-fg3">{r.supplier?.name}{r.engagement ? ` · ${r.engagement.ref}` : ''}</span></td>
+                        <td className={td}><b>{r.title}</b>{r.status === 'accepted' && <> <Chip tone="accent">Accepted</Chip></>}<span className="block text-[13px] text-gv-fg3">{r.supplier?.name}{r.engagement ? ` · ${r.engagement.ref}` : ''}</span></td>
                         <td className={td}><Chip tone={BAND_TONE[r.band]}>{r.score ?? '—'} · {BAND_LABEL[r.band]}</Chip></td>
                         <td className={td}>{r.owner_user ? name(r.owner_user) : <span className="text-gv-bad">none</span>}</td>
                         <td className={cx(td, overdue && 'text-gv-bad')}>{fmtDate(r.review_date)}{overdue ? ' · overdue' : ''}</td>
@@ -72,6 +73,27 @@ function Register({ tenant }: { tenant: string }) {
       {edit && <RiskForm key={edit === 'new' ? 'new' : edit.id} tenant={tenant} risk={edit === 'new' ? null : edit} canEdit={canEdit}
                          onDone={() => { setEdit(null); void risks.reload(); }} onCancel={() => setEdit(null)} />}
     </div>
+  );
+}
+
+function AcceptRisk({ risk, onDone }: { risk: Risk; onDone: () => void }) {
+  const { toast } = useShell();
+  const act = useAction(toast);
+  const [open, setOpen] = useState(false);
+  const [f, setF] = useState({ rationale: '', band: 'moderate', review: '' });
+  if (!open) return <div className="mt-3 flex justify-end"><Btn size="sm" onClick={() => setOpen(true)}>Accept this risk</Btn></div>;
+  return (
+    <form className="mt-3 flex flex-col gap-2 rounded-xl bg-gv-sunk p-3" onSubmit={e => { e.preventDefault(); void act.run(() => requestRiskAcceptance(risk.id, f.rationale, f.band, f.review), 'Acceptance awaiting approval').then(ok => { if (ok) onDone(); }); }}>
+      <b className="text-[14px]">Accept the remaining risk</b>
+      <p className="text-[13px] text-gv-fg3">Needs approval from risk and compliance, plus a vendor lead for a high or critical residual risk. Review within 12 months.</p>
+      <Field label="Why it is acceptable"><textarea className={textareaClass} rows={2} required minLength={10} value={f.rationale} onChange={e => setF({ ...f, rationale: e.target.value })} /></Field>
+      <div className="grid grid-cols-2 gap-2">
+        <Field label="Residual risk"><select className={inputClass} value={f.band} onChange={e => setF({ ...f, band: e.target.value })}>{['low', 'moderate', 'high', 'critical'].map(b => <option key={b} value={b}>{b}</option>)}</select></Field>
+        <Field label="Review by"><input type="date" className={inputClass} required value={f.review} onChange={e => setF({ ...f, review: e.target.value })} /></Field>
+      </div>
+      <ErrorLine error={act.error} />
+      <div className="flex justify-end gap-2"><Btn onClick={() => setOpen(false)}>Cancel</Btn><Btn type="submit" variant="primary">Ask for approval</Btn></div>
+    </form>
   );
 }
 
@@ -129,11 +151,13 @@ function RiskForm({ tenant, risk, canEdit, onDone, onCancel }: { tenant: string;
         {!f.supplier_id && !f.engagement_id && <Note tone="warn">Choose a supplier or an engagement.</Note>}
         <div className="flex flex-wrap justify-end gap-2">
           <Btn onClick={onCancel}>Close</Btn>
-          {canEdit && risk && <Btn onClick={() => void act.run(() => saveRisk(tenant, risk.id, { status: risk.status === 'open' ? 'closed' : 'open' }), risk.status === 'open' ? 'Risk closed' : 'Risk reopened').then(ok => { if (ok) onDone(); })}>{risk.status === 'open' ? 'Close risk' : 'Reopen'}</Btn>}
+          {canEdit && risk && risk.status !== 'accepted' && <Btn onClick={() => void act.run(() => saveRisk(tenant, risk.id, { status: risk.status === 'open' ? 'closed' : 'open' }), risk.status === 'open' ? 'Risk closed' : 'Risk reopened').then(ok => { if (ok) onDone(); })}>{risk.status === 'open' ? 'Close risk' : 'Reopen'}</Btn>}
           {canEdit && <Btn type="submit" variant="primary" disabled={!f.supplier_id && !f.engagement_id}>Save</Btn>}
         </div>
         <ErrorLine error={act.error} />
       </form>
+      {risk && risk.status === 'open' && canEdit && <AcceptRisk risk={risk} onDone={onDone} />}
+      {risk && risk.status === 'accepted' && <Note icon="shield" className="mt-3">Accepted until its review date. When the acceptance expires the risk reopens and its owner is told.</Note>}
     </Panel>
   );
 }
@@ -196,6 +220,7 @@ function Events({ tenant }: { tenant: string }) {
               </span>
               <Chip tone={EVENT_TONE[ev.status]}>{EVENT_STATUS[ev.status]}{ev.severity ? ` · ${ev.severity}` : ''}</Chip>
               {ev.risk_id && <Link to="/app/risks" className="text-[13.5px] text-gv-accent hover:underline">Risk linked</Link>}
+              {ev.status === 'confirmed' && <Link to={`/app/incidents?supplier=${ev.supplier_id}`} className="text-[13.5px] text-gv-accent hover:underline">Open an incident</Link>}
               {canDecide && ev.status === 'pending_review' && (
                 <span className="flex flex-wrap items-center gap-1.5">
                   <select aria-label="Severity" className={cx(inputClass, 'h-8 w-28')} value={sev[ev.id] ?? ev.suggested_severity ?? 'medium'} onChange={e => setSev({ ...sev, [ev.id]: e.target.value })}>

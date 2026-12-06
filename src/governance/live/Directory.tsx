@@ -8,6 +8,7 @@ import { useLoad } from './api';
 import { SUPPLIER_TYPE, cap } from './suppliersApi';
 import { searchDirectory } from './supplierSideApi';
 import { Loaded } from './parts';
+import { PublicReputation } from './Reviews';
 
 /** P1.6: your suppliers plus verified suppliers that opt in to discovery. */
 export default function Directory() {
@@ -56,6 +57,7 @@ export default function Directory() {
                 {r.certifications.length > 0 && <span className="text-[13.5px] text-gv-fg2">Says it holds: {r.certifications.join(', ')}</span>}
                 {r.badge && <Note tone={r.badge === 'Verification expired' ? 'warn' : 'good'} icon="info" className="!py-1.5 text-[13.5px]">{r.badge}</Note>}
                 {r.why.length > 0 && <span className="text-[13px] text-gv-fg3">Why it matches: {r.why.join(' · ')}</span>}
+                {r.supplier_tenant_id && <PublicReputation supplierTenant={r.supplier_tenant_id} />}
                 <div className="mt-1 flex justify-end">
                   {r.source === 'yours' && r.supplier_id
                     ? <Btn size="sm" onClick={() => navigate(`/app/suppliers/${r.supplier_id}`)}>Open</Btn>
