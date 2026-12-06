@@ -7,6 +7,7 @@ import { cx } from '../lib';
 import { fmtDate, money, useLoad } from './api';
 import { aiSummary, commandCentre, touchVisit, type CommandCentre } from './intakeApi';
 import { moneyAtRisk } from './moneyApi';
+import { SetupChecklist } from './Onboarding';
 import { Loaded } from './parts';
 
 /* P1.18 command centre: a fixed dashboard per role group, the attention
@@ -217,6 +218,7 @@ export default function Home() {
           <Tabs id="cc-group" value={group} onChange={setGroup} items={(Object.keys(GROUP_LABEL) as Group[]).map(g => [g, g === own ? `${GROUP_LABEL[g]} (yours)` : GROUP_LABEL[g]])} />
         </div>
       )}
+      <div className="mb-3.5"><SetupChecklist /></div>
       <Loaded {...data}>
         {c => {
           const fresh = c.counts.engagements === 0 && c.counts.suppliers === 0;

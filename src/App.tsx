@@ -19,9 +19,10 @@ import MfaSetupPage from './pages/MfaSetupPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
 import OAuthConsentPage from './pages/OAuthConsentPage';
-import TermsPage from './pages/TermsPage';
 import PrivacyPage from './pages/PrivacyPage';
 const StatusPage = lazy(() => import('./pages/StatusPage'));
+const LegalPage = lazy(() => import('./pages/LegalPage'));
+const LegalIndex = lazy(() => import('./pages/LegalPage').then(m => ({ default: m.LegalIndex })));
 import IR35GuidancePage from './pages/IR35GuidancePage';
 import PlaceholderPage from './pages/PlaceholderPage';
 import NotFoundPage from './pages/NotFoundPage';
@@ -99,7 +100,9 @@ function AppContent() {
           <Route path="/contact" element={<ContactPage />} />
 
           {/* Legal and information */}
-          <Route path="/terms" element={<TermsPage />} />
+          <Route path="/terms" element={<Suspense fallback={null}><LegalPage slug="terms" /></Suspense>} />
+          <Route path="/legal" element={<Suspense fallback={null}><LegalIndex /></Suspense>} />
+          <Route path="/legal/:slug" element={<Suspense fallback={null}><LegalPage /></Suspense>} />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/status" element={<Suspense fallback={null}><StatusPage /></Suspense>} />
           <Route path="/ir35-guidance" element={<IR35GuidancePage />} />
@@ -113,7 +116,7 @@ function AppContent() {
           <Route path="/help" element={<PlaceholderPage title="Help Centre" description="Our help centre is being built. For urgent support, email support@collabov.com" />} />
           <Route path="/faq" element={<PlaceholderPage title="Frequently Asked Questions" description="Common questions about Collabov, answered." />} />
           <Route path="/partner" element={<PlaceholderPage title="Partner Programme" description="Our partner programme is launching soon. Register your interest at partners@collabov.com" />} />
-          <Route path="/security" element={<PlaceholderPage title="Security at Collabov" description="We take platform security seriously. Full security documentation coming soon." />} />
+          <Route path="/security" element={<Suspense fallback={null}><LegalPage slug="security" /></Suspense>} />
           <Route path="/coming-soon" element={<ComingSoonPage />} />
           <Route path="/market-insight" element={<ComingSoonPage />} />
 

@@ -1,5 +1,5 @@
 import {
-  Home, FileText, Building2, Briefcase, Search, ShieldCheck, Send, BadgeCheck, CheckSquare, Calendar, AlertTriangle, ShieldAlert, Users, Settings, Upload, UserPlus, Gauge, Lightbulb, Compass, MessageSquareText, Plug, Sparkles, MessagesSquare, FileBarChart, CreditCard, Lock, LifeBuoy, Receipt, GitPullRequestArrow, PiggyBank, Scale, FileSpreadsheet, BadgePercent, Wallet, Siren, ClipboardCheck, KeyRound, RefreshCcw, Gavel, Star, Inbox, HelpCircle, TrendingUp, BarChart3, Activity, Fingerprint,
+  Home, FileText, Building2, Briefcase, Search, ShieldCheck, Send, BadgeCheck, CheckSquare, Calendar, AlertTriangle, ShieldAlert, Users, Settings, Upload, UserPlus, Gauge, Lightbulb, Compass, MessageSquareText, Plug, Sparkles, MessagesSquare, FileBarChart, CreditCard, Lock, LifeBuoy, Receipt, GitPullRequestArrow, PiggyBank, Scale, FileSpreadsheet, BadgePercent, Wallet, Siren, ClipboardCheck, KeyRound, RefreshCcw, Gavel, Star, Inbox, HelpCircle, Mail, TrendingUp, BarChart3, Activity, Fingerprint,
 } from 'lucide-react';
 
 /* Navigation for a real workspace. It lists only screens backed by the
@@ -52,6 +52,7 @@ export const MORE_LIVE: LiveLeaf[] = [
   { to: '/app/settings/ai', label: 'AI', icon: Sparkles },
   { to: '/app/settings/billing', label: 'Plan and billing', icon: CreditCard },
   { to: '/app/settings/privacy', label: 'Privacy and support access', icon: Lock },
+  { to: '/app/settings/emails', label: 'Email settings', icon: Mail },
   { to: '/app/help', label: 'Help and support', icon: HelpCircle },
 ];
 
@@ -111,6 +112,7 @@ export const LIVE_SCREENS: { path: string; title: string; crumb?: string; hint?:
   { path: '/app/platform/metrics', title: 'Product metrics', crumb: 'Collabov staff' },
   { path: '/app/platform/health', title: 'Service health', crumb: 'Collabov staff' },
   { path: '/app/platform/sso', title: 'SSO registrations', crumb: 'Collabov staff' },
+  { path: '/app/settings/emails', title: 'Email settings', crumb: 'Settings' },
   { path: '/app/help', title: 'Help and support' },
 ];
 
@@ -127,6 +129,7 @@ export const NAV_SUPPLIER_LIVE: LiveEntry[] = [
 export const MORE_SUPPLIER_LIVE: LiveLeaf[] = [
   { to: '/app/settings/people', label: 'People and roles', icon: Users },
   { to: '/app/settings/billing', label: 'Plan and billing', icon: CreditCard },
+  { to: '/app/settings/emails', label: 'Email settings', icon: Mail },
   { to: '/app/help', label: 'Help and support', icon: HelpCircle },
 ];
 export const CREATE_SUPPLIER_LIVE: { to: string; label: string; hint: string; icon: typeof Home }[] = [
@@ -145,6 +148,7 @@ export const SUPPLIER_SCREENS: { path: string; title: string; crumb?: string; hi
   { path: '/app/messages/new', title: 'New message', crumb: 'Messages' },
   { path: '/app/settings/billing', title: 'Plan and billing', crumb: 'Settings' },
   { path: '/app/improve', title: 'Improve' },
+  { path: '/app/settings/emails', title: 'Email settings', crumb: 'Settings' },
   { path: '/app/help', title: 'Help and support' },
 ];
 

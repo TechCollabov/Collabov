@@ -36,6 +36,7 @@ import CompassPage from './live/Compass';
 import { AiSettings, AskContracts, Connectors } from './live/Integrations';
 import { IdentitySettings, PlatformSsoPage } from './live/Identity';
 import { SupportDeskPage } from './live/Support';
+import { EmailSettings } from './live/Onboarding';
 import Messages, { NewThread, ThreadView } from './live/Messages';
 import Reports from './live/Reports';
 import { LargeScreenOnly } from './ui';
@@ -84,6 +85,7 @@ function SupplierApp() {
         <Route path="platform/health" element={<PlatformHealthPage />} />
         <Route path="platform/sso" element={<PlatformSsoPage />} />
         <Route path="platform/support-desk" element={<SupportDeskPage />} />
+        <Route path="settings/emails" element={<EmailSettings />} />
         <Route path="platform/verifications" element={<PlatformVerifications />} />
         <Route path="platform/reviews" element={<PlatformReviewsPage />} />
         <Route path="platform/support" element={<SupportDesk />} />
@@ -156,6 +158,7 @@ function LiveApp() {
         <Route path="platform/health" element={<PlatformHealthPage />} />
         <Route path="platform/sso" element={<PlatformSsoPage />} />
         <Route path="platform/support-desk" element={<SupportDeskPage />} />
+        <Route path="settings/emails" element={<EmailSettings />} />
         <Route path="platform/reviews" element={<PlatformReviewsPage />} />
         <Route path="platform/support" element={<SupportDesk />} />
         <Route path="*" element={<Navigate to="/app" replace />} />
