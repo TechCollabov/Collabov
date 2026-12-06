@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { SESSION_MAX_MS, sessionStartedAt, signedInWithSso } from '../lib/session';
+import { challengeAndVerify } from '../lib/mfa';
 
 export interface SignUpInput {
   email: string;
@@ -129,10 +130,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const verifyMfaCode = async (code: string) => {
     if (!mfaFactorId) throw new Error('No verification is pending');
-    const { data: challenge, error: chErr } = await supabase.auth.mfa.challenge({ factorId: mfaFactorId });
-    if (chErr) throw chErr;
-    const { error: vErr } = await supabase.auth.mfa.verify({ factorId: mfaFactorId, challengeId: challenge.id, code });
-    if (vErr) throw vErr;
+    await challengeAndVerify(mfaFactorId, code);
     setNeedsMfaChallenge(false);
     setMfaFactorId(null);
   };
@@ -149,10 +147,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const confirmMfaEnrolment = async (factorId: string, code: string) => {
-    const { data: challenge, error: chErr } = await supabase.auth.mfa.challenge({ factorId });
-    if (chErr) throw chErr;
-    const { error: vErr } = await supabase.auth.mfa.verify({ factorId, challengeId: challenge.id, code });
-    if (vErr) throw vErr;
+    await challengeAndVerify(factorId, code);
     setNeedsMfaEnrolment(false);
     setNeedsMfaChallenge(false);
   };
