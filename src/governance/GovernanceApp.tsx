@@ -43,7 +43,7 @@ import { CompliancePage, IncidentDetailPage, IncidentsPage, LicencesPage } from 
 import { ExitPlanDetailPage, RenewalDetailPage, RenewalsPage } from './live/Lifecycle';
 import { SourcingDetailPage, SourcingPage, SupplierRfxDetail, SupplierRfxList } from './live/Sourcing';
 import { PlatformReviewsPage, SupplierReputation } from './live/Reviews';
-import { HelpPage, ImprovePage, PlatformMetricsPage } from './live/Insights';
+import { HelpPage, ImprovePage, PlatformHealthPage, PlatformMetricsPage } from './live/Insights';
 
 /**
  * Governance workspace (Phase 1 and Phase 2 screens). Mounted at /app/* through
@@ -78,6 +78,7 @@ function SupplierApp() {
         <Route path="improve" element={<ImprovePage />} />
         <Route path="help" element={<HelpPage />} />
         <Route path="platform/metrics" element={<PlatformMetricsPage />} />
+        <Route path="platform/health" element={<PlatformHealthPage />} />
         <Route path="platform/verifications" element={<PlatformVerifications />} />
         <Route path="platform/reviews" element={<PlatformReviewsPage />} />
         <Route path="platform/support" element={<SupportDesk />} />
@@ -146,6 +147,7 @@ function LiveApp() {
         <Route path="sourcing/:id/:tab?" element={<SourcingDetailPage />} />
         <Route path="help" element={<HelpPage />} />
         <Route path="platform/metrics" element={<PlatformMetricsPage />} />
+        <Route path="platform/health" element={<PlatformHealthPage />} />
         <Route path="platform/reviews" element={<PlatformReviewsPage />} />
         <Route path="platform/support" element={<SupportDesk />} />
         <Route path="*" element={<Navigate to="/app" replace />} />

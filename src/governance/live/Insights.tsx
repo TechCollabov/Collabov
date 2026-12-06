@@ -395,3 +395,105 @@ export function PlatformMetricsPage() {
     </>
   );
 }
+
+/* ------------------------------ Service health ----------------------------- */
+
+interface ServiceHealth {
+  since: string;
+  health: { status: 'ok' | 'degraded'; email_queue_oldest_minutes: number; extraction_stuck: number };
+  timings: { kind: string; samples: number; p50: number; p95: number; within_target_pct: number; error_pct: number }[];
+  slowest: { kind: string; name: string; samples: number; p95: number }[];
+  errors: { fingerprint: string; message: string; source: string | null; count: number; last_seen: string; screens: number }[];
+  notifications: { sent: number; within_2_minutes_pct: number | null; failed: number };
+  extraction: { finished: number; failed: number; waiting: number };
+}
+
+const TIMING_LABEL: Record<string, { label: string; target: string; limit: number }> = {
+  page_load: { label: 'Page loads', target: '95% under 2 s', limit: 2000 },
+  route_change: { label: 'Screen changes', target: '95% under 2 s', limit: 2000 },
+  api_read: { label: 'API reads', target: '95% under 500 ms', limit: 500 },
+  api_write: { label: 'API writes', target: '95% under 500 ms', limit: 500 },
+};
+
+async function serviceHealth(hours: number): Promise<ServiceHealth> {
+  const { data, error } = await gov.rpc('service_health', { p_hours: hours });
+  if (error) fail(error);
+  return data as ServiceHealth;
+}
+
+export function PlatformHealthPage() {
+  const [hours, setHours] = useState(24);
+  const data = useLoad(() => serviceHealth(hours), [hours]);
+  return (
+    <>
+      <PageHeader title="Service health" sub="Real-user timings and errors against the service targets, and whether the background queues are flowing. Nothing here identifies a person." />
+      <div className="mb-3 flex items-center gap-2">
+        <label htmlFor="sh-hours" className="text-[14px] text-gv-fg2">Period</label>
+        <select id="sh-hours" className={cx(inputClass, 'w-auto')} value={hours} onChange={e => setHours(Number(e.target.value))}>
+          {[[1, 'Last hour'], [24, 'Last 24 hours'], [168, 'Last 7 days'], [720, 'Last 30 days']].map(([h, l]) => <option key={h} value={h}>{l}</option>)}
+        </select>
+        <button type="button" className="text-[14px] text-gv-accent underline" onClick={() => void data.reload()}>Refresh</button>
+      </div>
+      <Loaded {...data}>
+        {h => (
+          <div className="flex flex-col gap-4">
+            <Note tone={h.health.status === 'ok' ? 'good' : 'warn'} icon={h.health.status === 'ok' ? 'info' : 'warn'}>
+              {h.health.status === 'ok' ? 'All systems normal.' : 'Degraded: a background queue is behind.'}
+              {' '}Oldest unsent email {h.health.email_queue_oldest_minutes} min · {h.health.extraction_stuck} extraction{h.health.extraction_stuck === 1 ? '' : 's'} stuck over 30 min.
+            </Note>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {h.timings.length === 0 && <Panel><p className="text-[14px] text-gv-fg3">No timings recorded in this period.</p></Panel>}
+              {h.timings.map(t => {
+                const meta = TIMING_LABEL[t.kind] ?? { label: t.kind, target: '', limit: Infinity };
+                const ok = t.within_target_pct >= 95;
+                return (
+                  <Panel key={t.kind}>
+                    <p className="text-[13px] text-gv-fg3">{meta.label} · {t.samples} samples</p>
+                    <p className="text-[24px] font-semibold tabular-nums">p95 {t.p95} ms</p>
+                    <p className="text-[13px]"><Chip tone={ok ? 'good' : 'bad'}>{t.within_target_pct}% within target</Chip></p>
+                    <p className="mt-1 text-[12.5px] text-gv-fg3">Target {meta.target} · p50 {t.p50} ms · errors {t.error_pct}%</p>
+                  </Panel>
+                );
+              })}
+            </div>
+            <div className="grid gap-3 md:grid-cols-2">
+              <Panel>
+                <h2 className="text-[16px] font-semibold">Notifications</h2>
+                <p className="mt-1 text-[14px] text-gv-fg2">{h.notifications.sent} emails sent; {h.notifications.within_2_minutes_pct ?? '—'}% within 2 minutes (target: all). {h.notifications.failed} failed after 5 attempts.</p>
+              </Panel>
+              <Panel>
+                <h2 className="text-[16px] font-semibold">Contract extraction</h2>
+                <p className="mt-1 text-[14px] text-gv-fg2">{h.extraction.finished} finished, {h.extraction.failed} failed, {h.extraction.waiting} waiting.</p>
+              </Panel>
+            </div>
+            <Panel pad={false}>
+              <h2 className="px-3.5 pt-3 text-[16px] font-semibold">Slowest (p95)</h2>
+              {h.slowest.length === 0 ? <p className="px-3.5 py-3 text-[14px] text-gv-fg3">Not enough samples yet.</p> : (
+                <table className="mt-2 w-full text-[13.5px]">
+                  <tbody>
+                    {h.slowest.map(s => (
+                      <tr key={s.kind + s.name} className="border-t-[0.5px] border-gv-line">
+                        <td className="px-3.5 py-1.5 text-gv-fg3">{TIMING_LABEL[s.kind]?.label ?? s.kind}</td>
+                        <td className="px-2 py-1.5 font-mono text-[12.5px]">{s.name}</td>
+                        <td className={cx('px-3.5 py-1.5 text-right tabular-nums', s.p95 > (TIMING_LABEL[s.kind]?.limit ?? Infinity) && 'text-gv-bad')}>{s.p95} ms</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </Panel>
+            <Panel pad={false}>
+              <h2 className="px-3.5 pt-3 text-[16px] font-semibold">Errors in the app</h2>
+              {h.errors.length === 0 ? <p className="px-3.5 py-3 text-[14px] text-gv-fg3">No errors reported.</p> : h.errors.map(e => (
+                <div key={e.fingerprint} className="border-t-[0.5px] border-gv-line px-3.5 py-2 text-[13.5px]">
+                  <span className="flex items-center gap-2"><Chip tone="bad" dot={false}>{e.count}×</Chip><span className="min-w-0 flex-1 break-words font-mono text-[12.5px]">{e.message}</span></span>
+                  <span className="block text-[12.5px] text-gv-fg3">{e.source ?? 'unknown source'} · {e.screens} screen{e.screens === 1 ? '' : 's'} · last {fmtDate(e.last_seen)}</span>
+                </div>
+              ))}
+            </Panel>
+          </div>
+        )}
+      </Loaded>
+    </>
+  );
+}
