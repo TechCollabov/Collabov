@@ -9,6 +9,9 @@ create function test.claims(p jsonb) returns void language sql as $$
   select set_config('request.jwt.claims', p::text, false);
 $$;
 
+-- These checks are for when the authenticator is switched on (stage 10k).
+update gov.auth_settings set mfa_required = true;
+
 -- Alice (org admin of the first tenant) signed in now with a password only.
 select test.claims(jsonb_build_object('sub', '00000000-0000-0000-0000-00000000000a', 'role', 'authenticated', 'aal', 'aal1',
   'amr', jsonb_build_array(jsonb_build_object('method', 'password', 'timestamp', extract(epoch from now())::bigint))));
@@ -73,3 +76,24 @@ select test.claims('{"role":"service_role"}');
 select test.ok(gov.session_assured(), 'the service key is unaffected');
 select test.login(null);
 select test.ok(gov.session_assured(), 'database jobs (no JWT) are unaffected');
+
+-- Stage 10k: with the authenticator switched off, an email-code sign-in is enough.
+update gov.auth_settings set mfa_required = false;
+select test.claims(jsonb_build_object('sub', '00000000-0000-0000-0000-00000000000a', 'role', 'authenticated', 'aal', 'aal1',
+  'amr', jsonb_build_array(jsonb_build_object('method', 'otp', 'timestamp', extract(epoch from now())::bigint))));
+set role authenticated;
+select test.ok(gov.is_member((select v::uuid from test.ids where k = 'tenant')), 'with the authenticator switched off, an email-code session is a member');
+select test.ok((gov.auth_policy() ->> 'mfa_required')::boolean = false and gov.auth_policy() ->> 'sign_in' = 'email_code',
+  'the sign-in screens can read the policy');
+reset role;
+select gov.check_request();
+select test.ok(true, 'the API lets an email-code session through');
+select test.claims(jsonb_build_object('sub', '00000000-0000-0000-0000-00000000000a', 'role', 'authenticated', 'aal', 'aal1',
+  'amr', jsonb_build_array(jsonb_build_object('method', 'otp', 'timestamp', extract(epoch from now() - interval '13 hours')::bigint))));
+select test.ok(gov.session_problem() = 'session_expired', 'the 12-hour limit still applies with the authenticator switched off');
+delete from gov.auth_settings;
+select test.claims(jsonb_build_object('sub', '00000000-0000-0000-0000-00000000000a', 'role', 'authenticated', 'aal', 'aal1',
+  'amr', jsonb_build_array(jsonb_build_object('method', 'otp', 'timestamp', extract(epoch from now())::bigint))));
+select test.ok(gov.session_problem() = 'mfa_required', 'if the setting is ever missing, the authenticator is required (fail safe)');
+insert into gov.auth_settings (id, mfa_required) values (true, false);
+select test.login(null);

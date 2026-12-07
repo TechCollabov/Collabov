@@ -1,0 +1,41 @@
+/*
+ * Public site (home, sign-in, legal and info pages): the workspace prototype's
+ * look, light only. Same token names as src/governance/theme.css so Tailwind's
+ * gv-* colours work on public pages wrapped in .pub.
+ */
+.pub {
+  --gv-wall-a: #cfe3ee;
+  --gv-wall-b: #e9e4f2;
+  --gv-wall-c: #f3efe6;
+  --gv-card: #ffffff;
+  --gv-sunk: #f3f5f8;
+  --gv-fg: #1b1f24;
+  --gv-fg2: #4d5561;
+  --gv-fg3: #6b7280;
+  --gv-line: rgba(20, 30, 45, 0.09);
+  --gv-line2: rgba(20, 30, 45, 0.16);
+  --gv-accent: #1f7fae;
+  --gv-accent-ink: #ffffff;
+  --gv-accent-soft: rgba(31, 127, 174, 0.12);
+  --gv-good: #1a7a4a;
+  --gv-good-soft: rgba(26, 122, 74, 0.12);
+  --gv-warn: #b26a00;
+  --gv-warn-soft: rgba(212, 139, 0, 0.14);
+  --gv-bad: #c8322a;
+  --gv-bad-soft: rgba(200, 50, 42, 0.11);
+  --gv-ai: #5b5bd6;
+  --gv-ai-soft: rgba(91, 91, 214, 0.1);
+  --gv-shadow: 0 30px 80px -20px rgba(20, 35, 60, 0.3), 0 0 0 0.5px rgba(20, 30, 45, 0.16);
+  --gv-shadow-sm: 0 1px 2px rgba(20, 30, 45, 0.06), 0 4px 14px -6px rgba(20, 30, 45, 0.12);
+  font-family: Inter, system-ui, sans-serif;
+  color: var(--gv-fg);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Soft blue and lilac wash used behind heroes and the sign-in card. */
+.pub-wash {
+  background-color: var(--gv-wall-c);
+  background-image:
+    radial-gradient(60% 80% at 15% 0%, var(--gv-wall-a) 0%, transparent 70%),
+    radial-gradient(50% 70% at 95% 10%, var(--gv-wall-b) 0%, transparent 70%);
+}

@@ -4,9 +4,8 @@ import { supabase } from '../lib/supabase';
 import { SESSION_MAX_MS, sessionStartedAt, signedInWithSso } from '../lib/session';
 import { challengeAndVerify } from '../lib/mfa';
 
-export interface SignUpInput {
-  email: string;
-  password: string;
+/** Details for a new account, sent with the first code. */
+export interface SignUpDetails {
   fullName: string;
   /** Organisation to create on first sign-in (kept in the account's metadata until then). */
   organisation: string;
@@ -16,12 +15,18 @@ interface AuthContextType {
   user: User | null;
   session: Session | null;
   loading: boolean;
+  /** Whether an authenticator app is required (gov.auth_policy; switched off for now). */
+  mfaRequired: boolean;
   needsMfaChallenge: boolean;
-  /** Signed in with a password only and no authenticator yet: must set one up. */
+  /** Signed in without a second factor and no authenticator yet: must set one up. */
   needsMfaEnrolment: boolean;
-  /** Returns whether the account is signed in straight away (false = confirm email first). */
-  signUp: (input: SignUpInput) => Promise<{ hasSession: boolean }>;
-  signIn: (email: string, password: string) => Promise<void>;
+  /**
+   * Emails a one-time code. With `signUp`, creates the account if it is new;
+   * without it, only existing accounts get a code.
+   */
+  sendCode: (email: string, signUp?: SignUpDetails) => Promise<void>;
+  /** Checks the emailed code and signs the person in. */
+  verifyCode: (email: string, code: string) => Promise<void>;
   signOut: () => Promise<void>;
   verifyMfaCode: (code: string) => Promise<void>;
   /** Starts authenticator set-up; returns the QR code (SVG data URI) and the secret to type in by hand. */
@@ -41,12 +46,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [needsMfaChallenge, setNeedsMfaChallenge] = useState(false);
   const [needsMfaEnrolment, setNeedsMfaEnrolment] = useState(false);
   const [mfaFactorId, setMfaFactorId] = useState<string | null>(null);
+  const [mfaRequired, setMfaRequired] = useState(false);
 
-  // Every person needs a second factor (spec: MFA for every user). A
-  // password-only session (aal1) waits on protected routes until the code is
-  // verified, or until an authenticator is set up if the account has none.
+  // When the authenticator is required (gov.auth_policy), a session without a
+  // second factor (aal1) waits on protected routes until the code is verified,
+  // or until an authenticator is set up if the account has none. It is
+  // switched off for now: the emailed sign-in code is the only step.
+  const loadMfaPolicy = useCallback(async () => {
+    const { data, error } = await supabase.schema('gov').rpc('auth_policy');
+    // Match the database: if the policy cannot be read, assume it is required.
+    const required = error ? true : !!(data as { mfa_required?: boolean } | null)?.mfa_required;
+    setMfaRequired(required);
+    return required;
+  }, []);
+
   const checkMfa = useCallback(async (s: Session | null) => {
-    if (signedInWithSso(s)) {
+    if (!(await loadMfaPolicy()) || signedInWithSso(s)) {
       setMfaFactorId(null);
       setNeedsMfaChallenge(false);
       setNeedsMfaEnrolment(false);
@@ -64,7 +79,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setMfaFactorId(totp?.id ?? null);
     setNeedsMfaChallenge(!!totp);
     setNeedsMfaEnrolment(!totp);
-  }, []);
+  }, [loadMfaPolicy]);
 
   useEffect(() => {
     let active = true;
@@ -96,25 +111,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [checkMfa]);
 
-  const signUp = async ({ email, password, fullName, organisation }: SignUpInput) => {
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
+  const sendCode = async (email: string, signUp?: SignUpDetails) => {
+    const { error } = await supabase.auth.signInWithOtp({
+      email: email.trim(),
       options: {
-        data: { full_name: fullName.trim(), organisation_name: organisation.trim() },
+        shouldCreateUser: !!signUp,
+        data: signUp ? { full_name: signUp.fullName.trim(), organisation_name: signUp.organisation.trim() } : undefined,
+        // The email also carries a link; opening it signs in the same way.
         emailRedirectTo: appUrl('/app'),
       },
     });
     if (error) throw error;
-    // Supabase returns a user with no identities when the email is already registered.
-    if (data.user && data.user.identities && data.user.identities.length === 0) {
-      throw new Error('An account already exists for this email. Sign in instead.');
-    }
-    return { hasSession: !!data.session };
   };
 
-  const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const verifyCode = async (email: string, code: string) => {
+    const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code.replace(/\D/g, ''), type: 'email' });
     if (error) throw error;
   };
 
@@ -153,7 +164,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, loading, needsMfaChallenge, needsMfaEnrolment, signUp, signIn, signOut, verifyMfaCode, startMfaEnrolment, confirmMfaEnrolment }}>
+    <AuthContext.Provider value={{ user, session, loading, mfaRequired, needsMfaChallenge, needsMfaEnrolment, sendCode, verifyCode, signOut, verifyMfaCode, startMfaEnrolment, confirmMfaEnrolment }}>
       {children}
     </AuthContext.Provider>
   );
