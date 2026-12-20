@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@headlessui/react": "^1.7.18",
-    "@hookform/resolvers": "^5.9.2",
+    "@hookform/resolvers": "^7.0.22",
     "@supabase/supabase-js": "^2.120.0",
     "cities.json": "^1.1.67",
     "framer-motion": "^11.2.0",
